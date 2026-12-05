@@ -865,6 +865,34 @@
       </div></div>
     </div>
 
+    <!-- Missed-call opportunity: the leak the engine closes (2025-2026 Dialpad actuals) -->
+    <div style="margin-top:1.4rem">
+      <span class="chip-label">The leak we're closing — unanswered calls</span>
+    </div>
+    <div class="calc-grid" style="margin-top:0.5rem">
+      <div class="calc-field">
+        <label for="c-missed">Unanswered calls / yr (actuals)</label>
+        <input id="c-missed" class="calc-input" type="number" min="0" step="100" value="9500">
+      </div>
+    </div>
+    <div class="calc-outs">
+      <div class="bezel"><div class="bezel-inner math-op">
+        <div class="math-val num" style="color:var(--red, #b5452f)" id="o-missed-day">26</div>
+        <div class="math-lbl">Unanswered / day</div>
+        <div class="math-note">every one called someone else</div>
+      </div></div>
+      <div class="bezel"><div class="bezel-inner math-op">
+        <div class="math-val num" style="color:var(--green)" id="o-recovered">475</div>
+        <div class="math-lbl">Recoverable clients / yr</div>
+        <div class="math-note" id="o-recovered-note">unanswered × 5% conversion</div>
+      </div></div>
+      <div class="bezel"><div class="bezel-inner math-op">
+        <div class="math-val num" style="color:var(--gold)" id="o-lost">$3.9M</div>
+        <div class="math-lbl">Opportunity lost / yr</div>
+        <div class="math-note">recovered × avg benefit × 5 mo retro</div>
+      </div></div>
+    </div>
+
     <!-- 12-month ramp chart at bottom of calculator -->
     <div class="chart-head">
       <div>
@@ -880,7 +908,7 @@
       <svg id="chart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="12 month cumulative veterans served projection"></svg>
     </div>
 
-    <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow.</div>
+    <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow. Unanswered calls default = 9,500/yr (2025–2026 Dialpad actuals); recoverable = unanswered × conversion rate; opportunity lost = recoverable × avg benefit × 5 months retro pay.</div>
   </div>
 
   <!-- 5. PRICING -->
@@ -1506,6 +1534,7 @@
     var calls = read($("c-calls"), 1, MAX_CALLS);
     var benefit = read($("c-benefit"), 0, 1e6);
     var share = read($("c-share"), 0, 100);
+    var missed = read($("c-missed"), 0, 1e7);
 
     var m = model(coaches, leadsTotal, rate, calls);
     var grossMo = m.totalConv * benefit * 5;
@@ -1527,6 +1556,13 @@
     setNum("o-annual", money(netYr));
     $("o-annual-note").textContent = "after " + share + "% coach share";
 
+    // The leak: unanswered calls × same conversion + benefit model as above
+    var recovered = missed * rate / 100;
+    setNum("o-missed-day", fmt(missed / 365));
+    setNum("o-recovered", fmt(recovered));
+    $("o-recovered-note").textContent = "unanswered × " + (rate % 1 === 0 ? rate : rate.toFixed(1)) + "% conversion";
+    setNum("o-lost", money(recovered * benefit * 5));
+
     renderChart(m.totalConv);
 
     $("rev-coaches").textContent = compact(coaches);
@@ -1536,7 +1572,7 @@
     $("chip-best").classList.toggle("active", calls === 8);
   }
 
-  ["c-coaches", "c-leads-total", "c-rate", "c-calls", "c-benefit", "c-share"].forEach(function (id) {
+  ["c-coaches", "c-leads-total", "c-rate", "c-calls", "c-benefit", "c-share", "c-missed"].forEach(function (id) {
     $(id).addEventListener("input", recalc);
   });
   $("chip-worst").addEventListener("click", function () { $("c-calls").value = 2; recalc(); });
