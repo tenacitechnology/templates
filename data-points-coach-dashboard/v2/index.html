@@ -195,6 +195,18 @@
   .t-detail { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.15rem; line-height: 1.4; }
 
   .panel-actions { padding: 0.6rem 1.45rem 1.4rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .composer { padding: 0 1.45rem 1.4rem; }
+  .em-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+  .em-head h4 { margin: 0; font-size: 0.95rem; }
+  .em-back { padding: 0.3rem 0.65rem !important; font-size: 0.8rem !important; }
+  .em-field { margin-bottom: 0.6rem; }
+  .em-field label { display: block; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #8a93a3; margin-bottom: 0.25rem; }
+  .em-input { width: 100%; padding: 0.5rem 0.6rem; border: 1px solid #dfe4ec; border-radius: 8px; font: inherit; font-size: 0.85rem; background: #fff; box-sizing: border-box; }
+  .em-input:focus { outline: 2px solid #188bf6; outline-offset: 1px; }
+  .em-input[readonly] { background: #f4f6f9; color: #5a6372; }
+  .em-textarea { resize: vertical; line-height: 1.45; }
+  .em-actions { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.5rem; }
+  .em-status { font-size: 0.82rem; font-weight: 700; color: #2f9e44; }
   .btn {
     font-size: 0.8rem; font-weight: 800; padding: 0.6rem 1.1rem; border-radius: 8px;
     border: none; cursor: pointer;
@@ -287,8 +299,30 @@
     </div>
     <div class="panel-actions">
       <button class="btn btn-primary">Call now</button>
+      <button class="btn btn-ghost" id="btn-email">Reply with email</button>
       <button class="btn btn-ghost">Send SMS</button>
       <button class="btn btn-ghost">Add note</button>
+    </div>
+    <div class="composer" id="composer" style="display:none">
+      <div class="em-head">
+        <button class="btn btn-ghost em-back" id="em-back">&larr; Back</button>
+        <h4>Reply with email</h4>
+      </div>
+      <div class="em-field"><label>To</label><input class="em-input" id="em-to" readonly></div>
+      <div class="em-field"><label>Template</label>
+        <select class="em-input" id="em-template">
+          <option value="booking">Intro + booking link</option>
+          <option value="pricing">Pricing answer</option>
+          <option value="nudge">Gentle follow-up nudge</option>
+          <option value="blank">Blank</option>
+        </select>
+      </div>
+      <div class="em-field"><label>Subject</label><input class="em-input" id="em-subject"></div>
+      <div class="em-field"><label>Message</label><textarea class="em-input em-textarea" id="em-body" rows="7"></textarea></div>
+      <div class="em-actions">
+        <button class="btn btn-primary" id="em-send">Send email</button>
+        <span class="em-status" id="em-status"></span>
+      </div>
     </div>
   </div>
 </div>
@@ -709,7 +743,13 @@ function renderBoard() {
   });
 }
 
+let currentLead = null;
 function openPanel(lead) {
+  currentLead = lead;
+  document.getElementById("composer").style.display = "none";
+  document.querySelector(".timeline").style.display = "";
+  document.querySelector(".panel-actions").style.display = "";
+  document.getElementById("em-status").textContent = "";
   document.getElementById("p-name").textContent = lead.name;
   document.getElementById("p-meta").innerHTML = lead.meta1 + "<br>" + lead.meta2;
   const chip = document.getElementById("p-stage");
@@ -733,6 +773,48 @@ function openPanel(lead) {
 }
 
 function closePanel() { document.getElementById("overlay").classList.remove("open"); }
+
+// ── Email composer (decision view: template -> parameters filled -> send) ──
+const EM_TEMPLATES = {
+  booking: { label: "Intro + booking link",
+    subject: "Your intro call with Coach Maria",
+    body: "Hi {first},\n\nGreat to meet you. I hold a few 15-minute intro slots each week for veterans who want a straight answer on their claim. No cost for the call.\n\nGrab a time here: just4veterans.com/maria-torres/book\n\n— Coach Maria Torres\nJust 4 Veterans" },
+  pricing: { label: "Pricing answer",
+    subject: "What the program costs",
+    body: "Hi {first},\n\nStraight answer: there is no upfront cost. You only pay when you get your rating increase. The intro call is free and there is no obligation.\n\nWant me to hold a slot for you this week?\n\n— Coach Maria Torres" },
+  nudge: { label: "Gentle follow-up nudge",
+    subject: "Still thinking it over?",
+    body: "Hi {first},\n\nNo pressure. I know this decision takes a minute. If it helps, the call is 15 minutes and you will leave knowing exactly where you stand, either way.\n\nHere is my calendar if you want a time: just4veterans.com/maria-torres/book\n\n— Coach Maria Torres" },
+  blank: { label: "Blank", subject: "", body: "" }
+};
+function emApplyTemplate() {
+  const t = EM_TEMPLATES[document.getElementById("em-template").value];
+  const first = currentLead.name.split(" ")[0];
+  document.getElementById("em-subject").value = t.subject;
+  document.getElementById("em-body").value = t.body.replace("{first}", first);
+}
+document.getElementById("btn-email").addEventListener("click", () => {
+  const to = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com";
+  document.getElementById("em-to").value = to + "  (" + currentLead.name + ")";
+  document.getElementById("em-template").value = "booking";
+  emApplyTemplate();
+  document.querySelector(".timeline").style.display = "none";
+  document.querySelector(".panel-actions").style.display = "none";
+  document.getElementById("composer").style.display = "";
+});
+document.getElementById("em-back").addEventListener("click", () => openPanel(currentLead));
+document.getElementById("em-template").addEventListener("change", emApplyTemplate);
+document.getElementById("em-send").addEventListener("click", function () {
+  const btn = this, status = document.getElementById("em-status");
+  btn.disabled = true; status.style.color = "#8a93a3"; status.textContent = "Sending…";
+  setTimeout(() => {
+    status.style.color = "#2f9e44"; status.textContent = "Sent ✓";
+    const t = EM_TEMPLATES[document.getElementById("em-template").value];
+    currentLead.journey.push({ when: "Just now", what: "Email sent: " + t.label,
+      detail: "To " + currentLead.name + (t.subject ? " — \u201c" + t.subject + "\u201d" : "") });
+    setTimeout(() => { btn.disabled = false; openPanel(currentLead); }, 1000);
+  }, 900);
+});
 document.getElementById("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closePanel(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
 
