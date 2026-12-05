@@ -883,7 +883,7 @@
   });
 })();
 
-// Booking modal: 4-step demo preview (R7) — fake availability (GHL-style calendar), preview emails only, no booking created
+// Booking modal: 4-step demo preview (R7) — fake availability (engine-style calendar), preview emails only, no booking created
 (function(){
   var bd = document.getElementById('bookModal');
   if (!bd) return;
@@ -979,7 +979,7 @@
     return ok;
   }
 
-  // Calendar: GHL behavior. Month grid, blocked days disabled (past + weekends),
+  // Calendar: engine behavior. Month grid, blocked days disabled (past + weekends),
   // slot list per day, availability stable per date via a seeded generator.
   var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'local').replace(/_/g, ' ');
   document.getElementById('mTz').textContent = 'Times shown in ' + tz;
@@ -1074,11 +1074,11 @@
   }
 })();
 </script>
-<!-- GHL Voice AI widget: Voice alter ego | agent: DJ Skyler - J4V Coach (demo) | widget 6b13248faa64724d5c1ba4e4 -->
+<!-- TenaciTech Engine voice widget: Voice alter ego | agent: DJ Skyler - J4V Coach (demo) | widget 6b13248faa64724d5c1ba4e4 -->
 <!-- rollback: text chat widget 6b01c5a8e6cd500e966c4f17 -->
 <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6b13248faa64724d5c1ba4e4"></script>
 
-<!-- GHL text chatbot: DJ Skyler - J4V Coach (demo) | widget 6b01c5a8e6cd500e966c4f17 -->
+<!-- TenaciTech Engine text chatbot: DJ Skyler - J4V Coach (demo) | widget 6b01c5a8e6cd500e966c4f17 -->
 <!-- Its floating bubble is hidden; the header Chat button (#chatBtn) opens it. Voice AI bubble above stays the only floater. -->
 <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6b01c5a8e6cd500e966c4f17"></script>
 <script>

@@ -293,208 +293,204 @@
   </div>
 </div>
 
-<footer>Sample data for demonstration. The production version reads live from GoHighLevel.</footer>
+<footer>Sample data for demonstration. The production version runs on the TenaciTech Engine.</footer>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     GHL Voice AI Widget (SIMULATED for demo)
+     Voice AI Widget (SIMULATED for demo)
      ─────────────────────────────────────────────────────────────
-     Production swap: replace this entire block with the real GHL
-     embed from Sites → Chat Widget → New → Voice AI → Get Code.
-     Real embed looks like:
-       <script src="https://widgets.leadconnectorhq.com/loader.js"
-               data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-               data-widget-id="YOUR_WIDGET_ID"></script>
+     Production swap: replace this entire block with the real
+     TenaciTech Engine voice widget embed.
      ═══════════════════════════════════════════════════════════════ -->
 <style>
-  .ghl-vw { position: fixed; bottom: 1.4rem; right: 1.4rem; z-index: 80; font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }
-  .ghl-vw * { box-sizing: border-box; margin: 0; padding: 0; }
+  .tt-vw { position: fixed; bottom: 1.4rem; right: 1.4rem; z-index: 80; font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }
+  .tt-vw * { box-sizing: border-box; margin: 0; padding: 0; }
 
   /* Bubble */
-  .ghl-vw-bubble {
+  .tt-vw-bubble {
     width: 3.4rem; height: 3.4rem; border-radius: 50%; border: none; cursor: pointer;
     background: #188bf6; color: #fff; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 6px 20px rgba(24,139,246,0.4);
     transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
   }
-  .ghl-vw-bubble:hover { transform: scale(1.07); box-shadow: 0 8px 26px rgba(24,139,246,0.5); }
-  .ghl-vw-bubble:active { transform: scale(0.97); }
-  .ghl-vw-bubble svg { width: 1.4rem; height: 1.4rem; }
-  .ghl-vw-bubble.hidden { display: none; }
+  .tt-vw-bubble:hover { transform: scale(1.07); box-shadow: 0 8px 26px rgba(24,139,246,0.5); }
+  .tt-vw-bubble:active { transform: scale(0.97); }
+  .tt-vw-bubble svg { width: 1.4rem; height: 1.4rem; }
+  .tt-vw-bubble.hidden { display: none; }
 
   /* Panel */
-  .ghl-vw-panel {
+  .tt-vw-panel {
     display: none; width: 21rem; max-width: calc(100vw - 2.8rem);
     background: #fff; border-radius: 14px; overflow: hidden;
     box-shadow: 0 16px 48px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
     flex-direction: column;
   }
-  .ghl-vw-panel.open { display: flex; }
+  .tt-vw-panel.open { display: flex; }
 
-  .ghl-vw-head {
+  .tt-vw-head {
     background: #188bf6; color: #fff; padding: 1rem 1.1rem;
     display: flex; align-items: center; gap: 0.7rem;
   }
-  .ghl-vw-avatar {
+  .tt-vw-avatar {
     width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(255,255,255,0.2);
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .ghl-vw-avatar svg { width: 1.1rem; height: 1.1rem; }
-  .ghl-vw-head-text { flex: 1; }
-  .ghl-vw-head-text b { font-size: 0.92rem; font-weight: 700; display: block; }
-  .ghl-vw-head-text span { font-size: 0.72rem; opacity: 0.85; }
-  .ghl-vw-close {
+  .tt-vw-avatar svg { width: 1.1rem; height: 1.1rem; }
+  .tt-vw-head-text { flex: 1; }
+  .tt-vw-head-text b { font-size: 0.92rem; font-weight: 700; display: block; }
+  .tt-vw-head-text span { font-size: 0.72rem; opacity: 0.85; }
+  .tt-vw-close {
     background: none; border: none; color: #fff; cursor: pointer; opacity: 0.8;
     width: 1.8rem; height: 1.8rem; border-radius: 6px; font-size: 1rem;
     display: flex; align-items: center; justify-content: center;
   }
-  .ghl-vw-close:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+  .tt-vw-close:hover { opacity: 1; background: rgba(255,255,255,0.15); }
 
-  .ghl-vw-body { padding: 1.3rem 1.1rem; text-align: center; min-height: 13rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+  .tt-vw-body { padding: 1.3rem 1.1rem; text-align: center; min-height: 13rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
 
-  .ghl-vw-msg { font-size: 0.86rem; color: #444; line-height: 1.45; }
+  .tt-vw-msg { font-size: 0.86rem; color: #444; line-height: 1.45; }
 
   /* Mic button */
-  .ghl-vw-mic {
+  .tt-vw-mic {
     width: 4.2rem; height: 4.2rem; border-radius: 50%; border: none; cursor: pointer;
     background: #188bf6; color: #fff; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 16px rgba(24,139,246,0.35);
     transition: transform 0.2s var(--ease), background 0.2s;
   }
-  .ghl-vw-mic:hover { transform: scale(1.06); }
-  .ghl-vw-mic:active { transform: scale(0.95); }
-  .ghl-vw-mic svg { width: 1.7rem; height: 1.7rem; }
-  .ghl-vw-mic-label { font-size: 0.75rem; color: #888; font-weight: 600; }
+  .tt-vw-mic:hover { transform: scale(1.06); }
+  .tt-vw-mic:active { transform: scale(0.95); }
+  .tt-vw-mic svg { width: 1.7rem; height: 1.7rem; }
+  .tt-vw-mic-label { font-size: 0.75rem; color: #888; font-weight: 600; }
 
   /* Active call state */
-  .ghl-vw-call { display: none; flex-direction: column; align-items: center; gap: 0.9rem; }
-  .ghl-vw-call.on { display: flex; }
-  .ghl-vw-pulse {
+  .tt-vw-call { display: none; flex-direction: column; align-items: center; gap: 0.9rem; }
+  .tt-vw-call.on { display: flex; }
+  .tt-vw-pulse {
     width: 4.2rem; height: 4.2rem; border-radius: 50%; background: #188bf6;
     display: flex; align-items: center; justify-content: center; position: relative;
   }
-  .ghl-vw-pulse::before, .ghl-vw-pulse::after {
+  .tt-vw-pulse::before, .tt-vw-pulse::after {
     content: ""; position: absolute; inset: 0; border-radius: 50%;
-    border: 2px solid #188bf6; animation: ghl-ring 1.8s ease-out infinite;
+    border: 2px solid #188bf6; animation: tt-ring 1.8s ease-out infinite;
   }
-  .ghl-vw-pulse::after { animation-delay: 0.6s; }
-  @keyframes ghl-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.7); opacity: 0; } }
-  .ghl-vw-pulse svg { width: 1.7rem; height: 1.7rem; color: #fff; position: relative; z-index: 1; }
-  .ghl-vw-pulse.muted { background: #a4443c; }
-  .ghl-vw-pulse.muted::before, .ghl-vw-pulse.muted::after { border-color: #a4443c; animation: none; opacity: 0; }
+  .tt-vw-pulse::after { animation-delay: 0.6s; }
+  @keyframes tt-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.7); opacity: 0; } }
+  .tt-vw-pulse svg { width: 1.7rem; height: 1.7rem; color: #fff; position: relative; z-index: 1; }
+  .tt-vw-pulse.muted { background: #a4443c; }
+  .tt-vw-pulse.muted::before, .tt-vw-pulse.muted::after { border-color: #a4443c; animation: none; opacity: 0; }
 
-  .ghl-vw-status { font-size: 0.82rem; font-weight: 700; color: #333; }
-  .ghl-vw-timer { font-size: 1.5rem; font-weight: 800; color: #1c2420; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-  .ghl-vw-call-btns { display: flex; gap: 0.7rem; }
-  .ghl-vw-call-btn {
+  .tt-vw-status { font-size: 0.82rem; font-weight: 700; color: #333; }
+  .tt-vw-timer { font-size: 1.5rem; font-weight: 800; color: #1c2420; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .tt-vw-call-btns { display: flex; gap: 0.7rem; }
+  .tt-vw-call-btn {
     width: 3rem; height: 3rem; border-radius: 50%; border: none; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: transform 0.15s var(--ease), background 0.2s;
   }
-  .ghl-vw-call-btn:active { transform: scale(0.92); }
-  .ghl-vw-call-btn svg { width: 1.2rem; height: 1.2rem; }
-  .ghl-vw-mute { background: #eef0f4; color: #333; }
-  .ghl-vw-mute:hover { background: #dde1e8; }
-  .ghl-vw-mute.on { background: #a4443c; color: #fff; }
-  .ghl-vw-end { background: #e5484d; color: #fff; }
-  .ghl-vw-end:hover { background: #d13438; }
+  .tt-vw-call-btn:active { transform: scale(0.92); }
+  .tt-vw-call-btn svg { width: 1.2rem; height: 1.2rem; }
+  .tt-vw-mute { background: #eef0f4; color: #333; }
+  .tt-vw-mute:hover { background: #dde1e8; }
+  .tt-vw-mute.on { background: #a4443c; color: #fff; }
+  .tt-vw-end { background: #e5484d; color: #fff; }
+  .tt-vw-end:hover { background: #d13438; }
 
   /* Ended state */
-  .ghl-vw-ended { display: none; flex-direction: column; align-items: center; gap: 0.7rem; }
-  .ghl-vw-ended.on { display: flex; }
-  .ghl-vw-ended-icon {
+  .tt-vw-ended { display: none; flex-direction: column; align-items: center; gap: 0.7rem; }
+  .tt-vw-ended.on { display: flex; }
+  .tt-vw-ended-icon {
     width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #eef0f4;
     display: flex; align-items: center; justify-content: center; color: #666;
   }
-  .ghl-vw-ended-icon svg { width: 1.4rem; height: 1.4rem; }
-  .ghl-vw-again {
+  .tt-vw-ended-icon svg { width: 1.4rem; height: 1.4rem; }
+  .tt-vw-again {
     background: #188bf6; color: #fff; border: none; border-radius: 8px;
     padding: 0.55rem 1.3rem; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     transition: background 0.2s;
   }
-  .ghl-vw-again:hover { background: #0f7ae0; }
+  .tt-vw-again:hover { background: #0f7ae0; }
 
-  .ghl-vw-foot { padding: 0.6rem 1rem; text-align: center; font-size: 0.66rem; color: #aaa; border-top: 1px solid #f0f0f0; }
+  .tt-vw-foot { padding: 0.6rem 1rem; text-align: center; font-size: 0.66rem; color: #aaa; border-top: 1px solid #f0f0f0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .ghl-vw-pulse::before, .ghl-vw-pulse::after { animation: none; opacity: 0; }
+    .tt-vw-pulse::before, .tt-vw-pulse::after { animation: none; opacity: 0; }
   }
 </style>
 
-<div class="ghl-vw" id="ghlVw">
-  <button class="ghl-vw-bubble" id="ghlVwBubble" aria-label="Open voice chat">
+<div class="tt-vw" id="ttVw">
+  <button class="tt-vw-bubble" id="ttVwBubble" aria-label="Open voice chat">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   </button>
 
-  <div class="ghl-vw-panel" id="ghlVwPanel">
-    <div class="ghl-vw-head">
-      <div class="ghl-vw-avatar">
+  <div class="tt-vw-panel" id="ttVwPanel">
+    <div class="tt-vw-head">
+      <div class="tt-vw-avatar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </div>
-      <div class="ghl-vw-head-text">
+      <div class="tt-vw-head-text">
         <b>Voice AI Assistant</b>
         <span>Just 4 Veterans</span>
       </div>
-      <button class="ghl-vw-close" id="ghlVwClose" aria-label="Close">&#10005;</button>
+      <button class="tt-vw-close" id="ttVwClose" aria-label="Close">&#10005;</button>
     </div>
 
-    <div class="ghl-vw-body">
+    <div class="tt-vw-body">
       <!-- Idle: mic prompt -->
-      <div id="ghlVwIdle">
-        <p class="ghl-vw-msg">Hi! I'm the J4V voice assistant.<br>Tap the mic to start a conversation.</p>
-        <button class="ghl-vw-mic" id="ghlVwMicBtn" aria-label="Start voice call">
+      <div id="ttVwIdle">
+        <p class="tt-vw-msg">Hi! I'm the J4V voice assistant.<br>Tap the mic to start a conversation.</p>
+        <button class="tt-vw-mic" id="ttVwMicBtn" aria-label="Start voice call">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         </button>
-        <span class="ghl-vw-mic-label">Tap to talk</span>
+        <span class="tt-vw-mic-label">Tap to talk</span>
       </div>
 
       <!-- Active call -->
-      <div class="ghl-vw-call" id="ghlVwCall">
-        <div class="ghl-vw-pulse" id="ghlVwPulse">
+      <div class="tt-vw-call" id="ttVwCall">
+        <div class="tt-vw-pulse" id="ttVwPulse">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         </div>
-        <div class="ghl-vw-status" id="ghlVwStatus">Connecting...</div>
-        <div class="ghl-vw-timer" id="ghlVwTimer">0:00</div>
-        <div class="ghl-vw-call-btns">
-          <button class="ghl-vw-call-btn ghl-vw-mute" id="ghlVwMute" aria-label="Mute">
+        <div class="tt-vw-status" id="ttVwStatus">Connecting...</div>
+        <div class="tt-vw-timer" id="ttVwTimer">0:00</div>
+        <div class="tt-vw-call-btns">
+          <button class="tt-vw-call-btn tt-vw-mute" id="ttVwMute" aria-label="Mute">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </button>
-          <button class="ghl-vw-call-btn ghl-vw-end" id="ghlVwEnd" aria-label="End call">
+          <button class="tt-vw-call-btn tt-vw-end" id="ttVwEnd" aria-label="End call">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41.6 2 2 0 0 1 1.91 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 2.59 3.4z"/><line x1="22" y1="2" x2="2" y2="22"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Ended -->
-      <div class="ghl-vw-ended" id="ghlVwEnded">
-        <div class="ghl-vw-ended-icon">
+      <div class="tt-vw-ended" id="ttVwEnded">
+        <div class="tt-vw-ended-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </div>
-        <div class="ghl-vw-status">Call ended</div>
-        <div class="ghl-vw-timer" id="ghlVwFinalTime">0:00</div>
-        <button class="ghl-vw-again" id="ghlVwAgain">Call again</button>
+        <div class="tt-vw-status">Call ended</div>
+        <div class="tt-vw-timer" id="ttVwFinalTime">0:00</div>
+        <button class="tt-vw-again" id="ttVwAgain">Call again</button>
       </div>
     </div>
 
-    <div class="ghl-vw-foot">Powered by GoHighLevel Voice AI</div>
+    <div class="tt-vw-foot">Powered by TenaciTech Engine</div>
   </div>
 </div>
 
 <script>
 (function() {
-  const bubble = document.getElementById('ghlVwBubble');
-  const panel = document.getElementById('ghlVwPanel');
-  const closeBtn = document.getElementById('ghlVwClose');
-  const micBtn = document.getElementById('ghlVwMicBtn');
-  const idleEl = document.getElementById('ghlVwIdle');
-  const callEl = document.getElementById('ghlVwCall');
-  const endedEl = document.getElementById('ghlVwEnded');
-  const statusEl = document.getElementById('ghlVwStatus');
-  const timerEl = document.getElementById('ghlVwTimer');
-  const finalTimeEl = document.getElementById('ghlVwFinalTime');
-  const pulseEl = document.getElementById('ghlVwPulse');
-  const muteBtn = document.getElementById('ghlVwMute');
-  const endBtn = document.getElementById('ghlVwEnd');
-  const againBtn = document.getElementById('ghlVwAgain');
+  const bubble = document.getElementById('ttVwBubble');
+  const panel = document.getElementById('ttVwPanel');
+  const closeBtn = document.getElementById('ttVwClose');
+  const micBtn = document.getElementById('ttVwMicBtn');
+  const idleEl = document.getElementById('ttVwIdle');
+  const callEl = document.getElementById('ttVwCall');
+  const endedEl = document.getElementById('ttVwEnded');
+  const statusEl = document.getElementById('ttVwStatus');
+  const timerEl = document.getElementById('ttVwTimer');
+  const finalTimeEl = document.getElementById('ttVwFinalTime');
+  const pulseEl = document.getElementById('ttVwPulse');
+  const muteBtn = document.getElementById('ttVwMute');
+  const endBtn = document.getElementById('ttVwEnd');
+  const againBtn = document.getElementById('ttVwAgain');
 
   let timerInterval = null;
   let seconds = 0;
