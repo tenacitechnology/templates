@@ -878,6 +878,10 @@
         <label for="c-missed-rate">Call conversion rate (%)</label>
         <input id="c-missed-rate" class="calc-input" type="number" min="0.1" max="100" step="0.1" value="5">
       </div>
+      <div class="calc-field">
+        <label for="c-missed-benefit">Avg Benefit ($/mo)</label>
+        <input id="c-missed-benefit" class="calc-input" type="number" min="0" step="50" value="1663">
+      </div>
     </div>
     <div class="calc-outs">
       <div class="bezel"><div class="bezel-inner math-op">
@@ -912,7 +916,7 @@
       <svg id="chart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="12 month cumulative veterans served projection"></svg>
     </div>
 
-    <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow. Unanswered calls default = 9,500/yr (2025–2026 Dialpad actuals); recoverable = unanswered × call conversion rate (own input, independent of the lead conversion rate above); opportunity lost = recoverable × avg benefit × 5 months retro pay.</div>
+    <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow. Unanswered calls default = 9,500/yr (2025–2026 Dialpad actuals); recoverable = unanswered × call conversion rate (own input, independent of the lead conversion rate above); opportunity lost = recoverable × own avg benefit × 5 months retro pay.</div>
   </div>
 
   <!-- 5. PRICING -->
@@ -1540,6 +1544,7 @@
     var share = read($("c-share"), 0, 100);
     var missed = read($("c-missed"), 0, 1e7);
     var missedRate = read($("c-missed-rate"), 0.1, 100);
+    var missedBenefit = read($("c-missed-benefit"), 0, 1e6);
 
     var m = model(coaches, leadsTotal, rate, calls);
     var grossMo = m.totalConv * benefit * 5;
@@ -1566,7 +1571,7 @@
     setNum("o-missed-day", fmt(missed / 365));
     setNum("o-recovered", fmt(recovered));
     $("o-recovered-note").textContent = "unanswered × " + (missedRate % 1 === 0 ? missedRate : missedRate.toFixed(1)) + "% call conversion";
-    setNum("o-lost", money(recovered * benefit * 5));
+    setNum("o-lost", money(recovered * missedBenefit * 5));
 
     renderChart(m.totalConv);
 
@@ -1577,7 +1582,7 @@
     $("chip-best").classList.toggle("active", calls === 8);
   }
 
-  ["c-coaches", "c-leads-total", "c-rate", "c-calls", "c-benefit", "c-share", "c-missed", "c-missed-rate"].forEach(function (id) {
+  ["c-coaches", "c-leads-total", "c-rate", "c-calls", "c-benefit", "c-share", "c-missed", "c-missed-rate", "c-missed-benefit"].forEach(function (id) {
     $(id).addEventListener("input", recalc);
   });
   $("chip-worst").addEventListener("click", function () { $("c-calls").value = 2; recalc(); });
