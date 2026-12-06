@@ -383,10 +383,11 @@
   /* ── 2. Fleet coverage map ── */
   .fleet-flex { display: grid; grid-template-columns: 1fr 300px; gap: 0.9rem; align-items: stretch; }
   .fleet-stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e6e0; height: 560px; }
-  #fleetmap { position: absolute; inset: 0; z-index: 1; }
-  #fleetmap .leaflet-container { font: inherit; background: #e8e6e0; }
+  #fleetSvg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+  #fleetWorld { transform-origin: 0 0; transition: transform 2.2s var(--ease); }
+  #fleetSvg .st { fill: #f4f3ec; stroke: #b9beab; stroke-width: 1; }
   .fleet-counter {
-    position: absolute; top: 14px; left: 14px; z-index: 500;
+    position: absolute; bottom: 14px; left: 14px; z-index: 500;
     background: rgba(251,251,247,0.93); border: 1px solid var(--line); border-radius: 12px;
     padding: 0.55rem 0.9rem 0.6rem; box-shadow: 0 8px 24px rgba(28,36,32,0.18);
   }
@@ -400,37 +401,23 @@
     padding: 0.5rem 0.9rem; cursor: pointer; box-shadow: 0 6px 18px rgba(28,36,32,0.25);
   }
   .fleet-replay:hover { background: var(--olive); }
-  /* pins — inner element animates so Leaflet's positioning transform is untouched */
-  .coach-pin-ic { background: none; border: none; }
-  .coach-pin-dot {
-    width: 13px; height: 13px; border-radius: 50%;
-    background: var(--gold); border: 2.5px solid #fff;
-    box-shadow: 0 2px 8px rgba(28,36,32,0.45);
-  }
-  .coach-pin-dot.rise { animation: pinRise 0.55s var(--ease) backwards; }
+  /* pins — inner circle animates so the group's placement transform is untouched */
+  .coach-pin-dot { fill: var(--gold); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 3px rgba(28,36,32,0.45)); }
+  .coach-pin-dot.rise { transform-box: fill-box; transform-origin: center; animation: pinRise 0.55s var(--ease) backwards; }
   @keyframes pinRise {
-    from { transform: translateY(18px) scale(0.3); opacity: 0; }
+    from { transform: translateY(14px) scale(0.3); opacity: 0; }
     to { transform: translateY(0) scale(1); opacity: 1; }
   }
-  .hq-pin-ic { background: none; border: none; }
-  .hq-pin-star {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--navy); color: #fff; border: 2.5px solid var(--gold);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 800; box-shadow: 0 3px 10px rgba(28,36,32,0.5);
-  }
+  .hq-badge circle { fill: var(--navy); stroke: var(--gold); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(28,36,32,0.5)); }
+  .hq-badge text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
   /* ant lines */
-  #fleetmap path.ant { stroke-dasharray: 5 7; animation: antMarch 1.1s linear infinite; }
+  #fleetSvg path.ant { fill: none; stroke-linecap: round; stroke-dasharray: 5 7; animation: antMarch 1.1s linear infinite; }
   @keyframes antMarch { to { stroke-dashoffset: -12; } }
-  .leaflet-tooltip.fleet-tip {
-    background: var(--ink); color: var(--paper); border: none; border-radius: 8px;
-    font-size: 11.5px; font-weight: 600; padding: 5px 9px; box-shadow: 0 4px 14px rgba(19,21,25,0.3);
-  }
-  .leaflet-tooltip.fleet-tip::before { display: none; }
   /* roster */
   .fleet-roster { display: flex; flex-direction: column; max-height: 560px; }
   .fr-head { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.5rem; }
-  .fr-list { list-style: none; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
+  .fr-list { list-style: none; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
   .fr-list li { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.28rem 0.35rem; border-radius: 7px; font-size: 0.74rem; font-weight: 600; }
   .fr-list li:nth-child(odd) { background: rgba(28,36,32,0.035); }
   .fr-rk { width: 1.3rem; flex-shrink: 0; font-size: 0.64rem; font-weight: 800; color: var(--gray); font-variant-numeric: tabular-nums; }
@@ -452,7 +439,6 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
@@ -512,7 +498,63 @@
   <div class="sec-label"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
   <div class="fleet-flex">
     <div class="fleet-stage">
-      <div id="fleetmap"></div>
+      <svg id="fleetSvg" viewBox="0 0 960 540" role="img" aria-label="Simplified map of the continental United States with the 50-coach fleet">
+      <g id="fleetWorld">
+        <g id="fleetStates">
+      <path class="st" d="M601 300L629 300L632 318L636 343L638 348L640 352L639 354L641 355L638 357L638 360L637 363L638 369L637 374L639 380L631 380L597 380L597 383L600 387L600 390L601 391L599 394L597 395L592 392L592 387L591 386L589 390L589 394L585 393L583 362L587 324L589 302L588 300L601 300Z"><title>Alabama</title></path>
+      <path class="st" d="M255 260L255 373L222 373L204 366L163 350L164 346L167 345L168 343L167 339L165 339L164 332L167 329L168 326L167 321L169 318L172 317L174 314L170 311L168 306L166 302L166 300L167 297L166 294L165 290L164 278L170 277L172 280L173 279L175 276L175 260L232 260L255 260Z"><title>Arizona</title></path>
+      <path class="st" d="M488 270L557 270L558 274L556 276L553 280L563 280L563 284L560 285L560 288L557 291L557 296L556 300L554 300L555 302L552 303L551 307L550 308L550 312L547 313L547 314L544 317L545 319L542 323L539 329L542 331L541 333L542 337L540 340L501 340L494 340L494 329L492 328L489 329L487 327L488 292L485 270L488 270Z"><title>Arkansas</title></path>
+      <path class="st" d="M28 160L42 160L63 160L80 160L80 195L80 220L100 238L120 256L135 270L146 281L166 300L166 302L168 306L170 311L174 314L172 317L169 318L167 321L168 326L167 329L164 332L165 339L167 339L168 343L167 345L164 346L143 348L126 349L124 347L124 342L123 338L120 334L115 329L109 325L108 326L105 325L106 323L103 319L99 320L92 317L91 315L87 312L82 312L78 310L72 311L70 308L70 303L69 302L70 298L66 295L65 291L64 291L61 287L59 287L59 284L52 276L50 274L49 267L50 268L51 264L49 260L46 261L43 258L41 255L42 253L40 250L40 244L43 244L41 237L40 238L40 241L37 242L33 239L32 235L30 231L27 229L25 226L20 221L21 219L19 213L20 209L18 203L14 198L10 195L9 191L13 182L14 179L13 177L15 171L14 166L12 164L13 160L28 160Z"><title>California</title></path>
+      <path class="st" d="M273 180L308 180L335 180L367 180L367 200L367 260L351 260L330 260L290 260L281 260L255 260L255 237L255 234L255 217L255 180L273 180Z"><title>Colorado</title></path>
+      <path class="st" d="M830 159L850 160L850 160L850 172L849 174L847 173L840 175L832 174L829 177L825 178L820 180L819 178L823 176L822 174L823 159L830 159Z"><title>Connecticut</title></path>
+      <path class="st" d="M792 204L791 206L789 208L789 211L792 214L792 219L796 224L797 224L798 231L788 231L786 206L789 203L792 204Z"><title>Delaware</title></path>
+      <path class="st" d="M766 220L768 222L766 224L765 221L766 220Z"><title>District of Columbia</title></path>
+      <path class="st" d="M631 380L639 380L641 386L663 387L683 389L684 393L686 393L687 389L686 385L688 383L691 385L696 386L697 395L699 404L703 417L710 431L709 432L710 438L713 445L717 460L718 464L718 469L716 485L715 486L713 491L714 492L711 496L710 495L707 497L702 498L700 496L701 492L697 484L694 482L692 483L690 478L689 474L686 470L685 467L686 462L684 462L685 464L683 465L678 454L676 451L681 443L677 444L675 446L673 442L676 431L677 422L675 420L674 417L671 416L667 412L664 410L664 407L662 406L661 402L655 398L649 399L649 402L648 401L641 405L634 406L634 404L632 401L624 395L618 393L613 392L608 393L599 394L601 391L600 390L600 387L597 383L597 380L631 380Z"><title>Florida</title></path>
+      <path class="st" d="M669 300L666 304L665 306L671 311L672 310L675 315L675 317L678 321L682 324L684 327L688 331L688 333L691 337L695 340L696 343L696 347L698 349L701 354L701 358L705 359L701 366L700 370L698 373L698 376L696 377L696 386L691 385L688 383L686 385L687 389L686 393L684 393L683 389L663 387L641 386L639 380L637 374L638 369L637 363L638 360L638 357L641 355L639 354L640 352L638 348L636 343L632 318L629 300L650 300L661 300L669 300Z"><title>Georgia</title></path>
+      <path class="st" d="M143 20L143 40L148 46L148 52L151 54L155 55L155 56L161 62L162 64L166 66L166 67L171 67L168 75L168 79L170 82L167 85L168 87L167 89L170 91L174 88L176 86L179 88L178 90L180 93L183 97L184 99L184 103L186 104L190 105L192 111L193 112L195 110L200 110L204 109L206 110L210 109L211 110L214 109L217 105L220 108L223 110L223 160L205 160L175 160L127 160L127 123L129 117L128 115L125 115L124 112L127 105L129 104L130 101L130 100L132 97L133 94L136 88L135 85L131 84L129 80L129 77L127 73L127 71L127 45L127 20L143 20Z"><title>Idaho</title></path>
+      <path class="st" d="M549 150L578 150L594 150L594 154L596 158L599 166L599 213L597 217L599 221L599 224L597 227L597 230L594 234L592 234L592 237L591 238L590 243L591 244L588 247L590 250L583 252L583 254L584 257L582 259L576 256L575 256L572 259L573 260L570 260L567 254L568 253L567 249L567 246L562 242L560 242L558 240L553 236L553 233L556 227L556 225L557 223L555 222L552 221L550 223L548 221L547 215L542 211L537 205L535 199L535 195L536 192L537 189L541 187L542 184L544 182L544 178L541 175L542 172L549 171L554 168L554 165L556 164L557 160L556 157L553 155L552 153L549 150Z"><title>Illinois</title></path>
+      <path class="st" d="M623 165L642 165L642 166L642 190L642 218L641 219L642 224L639 224L636 226L632 225L632 229L629 231L628 233L626 234L624 240L622 241L619 239L618 237L615 239L615 241L611 242L610 240L606 242L605 244L601 241L599 242L597 240L596 242L592 242L591 244L590 243L591 238L592 237L592 234L594 234L597 230L597 227L599 224L599 221L597 217L599 213L599 166L600 167L605 167L610 165L623 165Z"><title>Indiana</title></path>
+      <path class="st" d="M537 130L540 130L540 133L542 135L540 137L541 142L542 145L548 147L549 150L552 153L553 155L556 157L557 160L556 164L554 165L554 168L549 171L542 172L541 175L544 178L544 182L542 184L541 187L537 189L536 192L535 192L531 188L530 188L507 188L485 189L467 188L465 186L466 180L464 176L464 171L462 169L461 166L462 164L461 161L459 159L456 150L453 146L455 143L455 139L456 138L454 136L455 132L454 130L456 130L537 130Z"><title>Iowa</title></path>
+      <path class="st" d="M369 200L474 200L476 202L481 203L477 209L479 211L482 216L485 217L485 260L398 260L367 260L367 200L369 200Z"><title>Kansas</title></path>
+      <path class="st" d="M656 225L660 227L663 226L669 227L670 225L673 225L673 228L675 229L677 232L677 238L679 241L681 244L682 247L685 249L687 249L681 255L675 258L675 259L673 260L673 262L670 263L669 265L660 268L660 268L646 268L634 267L631 268L613 267L593 267L590 266L590 270L570 270L568 270L569 268L572 268L573 260L572 259L575 256L576 256L582 259L584 257L583 254L583 252L590 250L588 247L591 244L592 242L596 242L597 240L599 242L601 241L605 244L606 242L610 240L611 242L615 241L615 239L618 237L619 239L622 241L624 240L626 234L628 233L629 231L632 229L632 225L636 226L639 224L642 224L641 219L642 218L648 218L651 222L651 224L656 225Z"><title>Kentucky</title></path>
+      <path class="st" d="M501 340L540 340L542 342L541 343L541 347L543 350L543 356L541 360L538 363L537 368L535 367L535 374L533 375L534 379L533 380L563 380L562 387L564 391L565 394L567 396L562 399L562 401L565 402L567 399L570 402L570 405L568 406L565 405L565 407L564 410L567 412L572 413L574 416L575 416L572 420L570 419L567 416L561 414L561 410L559 411L559 414L557 417L555 417L554 414L550 414L549 417L546 418L544 416L542 416L540 411L536 409L535 409L533 405L529 406L529 403L525 406L525 408L522 409L517 408L512 406L508 404L499 405L498 406L496 404L500 397L499 393L500 391L499 388L501 386L503 381L502 377L498 369L498 364L494 360L494 340L501 340Z"><title>Louisiana</title></path>
+      <path class="st" d="M867 139L865 137L866 135L863 133L862 107L861 94L868 91L867 90L870 87L872 85L872 84L874 82L874 79L875 73L878 72L879 66L891 51L894 51L894 55L896 56L901 54L904 54L907 53L911 56L914 59L914 81L914 86L919 88L918 90L920 92L919 94L921 97L924 97L927 104L923 107L921 106L920 108L918 108L917 109L914 109L910 113L909 110L907 110L908 113L904 115L903 112L901 114L897 114L897 111L895 111L895 114L893 118L893 119L890 122L887 121L886 123L883 124L881 126L879 125L878 123L874 126L875 129L873 129L873 131L870 134L867 139Z"><title>Maine</title></path>
+      <path class="st" d="M727 206L786 206L788 231L798 231L795 239L792 240L788 241L784 242L785 239L783 237L785 236L783 233L782 234L779 234L777 230L778 230L779 225L780 223L778 217L780 213L783 213L783 209L781 209L781 211L777 214L776 216L775 222L774 225L774 229L777 232L776 235L778 237L777 239L773 236L768 234L766 231L763 233L762 230L765 227L766 224L768 222L766 220L765 221L763 219L759 218L759 216L758 214L755 214L753 208L751 208L748 206L746 208L744 208L743 210L738 208L735 211L733 211L730 214L727 216L727 206Z"><title>Maryland</title></path>
+      <path class="st" d="M864 142L865 143L866 146L865 149L863 152L863 155L866 155L868 158L868 161L870 161L870 164L874 166L880 164L878 167L871 169L868 169L866 167L864 168L864 169L861 170L859 166L859 166L857 164L856 160L854 160L850 160L850 160L830 159L823 159L822 158L826 145L839 145L858 146L860 144L864 142Z"><title>Massachusetts</title></path>
+      <path class="st" d="M664 165L642 166L642 165L623 165L610 165L613 162L615 158L617 155L619 151L620 146L619 140L615 128L616 124L615 118L619 113L619 109L619 106L622 105L622 102L626 101L629 97L629 105L631 105L633 101L633 95L634 94L638 93L637 88L640 85L643 85L648 87L651 87L653 90L656 90L661 93L663 93L666 97L664 99L666 102L666 106L666 113L662 115L661 119L658 120L656 125L656 127L660 128L663 126L667 121L672 119L675 120L677 123L678 131L678 135L680 140L679 148L676 149L676 146L674 147L672 153L669 155L668 160L664 164L664 165ZM598 98L595 96L597 93L593 93L594 90L594 86L591 84L589 82L583 80L580 80L574 77L557 73L555 70L552 69L559 67L561 64L568 63L573 60L575 60L577 58L582 55L584 53L588 51L592 52L585 58L584 61L584 64L587 61L593 62L597 64L601 69L603 70L607 69L608 71L612 71L620 67L625 66L631 66L635 65L638 65L638 70L642 71L645 70L646 72L648 70L653 69L653 76L655 79L658 80L659 78L662 78L663 80L662 82L653 80L649 81L644 79L643 81L644 83L642 83L639 80L634 78L631 78L628 81L624 81L620 81L618 82L617 84L612 86L613 83L610 83L610 85L606 86L604 87L602 92L597 98L598 98ZM578 40L574 43L572 43L572 41L582 37L580 40L578 40Z"><title>Michigan</title></path>
+      <path class="st" d="M527 66L526 65L522 67L522 78L521 80L517 81L513 86L513 88L515 89L517 91L515 94L515 98L514 105L518 109L522 109L523 111L528 113L529 116L534 119L536 120L539 124L539 128L540 130L537 130L456 130L456 94L452 92L450 88L454 84L454 81L454 73L452 71L450 67L451 62L450 61L450 48L446 41L445 37L445 29L446 26L444 20L477 20L477 12L480 13L482 14L484 24L486 26L491 26L492 27L498 27L498 30L504 29L504 28L508 27L511 28L515 29L517 31L519 31L521 36L522 34L526 33L527 35L532 36L532 38L534 39L539 38L542 36L546 35L547 38L550 38L553 38L557 38L561 40L565 40L565 41L559 43L552 45L547 47L540 53L537 56L533 59L526 64L527 66Z"><title>Minnesota</title></path>
+      <path class="st" d="M583 300L588 300L589 302L587 324L583 362L585 393L583 394L579 393L578 392L574 393L568 395L567 396L565 394L564 391L562 387L563 380L533 380L534 379L533 375L535 374L535 367L537 368L538 363L541 360L543 356L543 350L541 347L541 343L542 342L540 340L542 337L541 333L542 331L539 329L542 323L545 319L544 317L547 314L547 313L550 312L550 308L551 307L552 303L555 302L554 300L583 300Z"><title>Mississippi</title></path>
+      <path class="st" d="M530 188L531 188L535 192L536 192L535 195L535 199L537 205L542 211L547 215L548 221L550 223L552 221L555 222L557 223L556 225L556 227L553 233L553 236L558 240L560 242L562 242L567 246L567 249L568 253L567 254L570 260L573 260L572 268L569 268L568 270L567 270L566 270L566 275L563 280L553 280L556 276L558 274L557 270L488 270L485 270L485 260L485 217L482 216L479 211L477 209L481 203L476 202L474 200L470 195L467 188L485 189L507 188L530 188Z"><title>Missouri</title></path>
+      <path class="st" d="M335 20L335 43L335 81L335 100L334 100L305 100L254 100L223 100L223 110L220 108L217 105L214 109L211 110L210 109L206 110L204 109L200 110L195 110L193 112L192 111L190 105L186 104L184 103L184 99L183 97L180 93L178 90L179 88L176 86L174 88L170 91L167 89L168 87L167 85L170 82L168 79L168 75L171 67L166 67L166 66L162 64L161 62L155 56L155 55L151 54L148 52L148 46L143 40L143 20L216 20L248 20L335 20Z"><title>Montana</title></path>
+      <path class="st" d="M346 140L373 140L423 140L424 141L432 145L434 143L436 143L444 143L452 147L453 150L456 150L459 159L461 161L462 164L461 166L462 169L464 171L464 176L466 180L465 186L467 188L470 195L474 200L369 200L367 200L367 180L335 180L335 140L346 140Z"><title>Nebraska</title></path>
+      <path class="st" d="M127 160L175 160L175 260L175 276L173 279L172 280L170 277L164 278L165 290L166 294L167 297L166 300L146 281L135 270L120 256L100 238L80 220L80 195L80 160L101 160L127 160Z"><title>Nevada</title></path>
+      <path class="st" d="M861 94L862 107L863 133L866 135L865 137L867 139L865 143L864 142L860 144L858 146L839 145L838 144L838 141L839 140L839 137L840 129L843 125L845 120L846 118L846 114L851 112L854 108L852 105L855 102L854 100L857 95L860 95L861 94Z"><title>New Hampshire</title></path>
+      <path class="st" d="M811 177L816 180L814 186L812 187L810 190L815 192L815 194L813 205L808 213L805 215L802 220L800 217L796 215L790 211L790 208L790 207L791 206L792 204L796 202L797 201L801 197L802 196L798 192L798 189L796 188L795 186L798 183L796 181L801 176L801 174L803 173L811 177Z"><title>New Jersey</title></path>
+      <path class="st" d="M281 260L290 260L330 260L351 260L351 270L351 270L351 320L350 340L350 360L294 360L293 362L295 364L268 364L268 373L255 373L255 260L281 260Z"><title>New Mexico</title></path>
+      <path class="st" d="M825 100L825 104L824 108L826 111L825 115L824 119L825 125L824 126L827 130L826 143L826 145L822 158L823 159L822 174L823 176L819 178L820 180L827 182L828 181L834 181L837 180L842 177L842 179L845 180L839 183L827 187L822 188L818 188L816 189L814 186L816 180L811 177L803 173L803 171L800 171L797 168L798 165L796 163L795 163L793 160L723 160L723 155L723 155L732 149L734 146L737 144L736 141L735 140L734 135L743 132L751 133L755 133L758 135L760 134L767 135L772 133L776 130L779 129L779 124L780 121L777 119L778 116L784 113L786 110L794 103L801 100L812 100L825 100Z"><title>New York</title></path>
+      <path class="st" d="M703 269L714 269L727 269L785 269L787 277L782 276L782 277L776 278L775 279L772 280L772 281L776 280L777 281L782 280L783 282L786 281L787 286L786 288L784 289L780 294L775 294L774 297L776 301L778 301L775 307L772 306L767 307L763 308L758 312L753 317L751 323L748 322L742 323L724 304L706 304L706 301L704 298L702 299L702 297L682 296L678 297L675 299L669 300L661 300L650 300L650 295L653 295L655 292L659 289L663 289L667 286L671 285L674 280L677 279L677 281L683 277L686 278L688 274L691 273L692 268L703 269Z"><title>North Carolina</title></path>
+      <path class="st" d="M444 20L446 26L445 29L445 37L446 41L450 48L450 61L451 62L450 67L452 71L454 73L454 81L335 81L335 43L335 20L444 20Z"><title>North Dakota</title></path>
+      <path class="st" d="M710 160L710 187L708 188L709 191L709 194L707 198L706 206L699 212L697 213L696 212L694 215L692 215L690 218L690 221L689 223L686 219L683 224L684 227L682 228L682 231L677 232L675 229L673 228L673 225L670 225L669 227L663 226L660 227L656 225L651 224L651 222L648 218L642 218L642 190L642 166L664 165L670 168L672 170L673 168L677 171L679 172L687 170L691 170L696 167L703 163L710 160L710 160Z"><title>Ohio</title></path>
+      <path class="st" d="M398 260L485 260L485 270L488 292L487 327L481 325L480 323L476 321L475 323L470 322L470 321L466 323L464 322L461 323L458 326L456 325L453 323L450 323L448 321L444 325L443 323L441 324L440 322L436 320L433 323L432 320L430 320L429 318L425 317L423 319L422 317L419 317L416 316L412 316L411 312L406 312L404 312L401 309L399 309L399 270L370 270L351 270L351 260L367 260L398 260Z"><title>Oklahoma</title></path>
+      <path class="st" d="M29 77L30 76L33 78L35 81L36 87L44 89L51 86L55 85L60 87L61 88L70 85L72 86L77 85L80 84L87 82L94 81L96 80L129 80L131 84L135 85L136 88L133 94L132 97L130 100L130 101L129 104L127 105L124 112L125 115L128 115L129 117L127 123L127 160L101 160L80 160L63 160L42 160L28 160L13 160L10 158L9 151L9 147L7 143L9 140L10 135L12 129L13 124L15 107L15 105L16 97L17 87L16 81L17 78L23 75L26 77L29 77Z"><title>Oregon</title></path>
+      <path class="st" d="M723 155L723 160L793 160L795 163L796 163L798 165L797 168L800 171L803 171L803 173L801 174L801 176L796 181L798 183L795 186L796 188L798 189L798 192L802 196L801 197L797 201L796 202L792 204L789 203L786 206L727 206L710 206L710 187L710 160L710 160L713 159L723 155L723 155Z"><title>Pennsylvania</title></path>
+      <path class="st" d="M859 166L861 170L857 171L859 166ZM854 160L856 160L857 164L859 166L857 165L855 168L855 173L849 174L850 172L850 160L854 160Z"><title>Rhode Island</title></path>
+      <path class="st" d="M675 299L678 297L682 296L702 297L702 299L704 298L706 301L706 304L724 304L742 323L739 324L736 327L732 332L732 337L729 340L725 340L725 342L721 345L719 348L715 349L712 352L712 353L708 355L705 359L701 358L701 354L698 349L696 347L696 343L695 340L691 337L688 333L688 331L684 327L682 324L678 321L675 317L675 315L672 310L671 311L665 306L666 304L669 300L675 299Z"><title>South Carolina</title></path>
+      <path class="st" d="M335 81L454 81L454 84L450 88L452 92L456 94L456 130L454 130L455 132L454 136L456 138L455 139L455 143L453 146L456 150L453 150L452 147L444 143L436 143L434 143L432 145L424 141L423 140L373 140L346 140L335 140L334 100L335 100L335 81Z"><title>South Dakota</title></path>
+      <path class="st" d="M590 270L590 266L593 267L613 267L631 268L634 267L646 268L660 268L660 268L692 268L691 273L688 274L686 278L683 277L677 281L677 279L674 280L671 285L667 286L663 289L659 289L655 292L653 295L650 295L650 300L629 300L601 300L588 300L583 300L554 300L556 300L557 296L557 291L560 288L560 285L563 284L563 280L566 275L566 270L567 270L568 270L570 270L590 270Z"><title>Tennessee</title></path>
+      <path class="st" d="M370 270L399 270L399 309L401 309L404 312L406 312L411 312L412 316L416 316L419 317L422 317L423 319L425 317L429 318L430 320L432 320L433 323L436 320L440 322L441 324L443 323L444 325L448 321L450 323L453 323L456 325L458 326L461 323L464 322L466 323L470 321L470 322L475 323L476 321L480 323L481 325L487 327L489 329L492 328L494 329L494 340L494 360L498 364L498 369L502 377L503 381L501 386L499 388L500 391L499 393L500 397L496 404L498 406L495 406L487 409L484 408L483 404L481 407L480 406L479 409L481 410L481 414L478 418L473 423L463 428L462 427L460 428L460 427L456 428L454 426L453 426L457 431L454 433L451 432L450 435L447 439L443 446L441 453L439 453L439 455L440 455L440 460L438 460L438 463L440 465L440 471L442 473L442 477L444 480L439 482L437 480L433 479L428 479L424 476L421 475L418 473L415 472L413 469L411 463L408 460L409 457L407 453L408 450L406 447L404 447L401 444L400 440L398 437L395 434L393 428L391 427L389 422L389 418L387 415L383 413L382 411L379 409L377 405L370 404L366 404L362 403L361 405L357 405L354 410L353 416L352 416L350 420L347 420L343 417L333 412L331 410L327 407L325 402L324 396L322 392L321 389L319 386L313 383L310 378L307 377L304 373L300 371L297 365L295 364L293 362L294 360L350 360L350 340L351 320L351 270L351 270L370 270Z"><title>Texas</title></path>
+      <path class="st" d="M205 160L223 160L223 180L255 180L255 217L255 234L255 237L255 260L232 260L175 260L175 160L205 160Z"><title>Utah</title></path>
+      <path class="st" d="M854 100L855 102L852 105L854 108L851 112L846 114L846 118L845 120L843 125L840 129L839 137L839 140L838 141L838 144L839 145L826 145L826 143L827 130L824 126L825 125L824 119L825 115L826 111L824 108L825 104L825 100L842 100L854 100Z"><title>Vermont</title></path>
+      <path class="st" d="M792 240L795 239L793 243L790 244L789 249L786 256L783 258L782 255L784 249L788 241L792 240ZM745 211L753 217L755 214L758 214L759 216L759 218L763 219L765 221L766 224L765 227L763 228L761 231L762 233L766 233L767 236L773 237L774 240L779 242L777 248L779 252L777 254L776 257L778 258L776 261L773 258L772 259L775 261L783 262L785 269L727 269L714 269L703 269L692 268L660 268L669 265L670 263L673 262L673 260L675 259L675 258L681 255L687 249L687 251L689 254L692 256L694 256L697 253L699 255L703 254L711 250L711 252L714 250L714 246L716 243L719 240L720 236L723 233L724 228L727 231L730 232L731 230L735 223L737 225L744 217L745 211Z"><title>Virginia</title></path>
+      <path class="st" d="M127 20L127 45L127 71L127 73L129 77L129 80L96 80L94 81L87 82L80 84L77 85L72 86L70 85L61 88L60 87L55 85L51 86L44 89L36 87L35 81L33 78L30 76L29 77L26 77L23 75L20 74L18 75L15 73L16 71L18 69L14 65L12 54L11 53L9 45L6 42L5 36L6 32L10 34L16 37L21 37L25 38L29 37L31 38L35 38L38 43L40 42L40 48L41 54L43 53L41 48L42 44L44 39L42 38L42 34L40 31L41 28L40 25L38 24L35 22L36 20L127 20ZM36 34L39 33L38 37L36 35L36 34ZM32 28L33 26L36 29L35 32L31 31L32 28Z"><title>Washington</title></path>
+      <path class="st" d="M710 187L710 206L727 206L727 216L730 214L733 211L735 211L738 208L743 210L744 208L746 208L748 206L751 208L753 208L755 214L753 217L745 211L744 217L737 225L735 223L731 230L730 232L727 231L724 228L723 233L720 236L719 240L716 243L714 246L714 250L711 252L711 250L703 254L699 255L697 253L694 256L692 256L689 254L687 251L687 249L685 249L682 247L681 244L679 241L677 238L677 232L682 231L682 228L684 227L683 224L686 219L689 223L690 221L690 218L692 215L694 215L696 212L697 213L699 212L706 206L707 198L709 194L709 191L708 188L710 187Z"><title>West Virginia</title></path>
+      <path class="st" d="M552 69L555 70L557 73L574 77L580 80L583 80L589 82L591 84L594 86L594 90L593 93L597 93L595 96L598 98L597 101L594 101L591 106L590 109L592 109L595 107L597 103L601 102L603 97L606 96L606 98L604 101L599 109L598 114L598 117L597 118L595 122L596 126L594 129L592 135L593 140L595 144L594 150L578 150L549 150L548 147L542 145L541 142L540 137L542 135L540 133L540 130L539 128L539 124L536 120L534 119L529 116L528 113L523 111L522 109L518 109L514 105L515 98L515 94L517 91L515 89L513 88L513 86L517 81L521 80L522 78L522 67L526 65L527 66L530 66L542 63L546 61L547 62L545 65L550 68L552 69Z"><title>Wisconsin</title></path>
+      <path class="st" d="M254 100L305 100L334 100L335 140L335 180L308 180L273 180L255 180L223 180L223 160L223 110L223 100L254 100Z"><title>Wyoming</title></path>
+        </g>
+        <g id="fleetLines"></g>
+        <g id="fleetPins"></g>
+      </g>
+    </svg>
       <div class="fleet-counter" id="fleetCounterBox">
         <div class="fc-num num" id="fleetCounter">16,835,100</div>
         <div class="fc-lbl" id="fleetCounterLbl">US veterans still waiting</div>
@@ -522,10 +564,10 @@
     <div class="card fleet-roster">
       <div class="fr-head">Top 50 &middot; rank / coach / city / state</div>
       <ol class="fr-list" id="fleetRoster"></ol>
-      <div class="fr-note">48 of 50 pinned &middot; Hawaii &amp; Philippines sit outside the frame &middot; 2 locations being confirmed.</div>
+      <div class="fr-note">46 of 50 on the map &middot; Hawaii &amp; Philippines sit outside the frame &middot; 2 locations being confirmed.</div>
     </div>
   </div>
-  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the 50-coach fleet absorbs them. The counter is the unserved market from Section 1 — the fleet's job is to take it to zero.</div>
+  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the 50-coach fleet absorbs them. The counter is the unserved market from Section 1 — the fleet's first job is 10% of it, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
   <div class="sec-label"><span class="n">3</span><h2>Projection Calculator</h2></div>
@@ -1438,14 +1480,17 @@
 })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   "use strict";
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var HQ = [35.9606, -83.9207]; // Just4Veterans HQ — Knoxville, TN
+  var SVGNS = "http://www.w3.org/2000/svg";
   var START_COUNT = 16835100;
-  var US_BOUNDS = [[24.2, -124.9], [49.6, -66.9]];
+  var COVER_TARGET = 15151590; // 10% of the waiting market covered by the fleet
+  // equirectangular projection — must match the baked state paths (viewBox 960x540)
+  var COS0 = Math.cos(37 * Math.PI / 180);
+  function proj(lat, lng) { return [(lng + 125) * COS0 * 20, (50 - lat) * 20]; }
+  var HQ = proj(35.9606, -83.9207); // Just4Veterans HQ — Knoxville, TN
 
   // ll: [lat, lng] — duplicate metros carry small offsets so stacked pins fan out. null = location being confirmed.
   var COACHES = [
@@ -1500,7 +1545,12 @@
     { r: 49, n: "Bea Mccarragher",   c: "Chester Springs",    s: "Pennsylvania",   ll: [40.0848, -75.6979] },
     { r: 50, n: "Dalton Rhame",      c: "Cypress",            s: "Texas",          ll: [29.9691, -95.6972] }
   ];
-  var PINNED = COACHES.filter(function (c) { return !!c.ll; });
+  // on-frame = inside the continental viewBox (HI and PH sit outside it)
+  var PINNED = COACHES.filter(function (c) {
+    if (!c.ll) return false;
+    var p = proj(c.ll[0], c.ll[1]);
+    return p[0] >= 0 && p[0] <= 960 && p[1] >= 0 && p[1] <= 540;
+  });
 
   // ── Roster ──
   var rosterEl = document.getElementById("fleetRoster");
@@ -1512,19 +1562,22 @@
     rosterEl.appendChild(li);
   });
 
-  // ── Map ──
-  var map = L.map("fleetmap", { zoomControl: false, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors", maxZoom: 12
-  }).addTo(map);
-  map.setView(HQ, 9);
-  L.control.zoom({ position: "bottomleft" }).addTo(map);
-  setTimeout(function () { map.invalidateSize(); }, 250);
+  // ── Map scaffolding ──
+  var world = document.getElementById("fleetWorld");
+  var linesG = document.getElementById("fleetLines");
+  var pinsG = document.getElementById("fleetPins");
 
-  L.marker(HQ, {
-    icon: L.divIcon({ className: "hq-pin-ic", html: '<div class="hq-pin-star">HQ</div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
-    keyboard: false, zIndexOffset: 500
-  }).addTo(map).bindTooltip("Just4Veterans HQ — Knoxville, TN", { className: "fleet-tip", direction: "top", offset: [0, -12] });
+  var hq = document.createElementNS(SVGNS, "g");
+  hq.setAttribute("class", "hq-badge");
+  hq.setAttribute("transform", "translate(" + HQ[0] + " " + HQ[1] + ")");
+  var hqC = document.createElementNS(SVGNS, "circle");
+  hqC.setAttribute("r", "11");
+  var hqT = document.createElementNS(SVGNS, "text");
+  hqT.textContent = "HQ";
+  var hqTitle = document.createElementNS(SVGNS, "title");
+  hqTitle.textContent = "Just4Veterans HQ — Knoxville, TN";
+  hq.appendChild(hqC); hq.appendChild(hqT); hq.appendChild(hqTitle);
+  pinsG.appendChild(hq);
 
   // ── Animation state ──
   var pins = [], lines = [], timers = [], rafId = null;
@@ -1533,7 +1586,7 @@
   var counterLbl = document.getElementById("fleetCounterLbl");
   var counterVal = START_COUNT;
   var LBL_WAITING = "US veterans still waiting";
-  var LBL_COVERED = "covered — every veteran within reach of a coach";
+  var LBL_COVERED = "still waiting — first 10% covered by the 50-coach fleet";
 
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -1553,44 +1606,63 @@
     rafId = requestAnimationFrame(step);
   }
 
-  // ant line: 3-point polyline with a slight perpendicular bow, CSS marching-ants
-  function antLine(from, to, color, weight, opacity) {
+  // ant line: quadratic bow between two projected points, CSS marching-ants
+  function antLine(fromLL, toLL, color, weight, opacity) {
+    var from = proj(fromLL[0], fromLL[1]), to = proj(toLL[0], toLL[1]);
     var mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2;
     var dx = to[0] - from[0], dy = to[1] - from[1];
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var off = Math.min(2.2, len * 0.18);
-    var pl = L.polyline([from, [mx + (-dy / len) * off, my + (dx / len) * off], to],
-      { className: "ant", color: color, weight: weight, opacity: opacity, interactive: false });
-    pl.addTo(map);
+    var off = Math.min(40, len * 0.18);
+    var pl = document.createElementNS(SVGNS, "path");
+    pl.setAttribute("d", "M" + from[0].toFixed(1) + " " + from[1].toFixed(1) +
+      "Q" + (mx - dy / len * off).toFixed(1) + " " + (my + dx / len * off).toFixed(1) +
+      " " + to[0].toFixed(1) + " " + to[1].toFixed(1));
+    pl.setAttribute("class", "ant");
+    pl.setAttribute("stroke", color);
+    pl.setAttribute("stroke-width", weight);
+    pl.setAttribute("opacity", opacity);
+    linesG.appendChild(pl);
     lines.push(pl);
     return pl;
   }
   function removeLine(pl) {
     var i = lines.indexOf(pl);
     if (i >= 0) lines.splice(i, 1);
-    map.removeLayer(pl);
+    pl.remove();
   }
 
   function risePins() {
     PINNED.forEach(function (co, i) {
-      var m = L.marker(co.ll, {
-        icon: L.divIcon({
-          className: "coach-pin-ic",
-          html: '<div class="coach-pin-dot rise" style="animation-delay:' + (i * 0.045).toFixed(3) + 's"></div>',
-          iconSize: [13, 13], iconAnchor: [6.5, 6.5]
-        }),
-        keyboard: false
-      }).addTo(map).bindTooltip("#" + co.r + " " + co.n + " — " + co.c + ", " + co.s,
-        { className: "fleet-tip", direction: "top", offset: [0, -8] });
-      pins.push(m);
+      var p = proj(co.ll[0], co.ll[1]);
+      var g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+      var c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("r", "6.5");
+      c.setAttribute("class", "coach-pin-dot rise");
+      c.style.animationDelay = (i * 0.045).toFixed(3) + "s";
+      var t = document.createElementNS(SVGNS, "title");
+      t.textContent = "#" + co.r + " " + co.n + " — " + co.c + ", " + co.s;
+      g.appendChild(c); g.appendChild(t);
+      pinsG.appendChild(g);
+      pins.push(g);
     });
+  }
+
+  function zoomToHQ() {
+    var S = 3.6;
+    world.style.transition = "none";
+    world.style.transform = "translate(" + (480 - S * HQ[0]).toFixed(1) + "px," + (270 - S * HQ[1]).toFixed(1) + "px) scale(" + S + ")";
+  }
+  function zoomToUS() {
+    world.style.transition = "";
+    world.style.transform = "translate(0px,0px) scale(1)";
   }
 
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     lines.slice().forEach(removeLine);
-    pins.forEach(function (m) { map.removeLayer(m); });
+    pins.forEach(function (g) { g.remove(); });
     pins = [];
     counterVal = START_COUNT;
     renderCounter();
@@ -1601,32 +1673,33 @@
   function play() {
     reset();
     if (REDUCED) {
-      map.fitBounds(US_BOUNDS);
+      world.style.transition = "none";
+      world.style.transform = "translate(0px,0px) scale(1)";
       risePins();
-      counterVal = 0; renderCounter();
+      counterVal = COVER_TARGET; renderCounter();
       counterBox.classList.add("done");
       counterLbl.textContent = LBL_COVERED;
       return;
     }
     // Phase 1 — zoom out from HQ to the whole US
-    map.setView(HQ, 9, { animate: false });
-    later(function () { map.flyToBounds(US_BOUNDS, { duration: 2.2 }); }, 400);
+    zoomToHQ();
+    later(zoomToUS, 400);
 
     // Phase 2 — small random ant lines, states → HQ; counter trickles down
     later(function () {
       for (var i = 0; i < 12; i++) {
         later(function () {
-          var pl = antLine(rand(PINNED).ll, HQ, "#a4443c", 1.5, 0.8);
+          var pl = antLine(rand(PINNED).ll, [35.9606, -83.9207], "#a4443c", 1.5, 0.8);
           later(function () { removeLine(pl); }, 2600);
         }, i * 330);
       }
-      drainCounter(16640000, 4600);
+      drainCounter(16700000, 4600);
     }, 3000);
 
-    // Phase 3 — the 50 coach pins rise
+    // Phase 3 — the coach pins rise
     later(risePins, 7800);
 
-    // Phase 4 — big wave: ant lines into every coach; counter drains to zero
+    // Phase 4 — big wave: ant lines into every coach; counter drains 10%
     later(function () {
       PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
         later(function () {
@@ -1634,7 +1707,7 @@
           later(function () { removeLine(pl); }, 2400);
         }, i * 70);
       });
-      drainCounter(0, 5200, function () {
+      drainCounter(COVER_TARGET, 5200, function () {
         counterBox.classList.add("done");
         counterLbl.textContent = LBL_COVERED;
       });
