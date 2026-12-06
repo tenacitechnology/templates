@@ -380,16 +380,79 @@
 
   footer { max-width: 1360px; margin: 0 auto; padding: 0 2rem 2.2rem; font-size: 0.72rem; color: var(--ink-soft); font-weight: 500; }
 
+  /* ── 2. Fleet coverage map ── */
+  .fleet-flex { display: grid; grid-template-columns: 1fr 300px; gap: 0.9rem; align-items: stretch; }
+  .fleet-stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e6e0; height: 560px; }
+  #fleetmap { position: absolute; inset: 0; z-index: 1; }
+  #fleetmap .leaflet-container { font: inherit; background: #e8e6e0; }
+  .fleet-counter {
+    position: absolute; top: 14px; left: 14px; z-index: 500;
+    background: rgba(251,251,247,0.93); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0.55rem 0.9rem 0.6rem; box-shadow: 0 8px 24px rgba(28,36,32,0.18);
+  }
+  .fc-num { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: var(--brick); line-height: 1.1; transition: color 0.5s var(--ease); }
+  .fc-lbl { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-top: 0.15rem; }
+  .fleet-counter.done .fc-num { color: var(--green); }
+  .fleet-replay {
+    position: absolute; bottom: 14px; right: 14px; z-index: 500;
+    background: var(--navy); color: #fff; border: none; border-radius: 9px;
+    font: inherit; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.5rem 0.9rem; cursor: pointer; box-shadow: 0 6px 18px rgba(28,36,32,0.25);
+  }
+  .fleet-replay:hover { background: var(--olive); }
+  /* pins — inner element animates so Leaflet's positioning transform is untouched */
+  .coach-pin-ic { background: none; border: none; }
+  .coach-pin-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--gold); border: 2.5px solid #fff;
+    box-shadow: 0 2px 8px rgba(28,36,32,0.45);
+  }
+  .coach-pin-dot.rise { animation: pinRise 0.55s var(--ease) backwards; }
+  @keyframes pinRise {
+    from { transform: translateY(18px) scale(0.3); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .hq-pin-ic { background: none; border: none; }
+  .hq-pin-star {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--navy); color: #fff; border: 2.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; box-shadow: 0 3px 10px rgba(28,36,32,0.5);
+  }
+  /* ant lines */
+  #fleetmap path.ant { stroke-dasharray: 5 7; animation: antMarch 1.1s linear infinite; }
+  @keyframes antMarch { to { stroke-dashoffset: -12; } }
+  .leaflet-tooltip.fleet-tip {
+    background: var(--ink); color: var(--paper); border: none; border-radius: 8px;
+    font-size: 11.5px; font-weight: 600; padding: 5px 9px; box-shadow: 0 4px 14px rgba(19,21,25,0.3);
+  }
+  .leaflet-tooltip.fleet-tip::before { display: none; }
+  /* roster */
+  .fleet-roster { display: flex; flex-direction: column; max-height: 560px; }
+  .fr-head { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.5rem; }
+  .fr-list { list-style: none; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
+  .fr-list li { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.28rem 0.35rem; border-radius: 7px; font-size: 0.74rem; font-weight: 600; }
+  .fr-list li:nth-child(odd) { background: rgba(28,36,32,0.035); }
+  .fr-rk { width: 1.3rem; flex-shrink: 0; font-size: 0.64rem; font-weight: 800; color: var(--gray); font-variant-numeric: tabular-nums; }
+  .fr-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fr-loc { font-size: 0.66rem; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+  .fr-loc.tbd { color: var(--brick); font-style: italic; }
+  .fr-note { font-size: 0.66rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.55rem; line-height: 1.45; }
+
   @media (max-width: 900px) {
     .flow { flex-direction: column; }
     .flow-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
     .peek-grid { grid-template-columns: 1fr; }
     .gap-flex { grid-template-columns: 1fr; }
+    .fleet-flex { grid-template-columns: 1fr; }
+    .fleet-stage { height: 420px; }
+    .fleet-roster { max-height: 320px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
@@ -445,8 +508,27 @@
     </div>
   </div>
 
-  <!-- 2. WHAT THE ENGINE PRODUCES -->
-  <div class="sec-label"><span class="n">2</span><h2>Projection Calculator</h2></div>
+  <!-- 2. FLEET COVERAGE MAP -->
+  <div class="sec-label"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
+  <div class="fleet-flex">
+    <div class="fleet-stage">
+      <div id="fleetmap"></div>
+      <div class="fleet-counter" id="fleetCounterBox">
+        <div class="fc-num num" id="fleetCounter">16,835,100</div>
+        <div class="fc-lbl" id="fleetCounterLbl">US veterans still waiting</div>
+      </div>
+      <button class="fleet-replay" id="fleetReplay" type="button">&#8635; Replay</button>
+    </div>
+    <div class="card fleet-roster">
+      <div class="fr-head">Top 50 &middot; rank / coach / city / state</div>
+      <ol class="fr-list" id="fleetRoster"></ol>
+      <div class="fr-note">48 of 50 pinned &middot; Hawaii &amp; Philippines sit outside the frame &middot; 2 locations being confirmed.</div>
+    </div>
+  </div>
+  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the 50-coach fleet absorbs them. The counter is the unserved market from Section 1 — the fleet's job is to take it to zero.</div>
+
+  <!-- 3. WHAT THE ENGINE PRODUCES -->
+  <div class="sec-label"><span class="n">3</span><h2>Projection Calculator</h2></div>
   <p class="sub" style="margin:-0.3rem 0 0.9rem">Decide where you want to be. Know the moves. See where your team stands in 30 days or 12 months.</p>
 
   <div class="card">
@@ -634,7 +716,7 @@
   </div>
 
   <!-- 3. THE PROBLEM -->
-  <div class="sec-label"><span class="n">3</span><h2>The problem it solves</h2></div>
+  <div class="sec-label"><span class="n">4</span><h2>The problem it solves</h2></div>
   <div class="card" style="padding:1rem 1.2rem;margin-bottom:0.9rem">
     <h3 style="font-size:1rem;font-weight:800;color:var(--brick);margin-bottom:0.4rem">Lack of Sales Channel</h3>
     <p style="font-size:0.9rem;font-weight:600;color:var(--ink-soft);line-height:1.55">Veteran Coaches lose leads because they cannot respond to inquiries fast enough. When a prospect searched for multiple solutions, the first to answer typically wins the client.</p>
@@ -678,7 +760,7 @@
   </div>
 
   <!-- 4. SYSTEM ARCHITECTURE -->
-  <div class="sec-label"><span class="n">4</span><h2>System architecture</h2></div>
+  <div class="sec-label"><span class="n">5</span><h2>System architecture</h2></div>
   <div class="card">
     <div class="flow">
       <div class="flow-node">
@@ -776,7 +858,7 @@
   </div>
 
   <!-- 5. USE CASES -->
-  <div class="sec-label"><span class="n">5</span><h2>Use cases</h2></div>
+  <div class="sec-label"><span class="n">6</span><h2>Use cases</h2></div>
   <div class="use-grid">
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--brick)"></span>The 9:47 PM denial letter</h3>
@@ -1353,6 +1435,224 @@
 
   updateGap(gapAnim.cur);
   recalc();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  "use strict";
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var HQ = [35.9606, -83.9207]; // Just4Veterans HQ — Knoxville, TN
+  var START_COUNT = 16835100;
+  var US_BOUNDS = [[24.2, -124.9], [49.6, -66.9]];
+
+  // ll: [lat, lng] — duplicate metros carry small offsets so stacked pins fan out. null = location being confirmed.
+  var COACHES = [
+    { r: 1,  n: "AJ Tyler",          c: "Katy",               s: "Texas",          ll: [29.7858, -95.8244] },
+    { r: 2,  n: "Kevin Boggs",       c: "Houma",              s: "Louisiana",      ll: [29.5958, -90.7195] },
+    { r: 3,  n: "Elmer Pagaragan",   c: "Stafford",           s: "Virginia",       ll: [38.4221, -77.4083] },
+    { r: 4,  n: "Oscar Ornelas",     c: "Rowlett",            s: "Texas",          ll: [32.9029, -96.5639] },
+    { r: 5,  n: "George Sanchez",    c: "Winchester",         s: "California",     ll: [33.7064, -117.0898] },
+    { r: 6,  n: "Tobin Teruya",      c: "Fredericksburg",     s: "Virginia",       ll: [38.3032, -77.4605] },
+    { r: 7,  n: "Gil Morales",       c: "Porterville",        s: "California",     ll: [36.0652, -119.0168] },
+    { r: 8,  n: "Nick Arcadipane",   c: "Hernando",           s: "Florida",        ll: [28.9003, -82.3709] },
+    { r: 9,  n: "Philip Chacon",     c: "Kahului",            s: "Hawaii",         ll: [20.8893, -156.4727] },
+    { r: 10, n: "Jinais Dacosta",    c: "Cibolo",             s: "Texas",          ll: [29.5616, -98.2267] },
+    { r: 11, n: "RJ Kagawa",         c: "Covington",          s: "Washington",     ll: [47.3582, -122.1222] },
+    { r: 12, n: "Brett Beard",       c: "Laguna Niguel",      s: "California",     ll: [33.5225, -117.7076] },
+    { r: 13, n: "Eli Ginez",         c: "Angeles",            s: "Philippines",    ll: [15.1450, 120.5887] },
+    { r: 14, n: "Jayson Arellano",   c: "Jacksonville",       s: "North Carolina", ll: [34.7541, -77.4302] },
+    { r: 15, n: "Mike Leonguerrero", c: "Cibolo",             s: "Texas",          ll: [29.6020, -98.1900] },
+    { r: 16, n: "Lance Bautista",    c: "Mather",             s: "California",     ll: [38.5549, -121.2266] },
+    { r: 17, n: "Jerry Batalon",     c: "Las Vegas",          s: "Nevada",         ll: [36.1699, -115.1398] },
+    { r: 18, n: "Kevin Bigelow",     c: "McDonough",          s: "Georgia",        ll: [33.4473, -84.1469] },
+    { r: 19, n: "Sion Henderson",    c: "San Antonio",        s: "Texas",          ll: [29.4241, -98.4936] },
+    { r: 20, n: "Kristin Cicchetto", c: "Jacksonville",       s: "North Carolina", ll: [34.7900, -77.4700] },
+    { r: 21, n: "Michael Rudin",     c: "Wesley Chapel",      s: "Florida",        ll: [28.2397, -82.3279] },
+    { r: 22, n: "Jason Mullenberg",  c: "College Station",    s: "Texas",          ll: [30.6277, -96.3344] },
+    { r: 23, n: "Bryan Torres",      c: "San Antonio",        s: "Texas",          ll: [29.4700, -98.4400] },
+    { r: 24, n: "Courtney Robinson", c: "Baytown",            s: "Texas",          ll: [29.7355, -94.9774] },
+    { r: 25, n: "Kenneth Robinson",  c: "Murrieta",           s: "California",     ll: [33.5539, -117.2139] },
+    { r: 26, n: "Eric Lopez",        c: "Northlake",          s: "Texas",          ll: [33.0437, -97.2698] },
+    { r: 27, n: "Paul Davis Jr.",    c: "Jacksonville",       s: "Florida",        ll: [30.3322, -81.6557] },
+    { r: 28, n: "Marie Armenta",     c: "Murrieta",           s: "California",     ll: [33.6000, -117.1700] },
+    { r: 29, n: "Andrade Lamb",      c: "Fallbrook",          s: "California",     ll: [33.3764, -117.2511] },
+    { r: 30, n: "Xavier Guevara",    c: "San Jose",           s: "California",     ll: [37.3382, -121.8863] },
+    { r: 31, n: "Matt Smith",        c: "Newton",             s: "Kansas",         ll: [38.0467, -97.3451] },
+    { r: 32, n: "Brandon Beauchan",  c: "Manassas",           s: "Virginia",       ll: [38.7509, -77.4753] },
+    { r: 33, n: "Adrian Powell",     c: "Murrieta",           s: "California",     ll: [33.5100, -117.2600] },
+    { r: 34, n: "Dennis Tresca",     c: "Omaha",              s: "Nebraska",       ll: [41.2565, -95.9345] },
+    { r: 35, n: "Liz McClatchie",    c: "Alexandria",         s: "Virginia",       ll: [38.8048, -77.0469] },
+    { r: 36, n: "James Alpha",       c: "Pennsburg",          s: "Pennsylvania",   ll: [40.3954, -75.4938] },
+    { r: 37, n: "Paul Ramirez",      c: "North Las Vegas",    s: "Nevada",         ll: [36.1989, -115.1175] },
+    { r: 38, n: "Ish Ramirez",       c: "Peterborough",       s: "New Hampshire",  ll: [42.8709, -71.9442] },
+    { r: 39, n: "Danny Mata",        c: "",                   s: "",               ll: null },
+    { r: 40, n: "Jerry Pennington",  c: "Derby",              s: "Kansas",         ll: [37.5451, -97.2689] },
+    { r: 41, n: "Justin Louie",      c: "Temecula",           s: "California",     ll: [33.4936, -117.1484] },
+    { r: 42, n: "Eddy Arce",         c: "San Antonio",        s: "Texas",          ll: [29.3800, -98.5500] },
+    { r: 43, n: "Leo Cruz",          c: "Oceanside",          s: "California",     ll: [33.1959, -117.3795] },
+    { r: 44, n: "Corey Wright",      c: "Murrieta",           s: "California",     ll: [33.5750, -117.1450] },
+    { r: 45, n: "Brian Tibbetts",    c: "Hesperia",           s: "California",     ll: [34.4264, -117.3009] },
+    { r: 46, n: "AJ Sanchez",        c: "Las Vegas",          s: "Nevada",         ll: [36.2100, -115.0900] },
+    { r: 47, n: "Joe Horton",        c: "",                   s: "",               ll: null },
+    { r: 48, n: "Michael Ryan",      c: "Menifee",            s: "California",     ll: [33.6971, -117.1859] },
+    { r: 49, n: "Bea Mccarragher",   c: "Chester Springs",    s: "Pennsylvania",   ll: [40.0848, -75.6979] },
+    { r: 50, n: "Dalton Rhame",      c: "Cypress",            s: "Texas",          ll: [29.9691, -95.6972] }
+  ];
+  var PINNED = COACHES.filter(function (c) { return !!c.ll; });
+
+  // ── Roster ──
+  var rosterEl = document.getElementById("fleetRoster");
+  COACHES.forEach(function (co) {
+    var li = document.createElement("li");
+    var loc = co.ll ? (co.c + ", " + co.s) : "Location updating";
+    li.innerHTML = '<span class="fr-rk">' + co.r + '</span><span class="fr-name">' + co.n +
+      '</span><span class="fr-loc' + (co.ll ? "" : " tbd") + '">' + loc + "</span>";
+    rosterEl.appendChild(li);
+  });
+
+  // ── Map ──
+  var map = L.map("fleetmap", { zoomControl: false, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors", maxZoom: 12
+  }).addTo(map);
+  map.setView(HQ, 9);
+  L.control.zoom({ position: "bottomleft" }).addTo(map);
+  setTimeout(function () { map.invalidateSize(); }, 250);
+
+  L.marker(HQ, {
+    icon: L.divIcon({ className: "hq-pin-ic", html: '<div class="hq-pin-star">HQ</div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+    keyboard: false, zIndexOffset: 500
+  }).addTo(map).bindTooltip("Just4Veterans HQ — Knoxville, TN", { className: "fleet-tip", direction: "top", offset: [0, -12] });
+
+  // ── Animation state ──
+  var pins = [], lines = [], timers = [], rafId = null;
+  var counterEl = document.getElementById("fleetCounter");
+  var counterBox = document.getElementById("fleetCounterBox");
+  var counterLbl = document.getElementById("fleetCounterLbl");
+  var counterVal = START_COUNT;
+  var LBL_WAITING = "US veterans still waiting";
+  var LBL_COVERED = "covered — every veteran within reach of a coach";
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function renderCounter() { counterEl.textContent = Math.max(0, Math.round(counterVal)).toLocaleString("en-US"); }
+
+  function drainCounter(target, ms, done) {
+    if (rafId) cancelAnimationFrame(rafId);
+    var from = counterVal, t0 = performance.now();
+    function step(t) {
+      var p = Math.min(1, (t - t0) / ms);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      counterVal = from + (target - from) * e;
+      renderCounter();
+      if (p < 1) { rafId = requestAnimationFrame(step); }
+      else { rafId = null; if (done) done(); }
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  // ant line: 3-point polyline with a slight perpendicular bow, CSS marching-ants
+  function antLine(from, to, color, weight, opacity) {
+    var mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2;
+    var dx = to[0] - from[0], dy = to[1] - from[1];
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var off = Math.min(2.2, len * 0.18);
+    var pl = L.polyline([from, [mx + (-dy / len) * off, my + (dx / len) * off], to],
+      { className: "ant", color: color, weight: weight, opacity: opacity, interactive: false });
+    pl.addTo(map);
+    lines.push(pl);
+    return pl;
+  }
+  function removeLine(pl) {
+    var i = lines.indexOf(pl);
+    if (i >= 0) lines.splice(i, 1);
+    map.removeLayer(pl);
+  }
+
+  function risePins() {
+    PINNED.forEach(function (co, i) {
+      var m = L.marker(co.ll, {
+        icon: L.divIcon({
+          className: "coach-pin-ic",
+          html: '<div class="coach-pin-dot rise" style="animation-delay:' + (i * 0.045).toFixed(3) + 's"></div>',
+          iconSize: [13, 13], iconAnchor: [6.5, 6.5]
+        }),
+        keyboard: false
+      }).addTo(map).bindTooltip("#" + co.r + " " + co.n + " — " + co.c + ", " + co.s,
+        { className: "fleet-tip", direction: "top", offset: [0, -8] });
+      pins.push(m);
+    });
+  }
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    lines.slice().forEach(removeLine);
+    pins.forEach(function (m) { map.removeLayer(m); });
+    pins = [];
+    counterVal = START_COUNT;
+    renderCounter();
+    counterBox.classList.remove("done");
+    counterLbl.textContent = LBL_WAITING;
+  }
+
+  function play() {
+    reset();
+    if (REDUCED) {
+      map.fitBounds(US_BOUNDS);
+      risePins();
+      counterVal = 0; renderCounter();
+      counterBox.classList.add("done");
+      counterLbl.textContent = LBL_COVERED;
+      return;
+    }
+    // Phase 1 — zoom out from HQ to the whole US
+    map.setView(HQ, 9, { animate: false });
+    later(function () { map.flyToBounds(US_BOUNDS, { duration: 2.2 }); }, 400);
+
+    // Phase 2 — small random ant lines, states → HQ; counter trickles down
+    later(function () {
+      for (var i = 0; i < 12; i++) {
+        later(function () {
+          var pl = antLine(rand(PINNED).ll, HQ, "#a4443c", 1.5, 0.8);
+          later(function () { removeLine(pl); }, 2600);
+        }, i * 330);
+      }
+      drainCounter(16640000, 4600);
+    }, 3000);
+
+    // Phase 3 — the 50 coach pins rise
+    later(risePins, 7800);
+
+    // Phase 4 — big wave: ant lines into every coach; counter drains to zero
+    later(function () {
+      PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
+        later(function () {
+          var pl = antLine(rand(PINNED).ll, co.ll, "#4c5c3c", 1.8, 0.75);
+          later(function () { removeLine(pl); }, 2400);
+        }, i * 70);
+      });
+      drainCounter(0, 5200, function () {
+        counterBox.classList.add("done");
+        counterLbl.textContent = LBL_COVERED;
+      });
+    }, 10200);
+  }
+
+  document.getElementById("fleetReplay").addEventListener("click", play);
+  var stage = document.querySelector(".fleet-stage");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { play(); io.disconnect(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(stage);
+  } else {
+    play();
+  }
 })();
 </script>
 
