@@ -1879,12 +1879,16 @@
     }
   });
 
-  // Phase 4 — big wave of trajectory lines into every top-50 coach (they keep flowing); counter drains 10%
+  // Phase 4 — swarm of 8–12 trajectory lines into every top-50 coach (they keep flowing); counter drains 10%
   function waveAndDrain() {
     PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
-      later(function () {
-        antLine(originFor(co), proj(co.ll[0], co.ll[1]), "#4c5c3c", 1.8, 0.75);
-      }, i * 70);
+      var target = proj(co.ll[0], co.ll[1]);
+      var n = 8 + Math.floor(Math.random() * 5); // 8–12 trajectories per coach
+      for (var k = 0; k < n; k++) {
+        later(function () {
+          antLine(originFor(co), target, "#4c5c3c", 1.2, 0.5);
+        }, i * 70 + Math.random() * 400);
+      }
     });
     drainCounter(COVER_TARGET, 5200, function () {
       counterBox.classList.add("done");
