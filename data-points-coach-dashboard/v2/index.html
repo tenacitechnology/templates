@@ -195,6 +195,8 @@
   .t-detail { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.15rem; line-height: 1.4; }
 
   .panel-actions { padding: 0.6rem 1.45rem 1.4rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .tag svg { vertical-align: -1.5px; margin-right: 3px; }
+  .lbl svg { vertical-align: -2px; margin-right: 4px; }
   .composer { padding: 0 1.45rem 1.4rem; }
   .em-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
   .em-head h4 { margin: 0; font-size: 0.95rem; }
@@ -253,7 +255,7 @@
 <section class="stats">
   <div class="bezel"><div class="stat">
     <div class="num n-navy" id="stat-imported">0</div>
-    <div class="lbl">Leads imported</div>
+    <div class="lbl"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Leads imported</div>
     <div class="sub up">3,500 loaded. 2,105 valid emails.</div>
   </div></div>
   <div class="bezel"><div class="stat">
@@ -625,7 +627,7 @@ const LEADS = [
       {when:"Tue 9:52 PM", what:"Replied asking about the denial appeal process", detail:"Your alter-ego drafted a reply, marked Engaged"},
       {when:"Today 8:03 AM", what:"Asked about program cost", detail:"Reply drafted, waiting on you"}
     ]},
-  { name:"Kevin O'Brien", meta1:"Air Force, Ret. Capt", meta2:"Colorado Springs, CO", stage:"engaged", source:"Website chat", tag:"t-page", note:"Asked about spouse benefits in chat.", time:"Today 7:48 AM",
+  { name:"Kevin O'Brien", meta1:"Air Force, Ret. Capt", meta2:"Colorado Springs, CO", stage:"engaged", source:"Website voice call", tag:"t-page", note:"Called through the website voice widget. Asked about spouse benefits.", time:"Today 7:48 AM",
     journey:[
       {when:"Yesterday 10:15 PM", what:"Started website chat", detail:"Late-night visitor on your page"},
       {when:"Yesterday 10:16 PM", what:"Your alter-ego answered in 38 seconds", detail:"Spouse benefits question, plain-spoken reply"},
@@ -732,7 +734,7 @@ function renderBoard() {
         '<div class="card-top"><div>' +
         '<div class="card-name">' + lead.name + '</div>' +
         '<div class="card-meta">' + lead.meta1 + '<br>' + lead.meta2 + '</div></div>' +
-        '<span class="tag ' + lead.tag + '">' + lead.source + '</span></div>' +
+        '<span class="tag ' + lead.tag + '">' + srcIcon(lead.source) + lead.source + '</span></div>' +
         '<div class="card-note">' + lead.note + '</div>' +
         '<div class="card-foot"><span class="card-time">' + lead.time + '</span>' +
         (lead.pill ? '<span class="pill ' + lead.pill + '">' + lead.pillText + '</span>' : '') + '</div>';
@@ -741,6 +743,23 @@ function renderBoard() {
     });
     board.appendChild(col);
   });
+}
+
+
+// ── Source icons (Lucide, ISC license) ──
+const SRC_ICONS = {
+  "missed call": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 2l6 6m0-6l-6 6m-2.168 8.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>',
+  "nfc card": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 8.32a7.43 7.43 0 0 1 0 7.36m3.46-9.47a11.76 11.76 0 0 1 0 11.58M12.91 4.1a15.91 15.91 0 0 1 .01 15.8M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>',
+  "website chat": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2zm4-1a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg>',
+  "website voice call": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 19v3m7-12v2a7 7 0 0 1-14 0v-2"/><rect width="6" height="13" x="9" y="2" rx="3"/></g></svg>',
+  "sms": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8"/></svg>',
+  "referral": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m3-3h-6"/></g></svg>'
+};
+function srcIcon(source) {
+  const k = source.toLowerCase();
+  if (SRC_ICONS[k]) return SRC_ICONS[k];
+  if (k.startsWith("email")) return '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m22 7l-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect width="20" height="16" x="2" y="4" rx="2"/></g></svg>';
+  return '';
 }
 
 let currentLead = null;
