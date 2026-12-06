@@ -401,6 +401,17 @@
     padding: 0.5rem 0.9rem; cursor: pointer; box-shadow: 0 6px 18px rgba(28,36,32,0.25);
   }
   .fleet-replay:hover { background: var(--olive); }
+  /* Yes / Next gate — presenter-paced continuation */
+  .fleet-cta {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 650; padding: 0.6rem 2.4rem; border-radius: 999px;
+    background: var(--navy); color: var(--gold); border: 1.5px solid var(--gold);
+    font: inherit; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(28,36,32,0.3);
+    opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease), background 0.25s var(--ease);
+  }
+  .fleet-cta.show { opacity: 1; pointer-events: auto; }
+  .fleet-cta:hover { background: var(--olive); color: #fff; }
   /* pins — inner wrapper animates so the group's placement transform is untouched */
   .pin-rise { transform-box: fill-box; transform-origin: center; animation: pinRise 0.55s var(--ease) backwards; }
   @keyframes pinRise {
@@ -424,17 +435,11 @@
     display: flex; align-items: center; justify-content: center;
     font-size: clamp(4rem, 9vw, 6.5rem); font-weight: 800; letter-spacing: -0.03em;
     color: var(--navy); text-shadow: 0 2px 16px rgba(251,251,247,0.95), 0 0 4px rgba(251,251,247,0.9);
-    opacity: 0;
+    opacity: 0; transform: scale(1.12); transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
   }
   .fleet-count.pop { animation: countPop 0.65s var(--ease) forwards; }
   .fleet-count.rts { font-size: clamp(1.9rem, 4.5vw, 3.1rem); color: var(--olive); letter-spacing: -0.02em; }
-  .fleet-count.rts.pop { animation: rtsPop 4.1s var(--ease) forwards; }
-  @keyframes rtsPop {
-    0% { opacity: 0; transform: scale(1.4); }
-    10% { opacity: 1; transform: scale(1); }
-    85% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.97); }
-  }
+  .fleet-count.show { opacity: 1; transform: scale(1); }
   @keyframes countPop {
     0% { opacity: 0; transform: scale(1.7); }
     22% { opacity: 1; transform: scale(1); }
@@ -589,6 +594,7 @@
       </div>
       <div class="fleet-count" id="fleetCount" aria-hidden="true"></div>
       <button class="fleet-replay" id="fleetReplay" type="button">&#8635; Replay</button>
+      <button class="fleet-cta" id="fleetCta" type="button"></button>
     </div>
     <div class="card fleet-roster">
       <div class="fr-head">Top 50 &middot; rank / coach / city / state</div>
@@ -1730,9 +1736,8 @@
     rafId = requestAnimationFrame(step);
   }
 
-  // ant line: quadratic bow between two projected points, CSS marching-ants
-  function antLine(fromLL, toLL, color, weight, opacity) {
-    var from = proj(fromLL[0], fromLL[1]), to = proj(toLL[0], toLL[1]);
+  // ant line: quadratic trajectory bow between two projected points, CSS marching-ants
+  function antLine(from, to, color, weight, opacity) {
     var mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2;
     var dx = to[0] - from[0], dy = to[1] - from[1];
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -1803,6 +1808,44 @@
     });
   }
 
+  // ── Launch origins: a random point inside the coach's own state (or the nearest one) ──
+  var stPaths = Array.prototype.slice.call(document.getElementById("fleetStates").children);
+  var stCenters = null;
+  function randomPointIn(pathEl) {
+    var b = pathEl.getBBox();
+    var testable = typeof pathEl.isPointInFill === "function";
+    for (var i = 0; i < 30; i++) {
+      var x = b.x + Math.random() * b.width, y = b.y + Math.random() * b.height;
+      if (!testable || pathEl.isPointInFill(new DOMPoint(x, y))) return [x, y];
+    }
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  }
+  function originFor(co) {
+    var pt = proj(co.ll[0], co.ll[1]);
+    var own = null;
+    for (var i = 0; i < stPaths.length; i++) {
+      if (typeof stPaths[i].isPointInFill === "function" &&
+          stPaths[i].isPointInFill(new DOMPoint(pt[0], pt[1]))) { own = stPaths[i]; break; }
+    }
+    if (!stCenters) {
+      stCenters = stPaths.map(function (p) {
+        var b = p.getBBox();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      });
+    }
+    var best = null, bd = Infinity;
+    stPaths.forEach(function (p, i) {
+      if (p === own) return;
+      var dx = stCenters[i][0] - pt[0], dy = stCenters[i][1] - pt[1], d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = p; }
+    });
+    var pick = own ? rand([own, own, best]) : best; // bias toward the coach's own state
+    return pick ? randomPointIn(pick) : pt;
+  }
+  function randomStatePoint() {
+    return randomPointIn(rand(stPaths));
+  }
+
   function zoomToHQ() {
     var S = 3.6;
     world.style.transition = "none";
@@ -1820,6 +1863,36 @@
     countEl.classList.add("pop");
   }
 
+  // ── Yes / Next gates — presenter-paced continuation ──
+  var ctaEl = document.getElementById("fleetCta"), ctaMode = null;
+  function showCta(label, mode) { ctaEl.textContent = label; ctaMode = mode; ctaEl.classList.add("show"); }
+  function hideCta() { ctaEl.classList.remove("show"); ctaMode = null; }
+  ctaEl.addEventListener("click", function () {
+    if (ctaMode === "yes") {
+      hideCta();
+      countEl.classList.remove("show");
+      risePins();
+      later(waveAndDrain, 2400);
+    } else if (ctaMode === "next") {
+      hideCta();
+      risePins2();
+    }
+  });
+
+  // Phase 4 — big wave of trajectory lines into every top-50 coach (they keep flowing); counter drains 10%
+  function waveAndDrain() {
+    PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
+      later(function () {
+        antLine(originFor(co), proj(co.ll[0], co.ll[1]), "#4c5c3c", 1.8, 0.75);
+      }, i * 70);
+    });
+    drainCounter(COVER_TARGET, 5200, function () {
+      counterBox.classList.add("done");
+      counterLbl.textContent = LBL_COVERED;
+      showCta("Next", "next");
+    });
+  }
+
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -1828,6 +1901,7 @@
     pins = [];
     countEl.className = "fleet-count";
     countEl.textContent = "";
+    hideCta();
     counterVal = START_COUNT;
     renderCounter();
     counterBox.classList.remove("done");
@@ -1850,38 +1924,26 @@
     zoomToHQ();
     later(zoomToUS, 400);
 
-    // Phase 2 — small random ant lines, states → HQ (they keep flowing); counter trickles down
+    // Phase 2 — small random trajectory lines, random states → HQ (they keep flowing); counter trickles down
     later(function () {
       for (var i = 0; i < 12; i++) {
         later(function () {
-          antLine(rand(PINNED).ll, [35.9606, -83.9207], "#a4443c", 1.5, 0.8);
+          antLine(randomStatePoint(), HQ, "#a4443c", 1.5, 0.8);
         }, i * 330);
       }
       drainCounter(16700000, 4600);
     }, 3000);
 
-    // Phase 3 — 3…2…1…Ready for J4V's new horizon? then the top-50 pins rise
+    // Phase 3 — 3…2…1… then "Ready for J4V's new horizon?" holds until Yes
     later(function () { beat("3"); }, 7800);
     later(function () { beat("2"); }, 8450);
     later(function () { beat("1"); }, 9100);
-    later(function () { beat("Ready for J4V's new horizon?", true); }, 9750);
-    later(risePins, 13850);
-
-    // Phase 4 — big wave of ant lines into every top-50 coach (they keep flowing); counter drains 10%
     later(function () {
-      PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
-        later(function () {
-          antLine(rand(PINNED).ll, co.ll, "#4c5c3c", 1.8, 0.75);
-        }, i * 70);
-      });
-      drainCounter(COVER_TARGET, 5200, function () {
-        counterBox.classList.add("done");
-        counterLbl.textContent = LBL_COVERED;
-      });
-    }, 16250);
-
-    // Phase 5 — the rest of the fleet (ranks 51–138) pops in, lighter gold
-    later(risePins2, 19600);
+      countEl.textContent = "Ready for J4V's new horizon?";
+      countEl.className = "fleet-count rts show";
+      showCta("Yes", "yes");
+    }, 9750);
+    // Phase 4 (pins rise + big wave) fires on Yes; Phase 5 (ranks 51–138) fires on Next
   }
 
   document.getElementById("fleetReplay").addEventListener("click", play);
