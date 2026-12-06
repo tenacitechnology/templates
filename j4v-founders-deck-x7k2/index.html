@@ -1801,10 +1801,26 @@
     });
   }
 
+  var pin2Pts = [];
   function risePins2() {
+    pin2Pts = [];
     PINNED2.forEach(function (co, i) {
       var ll = spread(co.ll);
-      makePin(co, proj(ll[0], ll[1]), 2, (i * 0.025).toFixed(3));
+      var p = proj(ll[0], ll[1]);
+      pin2Pts.push(p);
+      makePin(co, p, 2, (i * 0.025).toFixed(3));
+    });
+  }
+
+  // tier-2 wave: 2–3 trajectory lines per bench coach, launched from random states
+  function wave2() {
+    pin2Pts.forEach(function (pt, i) {
+      var n = 2 + Math.floor(Math.random() * 2);
+      for (var k = 0; k < n; k++) {
+        later(function () {
+          antLine(randomStatePoint(), pt, "#d8b96a", 1.1, 0.45);
+        }, i * 25 + 300 + Math.random() * 300);
+      }
     });
   }
 
@@ -1876,6 +1892,7 @@
     } else if (ctaMode === "next") {
       hideCta();
       risePins2();
+      wave2();
     }
   });
 
@@ -1928,13 +1945,13 @@
     zoomToHQ();
     later(zoomToUS, 400);
 
-    // Phase 2 — small random trajectory lines, random states → HQ (they keep flowing); counter trickles down
+    // Phase 2 — trajectory lines from every state → HQ (they keep flowing); counter trickles down
     later(function () {
-      for (var i = 0; i < 12; i++) {
+      stPaths.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (sp, i) {
         later(function () {
-          antLine(randomStatePoint(), HQ, "#a4443c", 1.5, 0.8);
-        }, i * 330);
-      }
+          antLine(randomPointIn(sp), HQ, "#a4443c", 1.4, 0.7);
+        }, i * 70);
+      });
       drainCounter(16700000, 4600);
     }, 3000);
 
