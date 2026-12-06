@@ -401,13 +401,18 @@
     padding: 0.5rem 0.9rem; cursor: pointer; box-shadow: 0 6px 18px rgba(28,36,32,0.25);
   }
   .fleet-replay:hover { background: var(--olive); }
-  /* pins — inner circle animates so the group's placement transform is untouched */
-  .coach-pin-dot { fill: var(--gold); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 3px rgba(28,36,32,0.45)); }
-  .coach-pin-dot.rise { transform-box: fill-box; transform-origin: center; animation: pinRise 0.55s var(--ease) backwards; }
+  /* pins — inner wrapper animates so the group's placement transform is untouched */
+  .pin-rise { transform-box: fill-box; transform-origin: center; animation: pinRise 0.55s var(--ease) backwards; }
   @keyframes pinRise {
     from { transform: translateY(14px) scale(0.3); opacity: 0; }
     to { transform: translateY(0) scale(1); opacity: 1; }
   }
+  .coach-pin-dot { fill: var(--gold); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 3px rgba(28,36,32,0.45)); }
+  .coach-pin-dot.t2 { fill: #d8b96a; }
+  /* glow halo — same treatment as the one-pharmacy pin ring, as a pulsing SVG halo */
+  .pin-halo { fill: var(--gold); opacity: 0.22; transform-box: fill-box; transform-origin: center; animation: haloPulse 2.4s ease-in-out infinite; }
+  .pin-halo.t2 { fill: #d8b96a; }
+  @keyframes haloPulse { 0%, 100% { transform: scale(1); opacity: 0.22; } 50% { transform: scale(1.4); opacity: 0.07; } }
   .hq-badge circle { fill: var(--navy); stroke: var(--gold); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(28,36,32,0.5)); }
   .hq-badge text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
   /* ant lines */
@@ -423,7 +428,13 @@
   }
   .fleet-count.pop { animation: countPop 0.65s var(--ease) forwards; }
   .fleet-count.rts { font-size: clamp(1.9rem, 4.5vw, 3.1rem); color: var(--olive); letter-spacing: -0.02em; }
-  .fleet-count.rts.pop { animation-duration: 1.1s; }
+  .fleet-count.rts.pop { animation: rtsPop 4.1s var(--ease) forwards; }
+  @keyframes rtsPop {
+    0% { opacity: 0; transform: scale(1.4); }
+    10% { opacity: 1; transform: scale(1); }
+    85% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.97); }
+  }
   @keyframes countPop {
     0% { opacity: 0; transform: scale(1.7); }
     22% { opacity: 1; transform: scale(1); }
@@ -582,10 +593,10 @@
     <div class="card fleet-roster">
       <div class="fr-head">Top 50 &middot; rank / coach / city / state</div>
       <ol class="fr-list" id="fleetRoster"></ol>
-      <div class="fr-note">46 of 50 on the map &middot; Hawaii &amp; Philippines sit outside the frame &middot; 2 locations being confirmed.</div>
+      <div class="fr-note">113 of 138 on the map &middot; 9 outside the frame (HI &middot; PH &middot; Guam &middot; Italy &middot; FPO) &middot; 16 locations being confirmed.</div>
     </div>
   </div>
-  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the 50-coach fleet absorbs them. The counter is the unserved market from Section 1 — the fleet's first job is 10% of it, then the next 10%.</div>
+  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is the unserved market from Section 1 — the fleet's first job is 10% of it, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
   <div class="sec-label"><span class="n">3</span><h2>Projection Calculator</h2></div>
@@ -1563,12 +1574,106 @@
     { r: 49, n: "Bea Mccarragher",   c: "Chester Springs",    s: "Pennsylvania",   ll: [40.0848, -75.6979] },
     { r: 50, n: "Dalton Rhame",      c: "Cypress",            s: "Texas",          ll: [29.9691, -95.6972] }
   ];
-  // on-frame = inside the continental viewBox (HI and PH sit outside it)
-  var PINNED = COACHES.filter(function (c) {
+  // ── The rest of the fleet — ranks 51–138 (from J4V deals/clients list) ──
+  // d = deals, cl = clients. ll null = no city on record; overseas pins fall outside the frame filter.
+  var COACHES2 = [
+    { r: 51,  n: "Sara Thomas",         c: "Murrieta",          s: "California",      d: 110, cl: 41, ll: [33.5539, -117.2139] },
+    { r: 52,  n: "Logan Jacobs",        c: "Cibolo",            s: "Texas",           d: 110, cl: 13, ll: [29.5616, -98.2267] },
+    { r: 53,  n: "Johnnie Finnell",     c: "Yuma",              s: "Arizona",         d: 109, cl: 58, ll: [32.6927, -114.6277] },
+    { r: 54,  n: "Carlito Pigao Jr.",   c: "Winchester",        s: "California",      d: 106, cl: 43, ll: [33.7064, -117.0898] },
+    { r: 55,  n: "Jason Edwards",       c: "Walterboro",        s: "South Carolina",  d: 105, cl: 43, ll: [32.9052, -80.6671] },
+    { r: 56,  n: "Teddy Shek",          c: "",                  s: "",                d: 104, cl: 44, ll: null },
+    { r: 57,  n: "Jose Manriquez",      c: "Miami",             s: "Florida",         d: 101, cl: 60, ll: [25.7617, -80.1918] },
+    { r: 58,  n: "Keith Strand",        c: "San Diego",         s: "California",      d: 100, cl: 43, ll: [32.7157, -117.1611] },
+    { r: 59,  n: "Jason Baney",         c: "San Antonio",       s: "Texas",           d: 100, cl: 41, ll: [29.4241, -98.4936] },
+    { r: 60,  n: "TJ Harris",           c: "Hagerstown",        s: "Maryland",        d: 100, cl: 34, ll: [39.6418, -77.7200] },
+    { r: 61,  n: "LanceMichael Akimseu", c: "San Diego",        s: "California",      d: 99,  cl: 55, ll: [32.7157, -117.1611] },
+    { r: 62,  n: "Eric Jastillana",     c: "Universal City",    s: "Texas",           d: 98,  cl: 55, ll: [29.5480, -98.2911] },
+    { r: 63,  n: "Carlos Barrientos",   c: "Jacksonville",      s: "North Carolina",  d: 98,  cl: 36, ll: [34.7541, -77.4302] },
+    { r: 64,  n: "Rick Justo",          c: "Germantown",        s: "Maryland",        d: 97,  cl: 26, ll: [39.1732, -77.2717] },
+    { r: 65,  n: "Jon Leonguerrero",    c: "Temecula",          s: "California",      d: 96,  cl: 36, ll: [33.4936, -117.1484] },
+    { r: 66,  n: "James Pitts",         c: "Temecula",          s: "California",      d: 95,  cl: 50, ll: [33.4936, -117.1484] },
+    { r: 67,  n: "EJ Eclavea",          c: "Cebu City",         s: "Philippines",     d: 95,  cl: 23, ll: [10.3157, 123.8854] },
+    { r: 68,  n: "Rodney McInnis",      c: "Fort Belvoir",      s: "Virginia",        d: 93,  cl: 46, ll: [38.7109, -77.1361] },
+    { r: 69,  n: "Reid Trenhaile",      c: "",                  s: "",                d: 88,  cl: 38, ll: null },
+    { r: 70,  n: "Joyce Lynn Evans",    c: "Alexandria",        s: "Virginia",        d: 88,  cl: 30, ll: [38.8048, -77.0469] },
+    { r: 71,  n: "Hector Del Toro",     c: "Temecula",          s: "California",      d: 75,  cl: 35, ll: [33.4936, -117.1484] },
+    { r: 72,  n: "Colleen Robertson",   c: "Conroe",            s: "Texas",           d: 75,  cl: 35, ll: [30.3119, -95.4561] },
+    { r: 73,  n: "Katie Hall",          c: "Goodyear",          s: "Arizona",         d: 73,  cl: 39, ll: [33.4353, -112.3582] },
+    { r: 74,  n: "Owen Nardini",        c: "Avella",            s: "Italy",           d: 73,  cl: 32, ll: [40.8000, 14.9667] },
+    { r: 75,  n: "Raymond Terlaje",     c: "Stafford",          s: "Virginia",        d: 71,  cl: 16, ll: [38.4221, -77.4083] },
+    { r: 76,  n: "Derek Cessor-Culver", c: "Victoria",          s: "Texas",           d: 69,  cl: 21, ll: [28.8053, -96.9978] },
+    { r: 77,  n: "Eric Romero",         c: "Green Cove Springs", s: "Florida",        d: 68,  cl: 42, ll: [29.9925, -81.6782] },
+    { r: 78,  n: "Cisco Nieves",        c: "San Diego",         s: "California",      d: 66,  cl: 34, ll: [32.7157, -117.1611] },
+    { r: 79,  n: "Randy Revert",        c: "",                  s: "",                d: 66,  cl: 33, ll: null },
+    { r: 80,  n: "Eric Arriaga",        c: "Stafford",          s: "Virginia",        d: 65,  cl: 43, ll: [38.4221, -77.4083] },
+    { r: 81,  n: "Jamal Cook",          c: "",                  s: "",                d: 65,  cl: 36, ll: null },
+    { r: 82,  n: "Elias Lucio",         c: "Madisonville",      s: "Louisiana",       d: 65,  cl: 33, ll: [30.4677, -90.1451] },
+    { r: 83,  n: "Don Mendiola",        c: "Kaneohe",           s: "Hawaii",          d: 65,  cl: 24, ll: [21.4056, -157.8034] },
+    { r: 84,  n: "Matt Carter",         c: "La Vernia",         s: "Texas",           d: 64,  cl: 30, ll: [29.3538, -98.0928] },
+    { r: 85,  n: "Lamar Smith",         c: "Bolivia",           s: "North Carolina",  d: 64,  cl: 29, ll: [34.0682, -78.1486] },
+    { r: 86,  n: "Gabe Camacho",        c: "Cibolo",            s: "Texas",           d: 63,  cl: 42, ll: [29.5616, -98.2267] },
+    { r: 87,  n: "Branden Cruz",        c: "Inarajan",          s: "Guam",            d: 62,  cl: 25, ll: [13.2500, 144.7333] },
+    { r: 88,  n: "Trey Hughes",         c: "Norfolk",           s: "Virginia",        d: 61,  cl: 38, ll: [36.8508, -76.2859] },
+    { r: 89,  n: "Dominic Acol",        c: "Fredericksburg",    s: "Virginia",        d: 61,  cl: 34, ll: [38.3032, -77.4605] },
+    { r: 90,  n: "Michael Limiac",      c: "Newark",            s: "Delaware",        d: 61,  cl: 14, ll: [39.6837, -75.7497] },
+    { r: 91,  n: "Rodney Rawls",        c: "",                  s: "",                d: 58,  cl: 28, ll: null },
+    { r: 92,  n: "Nelson Olalia",       c: "San Marcos",        s: "California",      d: 55,  cl: 25, ll: [33.1434, -117.1661] },
+    { r: 93,  n: "Manny Carrasquillo",  c: "Miami",             s: "Florida",         d: 54,  cl: 14, ll: [25.7617, -80.1918] },
+    { r: 94,  n: "Austin Francisco",    c: "Northridge",        s: "California",      d: 52,  cl: 24, ll: [34.2284, -118.5368] },
+    { r: 95,  n: "Bennett Brown",       c: "Gilbert",           s: "Arizona",         d: 49,  cl: 27, ll: [33.3528, -111.7890] },
+    { r: 96,  n: "Chuck Weatherly",     c: "Girard",            s: "Ohio",            d: 48,  cl: 46, ll: [41.1534, -80.7387] },
+    { r: 97,  n: "Shane Phantumchinda", c: "Temecula",          s: "California",      d: 48,  cl: 14, ll: [33.4936, -117.1484] },
+    { r: 98,  n: "Ant Aguon",           c: "Inarajan",          s: "Guam",            d: 47,  cl: 43, ll: [13.2500, 144.7333] },
+    { r: 99,  n: "Jon Sudo",            c: "Stafford",          s: "Virginia",        d: 45,  cl: 17, ll: [38.4221, -77.4083] },
+    { r: 100, n: "Noe Castillo Jr.",    c: "Grand Prairie",     s: "Texas",           d: 41,  cl: 19, ll: [32.7460, -96.9978] },
+    { r: 101, n: "Kenneth Walker",      c: "New Braunfels",     s: "Texas",           d: 37,  cl: 25, ll: [29.7030, -98.1245] },
+    { r: 102, n: "Caleb Nehls",         c: "FPO",               s: "AP",              d: 36,  cl: 11, ll: null },
+    { r: 103, n: "Alex Mason",          c: "Jacksonville",      s: "North Carolina",  d: 35,  cl: 29, ll: [34.7541, -77.4302] },
+    { r: 104, n: "Anthony Sims",        c: "Fort Washington",   s: "Maryland",        d: 33,  cl: 19, ll: [38.7073, -77.0239] },
+    { r: 105, n: "Christopher Voss",    c: "Oviedo",            s: "Florida",         d: 32,  cl: 6,  ll: [28.6700, -81.2081] },
+    { r: 106, n: "Jose \"Alvi\" Alvarez", c: "Winchester",      s: "California",      d: 29,  cl: 13, ll: [33.7064, -117.0898] },
+    { r: 107, n: "Tiffany Jones",       c: "San Antonio",       s: "Texas",           d: 23,  cl: 12, ll: [29.4241, -98.4936] },
+    { r: 108, n: "Philip Campo",        c: "Pearl River",       s: "Louisiana",       d: 23,  cl: 9,  ll: [30.3705, -89.7526] },
+    { r: 109, n: "Maria Fe Diden",      c: "North Las Vegas",   s: "Nevada",          d: 22,  cl: 14, ll: [36.1989, -115.1175] },
+    { r: 110, n: "Richard Deyo",        c: "Beaufort",          s: "South Carolina",  d: 20,  cl: 12, ll: [32.4316, -80.6698] },
+    { r: 111, n: "Justin Miller",       c: "St. George",        s: "South Carolina",  d: 20,  cl: 11, ll: [33.1866, -80.5795] },
+    { r: 112, n: "Rod Rodriguez",       c: "",                  s: "",                d: 19,  cl: 12, ll: null },
+    { r: 113, n: "Daniel Rogers",       c: "FPO",               s: "AP",              d: 18,  cl: 7,  ll: null },
+    { r: 114, n: "Christopher Salinas", c: "Missouri City",     s: "Texas",           d: 17,  cl: 11, ll: [29.6186, -95.5377] },
+    { r: 115, n: "James Dollard",       c: "Fredericksburg",    s: "Virginia",        d: 16,  cl: 10, ll: [38.3032, -77.4605] },
+    { r: 116, n: "Raulito Galgana III", c: "San Antonio",       s: "Texas",           d: 12,  cl: 7,  ll: [29.4241, -98.4936] },
+    { r: 117, n: "Kevin Dollard",       c: "",                  s: "Virginia",        d: 11,  cl: 4,  ll: null },
+    { r: 118, n: "Caleb Roberts",       c: "Garden City",       s: "Kansas",          d: 9,   cl: 6,  ll: [37.9717, -100.8727] },
+    { r: 119, n: "Jason Cabrera",       c: "Centerton",         s: "Arkansas",        d: 9,   cl: 5,  ll: [36.3598, -94.2877] },
+    { r: 120, n: "Earl Schart",         c: "Buena Vista",       s: "Virginia",        d: 8,   cl: 8,  ll: [37.7390, -79.3539] },
+    { r: 121, n: "William Martinez",    c: "Cibolo",            s: "Texas",           d: 8,   cl: 4,  ll: [29.5616, -98.2267] },
+    { r: 122, n: "Michael Caraballo",   c: "",                  s: "North Carolina",  d: 7,   cl: 6,  ll: null },
+    { r: 123, n: "Brian Palermo",       c: "Clinton",           s: "Iowa",            d: 7,   cl: 3,  ll: [41.8445, -90.1887] },
+    { r: 124, n: "Thomas Nelson",       c: "",                  s: "Texas",           d: 6,   cl: 3,  ll: null },
+    { r: 125, n: "Rosmell Mejia",       c: "",                  s: "Florida",         d: 5,   cl: 5,  ll: null },
+    { r: 126, n: "Matthew Olicia",      c: "Houston",           s: "Texas",           d: 4,   cl: 4,  ll: [29.7604, -95.3698] },
+    { r: 127, n: "Alfred Broadus",      c: "",                  s: "South Carolina",  d: 4,   cl: 4,  ll: null },
+    { r: 128, n: "Adam Talbert",        c: "",                  s: "Minnesota",       d: 4,   cl: 3,  ll: null },
+    { r: 129, n: "Chad Cielencki",      c: "Mandeville",        s: "Louisiana",       d: 3,   cl: 3,  ll: [30.3566, -90.0659] },
+    { r: 130, n: "Mark Jackson",        c: "Cedar Hill",        s: "Texas",           d: 3,   cl: 3,  ll: [32.5885, -96.9561] },
+    { r: 131, n: "Nathan Phillips",     c: "Naples",            s: "Florida",         d: 3,   cl: 2,  ll: [26.1420, -81.7948] },
+    { r: 132, n: "Cody Locklear",       c: "Fort Mitchell",     s: "Alabama",         d: 3,   cl: 2,  ll: [32.3574, -84.9408] },
+    { r: 133, n: "Donald Hammond Jr",   c: "",                  s: "Texas",           d: 2,   cl: 2,  ll: null },
+    { r: 134, n: "Abel Herrera",        c: "Corpus Christi",    s: "Texas",           d: 2,   cl: 1,  ll: [27.8006, -97.3964] },
+    { r: 135, n: "Noah Hayden",         c: "",                  s: "North Carolina",  d: 2,   cl: 1,  ll: null },
+    { r: 136, n: "Maurice Valentine",   c: "Clarksburg",        s: "Maryland",        d: 1,   cl: 1,  ll: [39.2384, -77.2803] },
+    { r: 137, n: "Frank De Luna",       c: "Lawton",            s: "Oklahoma",        d: 1,   cl: 1,  ll: [34.6036, -98.3959] },
+    { r: 138, n: "Andy Dacosta",        c: "Cibolo",            s: "Texas",           d: 0,   cl: 0,  ll: [29.5616, -98.2267] }
+  ];
+
+  function inFrame(c) {
     if (!c.ll) return false;
     var p = proj(c.ll[0], c.ll[1]);
     return p[0] >= 0 && p[0] <= 960 && p[1] >= 0 && p[1] <= 540;
-  });
+  }
+  var PINNED = COACHES.filter(inFrame);
+  var PINNED2 = COACHES2.filter(inFrame);
 
   // ── Roster ──
   var rosterEl = document.getElementById("fleetRoster");
@@ -1650,20 +1755,51 @@
     pl.remove();
   }
 
+  // pin = placement g > rise-animated g > halo (glow) + dot + title
+  function makePin(co, p, tier, delay) {
+    var g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+    var inner = document.createElementNS(SVGNS, "g");
+    inner.setAttribute("class", "pin-rise");
+    inner.style.animationDelay = delay + "s";
+    var halo = document.createElementNS(SVGNS, "circle");
+    halo.setAttribute("r", tier === 2 ? "8.5" : "11");
+    halo.setAttribute("class", "pin-halo" + (tier === 2 ? " t2" : ""));
+    var c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", tier === 2 ? "5" : "6.5");
+    c.setAttribute("class", "coach-pin-dot" + (tier === 2 ? " t2" : ""));
+    var t = document.createElementNS(SVGNS, "title");
+    t.textContent = "#" + co.r + " " + co.n + " — " + co.c + ", " + co.s +
+      (tier === 2 ? " · " + co.d + " deals · " + co.cl + " clients" : "");
+    inner.appendChild(halo); inner.appendChild(c); inner.appendChild(t);
+    g.appendChild(inner);
+    pinsG.appendChild(g);
+    pins.push(g);
+  }
+
+  // fan out pins sharing a metro (~0.1° bucket) so stacked cities stay countable
+  var bucketSeen = {};
+  function bucketKey(ll) { return ll[0].toFixed(1) + "," + ll[1].toFixed(1); }
+  function spread(ll) {
+    var k = bucketKey(ll), n = bucketSeen[k] || 0;
+    bucketSeen[k] = n + 1;
+    if (n === 0) return ll;
+    var ang = n * 2.4, rad = 0.09 + 0.08 * Math.floor((n - 1) / 5);
+    return [ll[0] + rad * Math.sin(ang), ll[1] + rad * Math.cos(ang)];
+  }
+
   function risePins() {
     PINNED.forEach(function (co, i) {
-      var p = proj(co.ll[0], co.ll[1]);
-      var g = document.createElementNS(SVGNS, "g");
-      g.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
-      var c = document.createElementNS(SVGNS, "circle");
-      c.setAttribute("r", "6.5");
-      c.setAttribute("class", "coach-pin-dot rise");
-      c.style.animationDelay = (i * 0.045).toFixed(3) + "s";
-      var t = document.createElementNS(SVGNS, "title");
-      t.textContent = "#" + co.r + " " + co.n + " — " + co.c + ", " + co.s;
-      g.appendChild(c); g.appendChild(t);
-      pinsG.appendChild(g);
-      pins.push(g);
+      var k = bucketKey(co.ll);
+      bucketSeen[k] = (bucketSeen[k] || 0) + 1;
+      makePin(co, proj(co.ll[0], co.ll[1]), 1, (i * 0.045).toFixed(3));
+    });
+  }
+
+  function risePins2() {
+    PINNED2.forEach(function (co, i) {
+      var ll = spread(co.ll);
+      makePin(co, proj(ll[0], ll[1]), 2, (i * 0.025).toFixed(3));
     });
   }
 
@@ -1704,6 +1840,7 @@
       world.style.transition = "none";
       world.style.transform = "translate(0px,0px) scale(1)";
       risePins();
+      risePins2();
       counterVal = COVER_TARGET; renderCounter();
       counterBox.classList.add("done");
       counterLbl.textContent = LBL_COVERED;
@@ -1713,37 +1850,38 @@
     zoomToHQ();
     later(zoomToUS, 400);
 
-    // Phase 2 — small random ant lines, states → HQ; counter trickles down
+    // Phase 2 — small random ant lines, states → HQ (they keep flowing); counter trickles down
     later(function () {
       for (var i = 0; i < 12; i++) {
         later(function () {
-          var pl = antLine(rand(PINNED).ll, [35.9606, -83.9207], "#a4443c", 1.5, 0.8);
-          later(function () { removeLine(pl); }, 2600);
+          antLine(rand(PINNED).ll, [35.9606, -83.9207], "#a4443c", 1.5, 0.8);
         }, i * 330);
       }
       drainCounter(16700000, 4600);
     }, 3000);
 
-    // Phase 3 — 3…2…1…Ready to scale? then the coach pins rise
+    // Phase 3 — 3…2…1…Ready for J4V's new horizon? then the top-50 pins rise
     later(function () { beat("3"); }, 7800);
     later(function () { beat("2"); }, 8450);
     later(function () { beat("1"); }, 9100);
-    later(function () { beat("Ready to scale?", true); }, 9750);
-    later(risePins, 10850);
+    later(function () { beat("Ready for J4V's new horizon?", true); }, 9750);
+    later(risePins, 13850);
 
-    // Phase 4 — big wave: ant lines into every coach; counter drains 10%
+    // Phase 4 — big wave of ant lines into every top-50 coach (they keep flowing); counter drains 10%
     later(function () {
       PINNED.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (co, i) {
         later(function () {
-          var pl = antLine(rand(PINNED).ll, co.ll, "#4c5c3c", 1.8, 0.75);
-          later(function () { removeLine(pl); }, 2400);
+          antLine(rand(PINNED).ll, co.ll, "#4c5c3c", 1.8, 0.75);
         }, i * 70);
       });
       drainCounter(COVER_TARGET, 5200, function () {
         counterBox.classList.add("done");
         counterLbl.textContent = LBL_COVERED;
       });
-    }, 13250);
+    }, 16250);
+
+    // Phase 5 — the rest of the fleet (ranks 51–138) pops in, lighter gold
+    later(risePins2, 19600);
   }
 
   document.getElementById("fleetReplay").addEventListener("click", play);
