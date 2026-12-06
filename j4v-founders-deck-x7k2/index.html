@@ -1724,20 +1724,28 @@
 
   function drainCounter(target, ms, done) {
     if (rafId) cancelAnimationFrame(rafId);
-    var from = counterVal, t0 = performance.now();
+    var from = counterVal, t0 = performance.now(), finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      counterVal = target; renderCounter();
+      if (done) done();
+    }
     function step(t) {
       var p = Math.min(1, (t - t0) / ms);
       var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       counterVal = from + (target - from) * e;
       renderCounter();
       if (p < 1) { rafId = requestAnimationFrame(step); }
-      else { rafId = null; if (done) done(); }
+      else { rafId = null; finish(); }
     }
     rafId = requestAnimationFrame(step);
+    later(finish, ms + 150); // rAF stalls in backgrounded tabs — never let the gate hang
   }
 
   // ant line: quadratic trajectory bow between two projected points, CSS marching-ants
-  function antLine(from, to, color, weight, opacity) {
+  // drawIn: line visibly shoots from origin to target before settling into the march
+  function antLine(from, to, color, weight, opacity, drawIn) {
     var mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2;
     var dx = to[0] - from[0], dy = to[1] - from[1];
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -1750,6 +1758,21 @@
     pl.setAttribute("stroke", color);
     pl.setAttribute("stroke-width", weight);
     pl.setAttribute("opacity", opacity);
+    if (drawIn && !REDUCED) {
+      pl.setAttribute("pathLength", "100");
+      pl.style.strokeDasharray = "100";
+      pl.style.strokeDashoffset = "100";
+      pl.style.animation = "none";
+      pl.style.transition = "stroke-dashoffset 0.85s ease-out";
+      void pl.getBoundingClientRect(); // commit start state before transitioning
+      pl.style.strokeDashoffset = "0";
+      later(function () {
+        pl.style.transition = "";
+        pl.style.strokeDasharray = "";
+        pl.style.strokeDashoffset = "";
+        pl.style.animation = "";
+      }, 900);
+    }
     linesG.appendChild(pl);
     lines.push(pl);
     return pl;
@@ -1818,7 +1841,7 @@
       var n = 2 + Math.floor(Math.random() * 2);
       for (var k = 0; k < n; k++) {
         later(function () {
-          antLine(randomStatePoint(), pt, "#d8b96a", 1.1, 0.45);
+          antLine(randomStatePoint(), pt, "#a97c2f", 1.8, 0.85, true);
         }, i * 25 + 300 + Math.random() * 300);
       }
     });
@@ -1930,6 +1953,7 @@
   }
 
   function play() {
+    if (io) { io.disconnect(); io = null; } // any trigger retires the observer
     reset();
     if (REDUCED) {
       world.style.transition = "none";
@@ -1969,16 +1993,17 @@
 
   document.getElementById("fleetReplay").addEventListener("click", play);
   var stage = document.querySelector(".fleet-stage");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
+  var io = null;
+  function armObserver() {
+    if (!("IntersectionObserver" in window)) { play(); return; }
+    io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { play(); io.disconnect(); }
+        if (en.isIntersecting) play();
       });
     }, { threshold: 0.35 });
     io.observe(stage);
-  } else {
-    play();
   }
+  armObserver();
 })();
 </script>
 
