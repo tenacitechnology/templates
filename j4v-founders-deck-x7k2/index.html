@@ -412,6 +412,35 @@
   }
   .fleet-cta.show { opacity: 1; pointer-events: auto; }
   .fleet-cta:hover { background: var(--olive); color: #fff; }
+  /* per-state explore mode — unlocked when the story ends */
+  #fleetLines { transition: opacity 0.4s; }
+  #fleetPins > g { transition: opacity 0.4s; }
+  #fleetPins > g.pin-dim { opacity: 0.15; }
+  .fleet-stage.explore #fleetSvg .st { cursor: pointer; transition: opacity 0.4s, fill 0.25s; }
+  .fleet-stage.explore #fleetSvg .st:not(.sel):hover { fill: #ede8d5; }
+  #fleetSvg .st.sel { fill: #ece5cb; stroke: var(--gold); stroke-width: 1.6; }
+  #fleetSvg.focused .st:not(.sel) { opacity: 0.35; }
+  #fleetSvg.focused #fleetLines { opacity: 0.12; }
+  .fleet-state-panel {
+    position: absolute; top: 14px; right: 14px; z-index: 550; width: 236px;
+    max-height: 62%; overflow-y: auto;
+    background: rgba(251,251,247,0.95); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0.6rem 0.75rem; box-shadow: 0 8px 24px rgba(28,36,32,0.18);
+  }
+  .fleet-state-panel[hidden] { display: none; }
+  .fs-title { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .fs-row { display: flex; gap: 0.4rem; align-items: baseline; font-size: 0.78rem; padding: 0.18rem 0; border-top: 1px solid rgba(28,36,32,0.06); }
+  .fs-r { font-weight: 800; color: var(--gold); font-size: 0.68rem; min-width: 1.9rem; }
+  .fs-row.t2 .fs-r { color: #c9ab63; }
+  .fs-n { font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-c { color: var(--ink-soft); font-size: 0.7rem; margin-left: auto; text-align: right; white-space: nowrap; }
+  .fleet-hint {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 500; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-soft); background: rgba(251,251,247,0.9); border: 1px solid var(--line);
+    padding: 0.35rem 0.8rem; border-radius: 999px; opacity: 0; transition: opacity 0.4s; pointer-events: none;
+  }
+  .fleet-hint.show { opacity: 1; }
   /* pins — inner wrapper animates so the group's placement transform is untouched */
   .pin-rise { transform-box: fill-box; transform-origin: center; animation: pinRise 0.55s var(--ease) backwards; }
   @keyframes pinRise {
@@ -595,6 +624,8 @@
       <div class="fleet-count" id="fleetCount" aria-hidden="true"></div>
       <button class="fleet-replay" id="fleetReplay" type="button">&#8635; Replay</button>
       <button class="fleet-cta" id="fleetCta" type="button"></button>
+      <div class="fleet-state-panel" id="fleetStatePanel" hidden></div>
+      <div class="fleet-hint" id="fleetHint">Click a state to explore its coaches</div>
     </div>
     <div class="card fleet-roster">
       <div class="fr-head">Top 50 &middot; rank / coach / city / state</div>
@@ -1801,6 +1832,7 @@
       (tier === 2 ? " · " + co.d + " deals · " + co.cl + " clients" : "");
     inner.appendChild(halo); inner.appendChild(c); inner.appendChild(t);
     g.appendChild(inner);
+    g._co = co;
     pinsG.appendChild(g);
     pins.push(g);
   }
@@ -1845,6 +1877,7 @@
         }, i * 25 + 300 + Math.random() * 300);
       }
     });
+    later(enableExplore, PINNED2.length * 25 + 1600); // story ends → unlock state explore
   }
 
   // ── Launch origins: a random point inside the coach's own state (or the nearest one) ──
@@ -1946,6 +1979,10 @@
     countEl.className = "fleet-count";
     countEl.textContent = "";
     hideCta();
+    exploreOn = false;
+    stage.classList.remove("explore");
+    hintEl.classList.remove("show");
+    clearFocus();
     counterVal = START_COUNT;
     renderCounter();
     counterBox.classList.remove("done");
@@ -1963,6 +2000,7 @@
       counterVal = COVER_TARGET; renderCounter();
       counterBox.classList.add("done");
       counterLbl.textContent = LBL_COVERED;
+      enableExplore();
       return;
     }
     // Phase 1 — zoom out from HQ to the whole US
@@ -1990,6 +2028,99 @@
     }, 9750);
     // Phase 4 (pins rise + big wave) fires on Yes; Phase 5 (ranks 51–138) fires on Next
   }
+
+  // ── Per-state explore mode — click a state to zoom in and list its coaches ──
+  var svgEl = document.getElementById("fleetSvg");
+  var panelEl = document.getElementById("fleetStatePanel");
+  var hintEl = document.getElementById("fleetHint");
+  var exploreOn = false, selState = null;
+
+  function enableExplore() {
+    if (exploreOn) return;
+    exploreOn = true;
+    stage.classList.add("explore");
+    hintEl.classList.add("show");
+  }
+
+  // membership is geometric: a coach belongs to the state whose fill contains their coords
+  function inState(pathEl, co) {
+    var pt = proj(co.ll[0], co.ll[1]);
+    return pathEl.isPointInFill(new DOMPoint(pt[0], pt[1]));
+  }
+  function coachesInState(pathEl) {
+    var found = [];
+    PINNED.forEach(function (co) {
+      if (inState(pathEl, co)) found.push({ co: co, tier: 1 });
+    });
+    PINNED2.forEach(function (co) {
+      if (inState(pathEl, co)) found.push({ co: co, tier: 2 });
+    });
+    return found.sort(function (a, b) { return a.co.r - b.co.r; });
+  }
+
+  function renderPanel(found) {
+    panelEl.textContent = "";
+    var title = document.createElement("div");
+    title.className = "fs-title";
+    if (!found.length) {
+      title.textContent = "No coaches here yet";
+      panelEl.appendChild(title);
+    } else {
+      // state name comes from the roster data itself (majority state of the coaches found)
+      var counts = {};
+      found.forEach(function (f) { counts[f.co.s] = (counts[f.co.s] || 0) + 1; });
+      var name = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+      title.textContent = name + " · " + found.length + " coach" + (found.length > 1 ? "es" : "");
+      panelEl.appendChild(title);
+      found.forEach(function (f) {
+        var row = document.createElement("div");
+        row.className = "fs-row" + (f.tier === 2 ? " t2" : "");
+        var r = document.createElement("span"); r.className = "fs-r"; r.textContent = "#" + f.co.r;
+        var n = document.createElement("span"); n.className = "fs-n"; n.textContent = f.co.n;
+        var c = document.createElement("span"); c.className = "fs-c"; c.textContent = f.co.c;
+        row.appendChild(r); row.appendChild(n); row.appendChild(c);
+        if (f.tier === 2) row.title = f.co.d + " deals · " + f.co.cl + " clients";
+        panelEl.appendChild(row);
+      });
+    }
+    panelEl.hidden = false;
+  }
+
+  function focusState(p) {
+    selState = p;
+    svgEl.classList.add("focused");
+    stPaths.forEach(function (sp) { sp.classList.toggle("sel", sp === p); });
+    var b = p.getBBox();
+    var S = Math.max(1.2, Math.min(6, Math.min(960 / b.width, 540 / b.height) * 0.82));
+    world.style.transform = "translate(" + (480 - S * (b.x + b.width / 2)).toFixed(1) + "px," +
+      (270 - S * (b.y + b.height / 2)).toFixed(1) + "px) scale(" + S.toFixed(3) + ")";
+    pins.forEach(function (g) {
+      var co = g._co;
+      g.classList.toggle("pin-dim", !(co && co.ll && inState(p, co)));
+    });
+    renderPanel(coachesInState(p));
+  }
+
+  function clearFocus() {
+    if (!selState && panelEl.hidden) return;
+    selState = null;
+    svgEl.classList.remove("focused");
+    stPaths.forEach(function (sp) { sp.classList.remove("sel"); });
+    world.style.transform = "translate(0px,0px) scale(1)";
+    pins.forEach(function (g) { g.classList.remove("pin-dim"); });
+    panelEl.hidden = true;
+  }
+
+  stPaths.forEach(function (p) {
+    p.addEventListener("click", function () {
+      if (!exploreOn) return;
+      if (selState === p) { clearFocus(); }
+      else { focusState(p); }
+    });
+  });
+  svgEl.addEventListener("click", function (e) {
+    if (exploreOn && e.target === svgEl) clearFocus();
+  });
 
   document.getElementById("fleetReplay").addEventListener("click", play);
   var stage = document.querySelector(".fleet-stage");
