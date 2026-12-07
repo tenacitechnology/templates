@@ -761,6 +761,19 @@
       </div></div>
     </div>
 
+    <!-- Missed calls per year: Dialpad actuals, hover a bar for that year's full breakdown -->
+    <div class="chart-head" style="margin-top:1.4rem">
+      <div>
+        <h3>Missed calls per year</h3>
+        <span class="assump">Dialpad actuals — hover a bar for the year's full call breakdown</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="position:relative">
+      <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
+      <img id="missedPreview" alt="Full call-count breakdown for the hovered year" style="display:none;position:absolute;top:6px;width:52%;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(28,36,32,0.28);pointer-events:none;z-index:5;background:#fff">
+    </div>
+    <div class="assump" style="margin-top:0.4rem">Missed = inbound calls that rang out — excludes abandoned, voicemail, and spam. *2026 through Dec 8.</div>
+
     <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow. Unanswered calls default = 9,500/yr (2025–2026 Dialpad actuals); recoverable = unanswered × call conversion rate (own input, independent of the lead conversion rate above); opportunity lost = recoverable × own avg benefit × 5 months retro pay.</div>
   </div>
 
@@ -1529,6 +1542,65 @@
   ["c-coaches", "c-leads-total", "c-rate", "c-calls", "c-benefit", "c-share", "c-missed", "c-missed-rate", "c-missed-benefit"].forEach(function (id) {
     $(id).addEventListener("input", recalc);
   });
+
+  // ── Missed calls per year (Dialpad actuals) — static data, rendered once ──
+  var MISSED_CALLS = [
+    { y: "2021", v: 2 },
+    { y: "2022", v: 840 },
+    { y: "2023", v: 3158 },
+    { y: "2024", v: 7304 },
+    { y: "2025", v: 9972 },
+    { y: "2026", v: 9856 }
+  ];
+  (function renderMissedChart() {
+    var svg = $("missedChart"), img = $("missedPreview");
+    var NS = "http://www.w3.org/2000/svg";
+    var W = 640, H = 240, padT = 26, padB = 26, max = 10800;
+    var bw = W / MISSED_CALLS.length;
+    var base = document.createElementNS(NS, "line");
+    base.setAttribute("x1", 0); base.setAttribute("x2", W);
+    base.setAttribute("y1", H - padB); base.setAttribute("y2", H - padB);
+    base.setAttribute("stroke", "currentColor"); base.setAttribute("opacity", "0.18");
+    svg.appendChild(base);
+    MISSED_CALLS.forEach(function (d, i) {
+      var x = i * bw;
+      var h = Math.max(1.5, (d.v / max) * (H - padT - padB));
+      var y = H - padB - h;
+      var g = document.createElementNS(NS, "g");
+      var hit = document.createElementNS(NS, "rect");
+      hit.setAttribute("x", x); hit.setAttribute("width", bw);
+      hit.setAttribute("y", 0); hit.setAttribute("height", H);
+      hit.setAttribute("fill", "transparent");
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", x + bw * 0.18); r.setAttribute("width", bw * 0.64);
+      r.setAttribute("y", y); r.setAttribute("height", h);
+      r.setAttribute("rx", 3); r.setAttribute("fill", "#a4443c"); r.setAttribute("opacity", "0.8");
+      var val = document.createElementNS(NS, "text");
+      val.setAttribute("x", x + bw / 2); val.setAttribute("y", y - 7);
+      val.setAttribute("text-anchor", "middle"); val.setAttribute("font-size", "13");
+      val.setAttribute("font-weight", "800"); val.setAttribute("fill", "#a4443c");
+      val.textContent = fmt(d.v);
+      var yr = document.createElementNS(NS, "text");
+      yr.setAttribute("x", x + bw / 2); yr.setAttribute("y", H - 8);
+      yr.setAttribute("text-anchor", "middle"); yr.setAttribute("font-size", "11");
+      yr.setAttribute("fill", "currentColor"); yr.setAttribute("opacity", "0.65");
+      yr.textContent = d.y + (d.y === "2026" ? "*" : "");
+      g.appendChild(hit); g.appendChild(r); g.appendChild(val); g.appendChild(yr);
+      g.addEventListener("mouseenter", function () {
+        img.src = "assets/calls-" + d.y + ".png";
+        img.style.display = "block";
+        // preview sits on the opposite half from the hovered bar so the bar stays visible
+        if (i < MISSED_CALLS.length / 2) { img.style.left = "auto"; img.style.right = "8px"; }
+        else { img.style.right = "auto"; img.style.left = "8px"; }
+        r.setAttribute("opacity", "1");
+      });
+      g.addEventListener("mouseleave", function () {
+        img.style.display = "none";
+        r.setAttribute("opacity", "0.8");
+      });
+      svg.appendChild(g);
+    });
+  })();
   $("chip-worst").addEventListener("click", function () { $("c-calls").value = 2; recalc(); });
   $("chip-best").addEventListener("click", function () { $("c-calls").value = 8; recalc(); });
   $("gap-pct").addEventListener("input", function () { animateGap(read($("gap-pct"), 0.01, 100)); });
