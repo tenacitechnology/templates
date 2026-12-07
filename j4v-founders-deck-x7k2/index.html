@@ -502,17 +502,30 @@
   .tl-ask .s { font-size: 0.72rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.2rem; line-height: 1.45; }
   .tl-fleet { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; margin: 0 0 1.3rem; }
   .tl-rail {
-    overflow-x: auto; scroll-snap-type: x proximity;
+    overflow-x: auto;
     border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
     padding: 1.5rem 1.2rem 1.1rem;
   }
   .tl-rail:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  .tl-railwrap { position: relative; }
+  .tl-arrow {
+    position: absolute; top: 4.85rem; z-index: 6; width: 40px; height: 40px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--navy); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    box-shadow: 0 2px 10px rgba(28,36,32,0.08);
+    transition: background 0.2s var(--ease), opacity 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .tl-arrow:hover:not(:disabled) { background: var(--paper); transform: scale(1.07); }
+  .tl-arrow:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  .tl-arrow:disabled { opacity: 0.3; cursor: default; }
+  .tl-arrow.prev { left: 0.5rem; }
+  .tl-arrow.next { right: 0.5rem; }
   .tl-track { display: flex; min-width: max-content; position: relative; }
   .tl-track::before { /* the spine — runs through the day ticks */
     content: ""; position: absolute; left: 0.9rem; right: 0.9rem; top: 3.62rem;
     height: 2px; background: var(--line); border-radius: 1px;
   }
-  .tl-week { scroll-snap-align: start; min-width: 168px; padding: 0 0.9rem; position: relative; }
+  .tl-week { min-width: 168px; padding: 0 0.9rem; position: relative; }
   .tl-week-head { display: flex; align-items: baseline; gap: 0.55rem; }
   .tl-week-num {
     font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: var(--navy);
@@ -547,6 +560,11 @@
   .tl-item-title {
     display: grid; grid-template-columns: 0fr; opacity: 0;
     transition: grid-template-columns 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease);
+  }
+  .tl-item.adj .tl-item-title { grid-template-columns: 1fr; opacity: 1; }
+  .tl-item.adj .tl-item-title > span { color: var(--ink-soft); font-weight: 700; }
+  @media (max-width: 1100px) {
+    .tl-item.adj .tl-item-title > span { max-width: 150px; text-overflow: ellipsis; }
   }
   .tl-item-title > span { overflow: hidden; min-width: 0; white-space: nowrap; font-size: 0.7rem; font-weight: 800; color: var(--navy); }
   .tl-item:hover .tl-item-title, .tl-item:focus-visible .tl-item-title, .tl-item.open .tl-item-title { grid-template-columns: 1fr; opacity: 1; }
@@ -1165,8 +1183,12 @@
   </div>
   <p class="tl-fleet">This timeline delivers 50 coaches this year — the proof of concept. The rest of the network follows next year, on a system already proven.</p>
 
+  <div class="tl-railwrap">
   <div class="tl-rail" id="tlRail" tabindex="0" role="region" aria-label="Execution timeline — scrolls horizontally">
     <div class="tl-track" id="tlTrack"><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">01</span><span class="tl-week-title">Commitment</span></div><div class="tl-week-range">Dec 9 – Dec 15</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m1" aria-expanded="false" aria-label="Dec 9, Day 0: Kickoff meeting"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 9 · Day 0 · Kickoff meeting</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 9</span><span class="tl-detail-day">Day 0</span></span><span class="tl-detail-title">Kickoff meeting</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Leadership alignment on scope, fleet size, and the year-one target.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Shared picture of the 50-coach proof of concept and the dates that follow.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m2" aria-expanded="false" aria-label="Dec 10, Day 0: NDA sent to Licari"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 10 · Day 0 · NDA sent to Licari</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 10</span><span class="tl-detail-day">Day 0</span></span><span class="tl-detail-title">NDA sent to Licari</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Mutual NDA issued for review — two-sided exclusivity plus standard mechanics.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Draft NDA in leadership's hands with a clear signature path.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m3" aria-expanded="false" aria-label="Dec 15, Day 1: NDA signed"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 15 · Day 1 · NDA signed</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 15</span><span class="tl-detail-day">Day 1</span></span><span class="tl-detail-title">NDA signed</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Both sides sign. Exclusivity begins: TenaciTech commits the project to J4V; J4V commits the system to TenaciTech.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Signed NDA — the commitment clock starts. This is Day 1.</span></span></span></span></button></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">02</span><span class="tl-week-title">Invitations + Demos</span></div><div class="tl-week-range">Dec 16 – Dec 22</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m4" aria-expanded="false" aria-label="Dec 16, Day 2: Top-50 coach invitations"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 16 · Day 2 · Top-50 coach invitations</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 16</span><span class="tl-detail-day">Day 2</span></span><span class="tl-detail-title">Top-50 coach invitations</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">J4V approves the Top-50 roster and invitations go out.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Invitation kit and roster confirmation, ready to send.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m5" aria-expanded="false" aria-label="Dec 17 – Dec 18, Day 3: Growth Opportunity demos"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 17 – Dec 18 · Day 3 · Growth Opportunity demos</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 17 – Dec 18</span><span class="tl-detail-day">Day 3</span></span><span class="tl-detail-title">Growth Opportunity demos</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Live demos for the invited Top-50 coaches — the engine answering, booking, and following up in the coach's voice.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Demo environment and walkthrough for every invited coach.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m6" aria-expanded="false" aria-label="Dec 21, Day 7: Onboarding Phase 0 + payment"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 21 · Day 7 · Onboarding Phase 0 + payment</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 21</span><span class="tl-detail-day">Day 7</span></span><span class="tl-detail-title">Onboarding Phase 0 + payment</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Phase 0 onboarding session; payment confirmed. Foundations begin the same day.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Phase 0 kickoff: snapshot, HQ sub-account, port paperwork started.</span></span></span></span></button><button type="button" class="tl-item phase" data-id="p0" aria-expanded="false" aria-label="Dec 21 – Jan 3: Phase 0 — Foundations"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 21 – Jan 3 · Phase 0 — Foundations</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 21 – Jan 3</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 0 — Foundations</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Snapshot, HQ sub-account, port-out paperwork, first port batch submitted, carrier registration filed.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">HQ engine account live; the port clock is running.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">03</span><span class="tl-week-title">Foundations</span></div><div class="tl-week-range">Dec 23 – Dec 29</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m7" aria-expanded="false" aria-label="Dec 25, Day 11: Christmas greetings"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Dec 25 · Day 11 · Christmas greetings</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 25</span><span class="tl-detail-day">Day 11</span></span><span class="tl-detail-title">Christmas greetings</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Season's greetings to the J4V network.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Holiday message to coaches and leadership.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">04</span><span class="tl-week-title">New Horizon</span></div><div class="tl-week-range">Dec 30 – Jan 5</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m8" aria-expanded="false" aria-label="Jan 1, Day 18: Welcome to the New Horizon"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Jan 1 · Day 18 · Welcome to the New Horizon</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Jan 1</span><span class="tl-detail-day">Day 18</span></span><span class="tl-detail-title">Welcome to the New Horizon</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">New-year message to the network — the year the 50 come online.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">New Horizon announcement to coaches and leadership.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item milestone" data-id="m9" aria-expanded="false" aria-label="Jan 4, Day 21: Onboarding Phase 1"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Jan 4 · Day 21 · Onboarding Phase 1</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Jan 4</span><span class="tl-detail-day">Day 21</span></span><span class="tl-detail-title">Onboarding Phase 1</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Phase 1 begins: coach sites and NFC cards go into production.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Phase 1 kickoff — every coach's page and card in build.</span></span></span></span></button><button type="button" class="tl-item phase" data-id="p1" aria-expanded="false" aria-label="Jan 4 – Jan 17: Phase 1 — Coach sites + NFC live"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Jan 4 – Jan 17 · Phase 1 — Coach sites + NFC live</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Jan 4 – Jan 17</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 1 — Coach sites + NFC live</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">50 coach landing pages built; forms capturing to the secure store; NFC cards produced and shipped.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Every coach findable and bookable — no lead ever dropped.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week empty"><div class="tl-week-head"><span class="tl-week-num num">05</span><span class="tl-week-title">Coach Sites + NFC</span></div><div class="tl-week-range">Jan 6 – Jan 12</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">06</span><span class="tl-week-title">Engine Connected</span></div><div class="tl-week-range">Jan 13 – Jan 19</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item phase" data-id="p2" aria-expanded="false" aria-label="Jan 18 – Feb 7: Phase 2 — Engine connected"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>Jan 18 – Feb 7 · Phase 2 — Engine connected</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">Jan 18 – Feb 7</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 2 — Engine connected</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Engine workspaces provisioned, calendars connected, captured leads backfilled, activation test per coach.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">The TenaciTech Engine live for every activated coach.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week empty"><div class="tl-week-head"><span class="tl-week-num num">07</span><span class="tl-week-title">Engine Connected</span></div><div class="tl-week-range">Jan 20 – Jan 26</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week empty"><div class="tl-week-head"><span class="tl-week-num num">08</span><span class="tl-week-title">Engine Connected</span></div><div class="tl-week-range">Jan 27 – Feb 2</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">09</span><span class="tl-week-title">HQ Intake</span></div><div class="tl-week-range">Feb 3 – Feb 9</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item phase" data-id="p3" aria-expanded="false" aria-label="by Feb 7: Phase 3 — HQ intake"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>by Feb 7 · Phase 3 — HQ intake</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">by Feb 7</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 3 — HQ intake</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Main number, ring group, and routing stood up in parallel with Phase 2.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">HQ intake live — every inbound call lands somewhere useful.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">10</span><span class="tl-week-title">Billing + Hardening</span></div><div class="tl-week-range">Feb 10 – Feb 16</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item phase" data-id="p4" aria-expanded="false" aria-label="by Feb 14: Phase 4 — Billing + hardening"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>by Feb 14 · Phase 4 — Billing + hardening</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">by Feb 14</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 4 — Billing + hardening</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Billing switched on, provisioning runbook written, monitoring in place.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Self-serve billing and a runbook that survives staff changes.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week empty"><div class="tl-week-head"><span class="tl-week-num num">11</span><span class="tl-week-title">Scale Waves</span></div><div class="tl-week-range">Feb 17 – Feb 23</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week empty"><div class="tl-week-head"><span class="tl-week-num num">12</span><span class="tl-week-title">Scale Waves</span></div><div class="tl-week-range">Feb 24 – Mar 2</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div><div class="tl-week"><div class="tl-week-head"><span class="tl-week-num num">13</span><span class="tl-week-title">All 50 Live</span></div><div class="tl-week-range">Mar 3 – Mar 9</div><div class="tl-days"><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span></div><div class="tl-day"><span class="tl-daytick"></span><button type="button" class="tl-item phase" data-id="p5" aria-expanded="false" aria-label="by Mar 8: Phase 5 — All 50 live"><span class="tl-item-row"><span class="tl-item-line"></span><span class="tl-item-title"><span>by Mar 8 · Phase 5 — All 50 live</span></span></span><span class="tl-item-detail"><span class="tl-item-detail-in"><span class="tl-detail-card"><span class="tl-detail-head"><span class="tl-detail-date num">by Mar 8</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Phase 5 — All 50 live</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Remaining coaches activated in two waves of ~20–25 as number ports complete.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">All 50 coaches live — the proof of concept is complete.</span></span></span></span></button></div><div class="tl-day"><span class="tl-daytick"></span></div></div></div></div>
+  </div>
+  <button type="button" class="tl-arrow prev" id="tlPrev" aria-label="Previous milestone" aria-controls="tlRail" disabled><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="tl-arrow next" id="tlNext" aria-label="Next milestone" aria-controls="tlRail"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3 L11 8 L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
   <div class="tl-adj">
@@ -2574,36 +2596,105 @@
     port: document.getElementById("gatePort")
   };
 
-  // Detail reveal: one open at a time (delegated — survives re-renders)
-  rail.addEventListener("click", function (e) {
-    if (e.target.closest(".tl-detail-card")) return; // clicks inside the card don't toggle
-    var item = e.target.closest(".tl-item");
-    if (!item) return;
-    var wasOpen = item.classList.contains("open");
-    track.querySelectorAll(".tl-item.open").forEach(function (it) {
-      it.classList.remove("open");
-      it.setAttribute("aria-expanded", "false");
+  // Active milestone: exactly one is open (distinct title + detail); its
+  // neighbors show muted titles. Click, Arrow keys, Home/End, or the edge
+  // arrows move the active state along the rail.
+  var activeId = "m1";
+  var prevBtn = document.getElementById("tlPrev");
+  var nextBtn = document.getElementById("tlNext");
+  function tlItems() { return Array.prototype.slice.call(track.querySelectorAll(".tl-item")); }
+  function tlFitActive(item) {
+    // Post-expansion fit: center [prev muted title … active slot/card … next
+    // muted title] when the spread fits; otherwise keep the active slot
+    // prioritized at 36% and let the muted titles clip at the edges.
+    var railR = rail.getBoundingClientRect();
+    var items = tlItems();
+    var idx = tlActiveIndex(items);
+    var slotR = item.parentElement.getBoundingClientRect();
+    var left = slotR.left, right = slotR.right;
+    if (idx > 0) {
+      var p = items[idx - 1].querySelector(".tl-item-title > span");
+      if (p) left = Math.min(left, p.getBoundingClientRect().left);
+    }
+    if (idx < items.length - 1) {
+      var n = items[idx + 1].querySelector(".tl-item-title > span");
+      if (n) right = Math.max(right, n.getBoundingClientRect().right);
+    }
+    var delta;
+    if (right - left + 28 <= rail.clientWidth) {
+      delta = (left + right) / 2 - (railR.left + rail.clientWidth / 2);
+    } else {
+      delta = slotR.left + slotR.width / 2 - (railR.left + rail.clientWidth * 0.36);
+    }
+    if (Math.abs(delta) < 8) return;
+    rail.scrollTo({ left: Math.max(0, rail.scrollLeft + delta), behavior: TL_SMOOTH ? "smooth" : "auto" });
+  }
+  function tlActiveIndex(items) {
+    var idx = 0;
+    items.forEach(function (it, i) { if (it.dataset.id === activeId) idx = i; });
+    return idx;
+  }
+  function tlScrollToActive(item, onlyIfOff) {
+    // Center the active day slot, biased left so the open card and the
+    // muted neighbor titles have room on the right.
+    var railR = rail.getBoundingClientRect();
+    var slotR = item.parentElement.getBoundingClientRect();
+    var target = Math.max(0, rail.scrollLeft + (slotR.left - railR.left) + slotR.width / 2 - rail.clientWidth * 0.36);
+    if (onlyIfOff && Math.abs(target - rail.scrollLeft) < 8) return;
+    rail.scrollTo({ left: target, behavior: TL_SMOOTH ? "smooth" : "auto" });
+  }
+  var TL_SMOOTH = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function setActive(id, opts) {
+    opts = opts || {};
+    var items = tlItems();
+    if (!items.length) return;
+    var idx = 0;
+    items.forEach(function (it, i) { if (it.dataset.id === id) idx = i; });
+    activeId = items[idx].dataset.id;
+    items.forEach(function (it, i) {
+      var on = i === idx;
+      it.classList.toggle("open", on);
+      it.setAttribute("aria-expanded", on ? "true" : "false");
+      it.classList.toggle("adj", Math.abs(i - idx) === 1);
     });
-    if (!wasOpen) {
-      item.classList.add("open");
-      item.setAttribute("aria-expanded", "true");
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === items.length - 1;
+    if (!opts.silent) {
+      tlScrollToActive(items[idx]);
+      setTimeout(function () { tlFitActive(items[idx]); }, 520); // re-fit once the title/card spring settles
+      if (opts.focus) items[idx].focus();
     }
     if (MAG_OK) setTimeout(magCache, 520); // positions settle after the spring
+  }
+  rail.addEventListener("click", function (e) {
+    if (e.target.closest(".tl-detail-card")) return; // clicks inside the card don't move the cursor
+    var item = e.target.closest(".tl-item");
+    if (item) setActive(item.dataset.id);
   });
-
-  // Keyboard traversal: arrows move between items, Home/End jump
   rail.addEventListener("keydown", function (e) {
     if (!/^Arrow|Home|End/.test(e.key)) return;
-    var heads = Array.prototype.slice.call(track.querySelectorAll(".tl-item"));
-    if (!heads.length) return;
-    var i = heads.indexOf(document.activeElement);
+    var items = tlItems();
+    var idx = tlActiveIndex(items);
     var next = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = heads[Math.min(heads.length - 1, i + 1)];
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = heads[Math.max(0, i - 1)];
-    else if (e.key === "Home") next = heads[0];
-    else if (e.key === "End") next = heads[heads.length - 1];
-    if (next) { e.preventDefault(); next.focus(); }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = Math.min(items.length - 1, idx + 1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = Math.max(0, idx - 1);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    if (next !== idx) setActive(items[next].dataset.id, { focus: true });
   });
+  prevBtn.addEventListener("click", function () {
+    var items = tlItems();
+    var idx = tlActiveIndex(items);
+    if (idx > 0) setActive(items[idx - 1].dataset.id, { focus: true });
+  });
+  nextBtn.addEventListener("click", function () {
+    var items = tlItems();
+    var idx = tlActiveIndex(items);
+    if (idx < items.length - 1) setActive(items[idx + 1].dataset.id, { focus: true });
+  });
+  setActive("m1", { silent: true }); // initial cursor at Day 0
 
   // Delay adjuster: pure recompute, re-render only on gate change (KTD2/KTD3)
   function readGates() {
@@ -2620,6 +2711,7 @@
     var state = tlCompute(readGates());
     track.innerHTML = tlRender(state);
     if (MAG_OK) magCache(); // re-render replaced every tick/stem element
+    setActive(activeId, { silent: true }); // re-apply cursor on the new nodes
     if (state.moved > 0) {
       movedEl.textContent = "Timeline moved by " + state.moved + (state.moved === 1 ? " day" : " days");
       movedEl.classList.add("slipped");
