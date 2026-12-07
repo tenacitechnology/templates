@@ -527,7 +527,7 @@
   .tl-week-range { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-top: 0.1rem; }
   .tl-days { display: flex; align-items: flex-start; margin-top: 0.55rem; }
   .tl-day { flex: 0 0 auto; min-width: 40px; display: flex; flex-direction: column; align-items: flex-start; }
-  .tl-daytick { width: 2px; height: 0.55rem; background: var(--gray); opacity: 0.5; border-radius: 1px; margin-left: 0.45rem; }
+  .tl-daytick { width: 2px; height: 0.55rem; background: var(--gray); opacity: 0.5; border-radius: 1px; margin-left: 0.45rem; transform: scaleY(var(--s, 1)); transform-origin: top center; transition: transform 90ms ease-out; }
   /* item = 1 line + 1 title; title reveals on hover/focus/open (the tl-nav menu idiom) */
   .tl-item {
     appearance: none; background: none; border: none; font: inherit; text-align: left; cursor: pointer;
@@ -538,8 +538,12 @@
   .tl-item:hover { background: rgba(28,36,32,0.045); }
   .tl-item:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
   .tl-item-row { display: flex; align-items: center; gap: 0.4rem; flex: 1; align-self: stretch; }
-  .tl-item-line { width: 2px; align-self: stretch; background: var(--gray); border-radius: 1px; flex: 0 0 auto; transition: background 0.2s var(--ease); }
+  .tl-item-line { width: 2px; align-self: stretch; background: var(--gray); border-radius: 1px; flex: 0 0 auto; transition: background 0.2s var(--ease), transform 90ms ease-out; transform: scaleY(var(--s, 1)); transform-origin: top center; }
   .tl-item.phase .tl-item-line, .tl-item.open .tl-item-line { background: var(--olive); }
+  .tl-item:focus-visible .tl-item-line { --s: 1.9; } /* keyboard parity for the fisheye */
+  @media (prefers-reduced-motion: reduce) {
+    .tl-daytick, .tl-item-line { transform: none; }
+  }
   .tl-item-title {
     display: grid; grid-template-columns: 0fr; opacity: 0;
     transition: grid-template-columns 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease);
@@ -2584,6 +2588,7 @@
       item.classList.add("open");
       item.setAttribute("aria-expanded", "true");
     }
+    if (MAG_OK) setTimeout(magCache, 520); // positions settle after the spring
   });
 
   // Keyboard traversal: arrows move between items, Home/End jump
@@ -2614,6 +2619,7 @@
   function applyGates() {
     var state = tlCompute(readGates());
     track.innerHTML = tlRender(state);
+    if (MAG_OK) magCache(); // re-render replaced every tick/stem element
     if (state.moved > 0) {
       movedEl.textContent = "Timeline moved by " + state.moved + (state.moved === 1 ? " day" : " days");
       movedEl.classList.add("slipped");
@@ -2629,6 +2635,47 @@
     Object.keys(gateEls).forEach(function (k) { gateEls[k].value = TL_GATES[k]; });
     applyGates();
   });
+
+  // Fisheye magnification (Time Machine / dock UX): ticks + stems swell near the
+  // cursor with a smoothstep falloff. Transform-only — no layout shift.
+  // Skipped for touch (calm mobile mode) and reduced motion.
+  var MAG_OK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+               !window.matchMedia("(pointer: coarse)").matches;
+  var MAG_RANGE = 130, MAG_MAX = 2.1;
+  var magEls = [], magRaf = 0, magLast = 0;
+  function magCache() {
+    if (!MAG_OK) return;
+    magEls = [];
+    var tl = track.getBoundingClientRect().left;
+    track.querySelectorAll(".tl-daytick, .tl-item-line").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      magEls.push({ el: el, cx: r.left - tl + r.width / 2 });
+    });
+  }
+  function magApply() {
+    magRaf = 0;
+    for (var i = 0; i < magEls.length; i++) {
+      var m = magEls[i];
+      var t = Math.max(0, 1 - Math.abs(magLast - m.cx) / MAG_RANGE);
+      var v = 1 + t * t * (3 - 2 * t) * (MAG_MAX - 1); // smoothstep falloff
+      if (m.last === undefined || Math.abs(v - m.last) > 0.004) {
+        m.last = v;
+        m.el.style.setProperty("--s", v.toFixed(3));
+      }
+    }
+  }
+  function magReset() {
+    magEls.forEach(function (m) { m.last = 1; m.el.style.setProperty("--s", "1"); });
+  }
+  if (MAG_OK) {
+    rail.addEventListener("mousemove", function (e) {
+      magLast = e.clientX - track.getBoundingClientRect().left;
+      if (!magRaf) magRaf = requestAnimationFrame(magApply);
+    });
+    rail.addEventListener("mouseleave", magReset);
+    window.addEventListener("resize", magCache);
+    magCache();
+  }
 })();
 </script>
 
