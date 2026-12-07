@@ -459,8 +459,8 @@
   .pin-halo { fill: var(--gold); opacity: 0.22; transform-box: fill-box; transform-origin: center; animation: haloPulse 2.4s ease-in-out infinite; }
   .pin-halo.t2 { fill: #d8b96a; }
   @keyframes haloPulse { 0%, 100% { transform: scale(1); opacity: 0.22; } 50% { transform: scale(1.4); opacity: 0.07; } }
-  .hq-badge circle { fill: var(--navy); stroke: var(--gold); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(28,36,32,0.5)); }
-  .hq-badge text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+  .hq-badge image { filter: drop-shadow(0 2px 5px rgba(28,36,32,0.55)); }
+  .hq-badge text { fill: var(--navy); font-size: 11px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(251,251,247,0.92); stroke-width: 3; }
   /* ant lines */
   #fleetSvg path.ant { fill: none; stroke-linecap: round; stroke-dasharray: 5 7; animation: antMarch 1.1s linear infinite; }
   @keyframes antMarch { to { stroke-dashoffset: -12; } }
@@ -1864,13 +1864,16 @@
   var hq = document.createElementNS(SVGNS, "g");
   hq.setAttribute("class", "hq-badge");
   hq.setAttribute("transform", "translate(" + HQ[0] + " " + HQ[1] + ")");
-  var hqC = document.createElementNS(SVGNS, "circle");
-  hqC.setAttribute("r", "11");
+  var hqImg = document.createElementNS(SVGNS, "image");
+  hqImg.setAttribute("href", "assets/hq-logo.png");
+  hqImg.setAttribute("x", "-32"); hqImg.setAttribute("y", "-32");
+  hqImg.setAttribute("width", "64"); hqImg.setAttribute("height", "64");
   var hqT = document.createElementNS(SVGNS, "text");
+  hqT.setAttribute("y", "46");
   hqT.textContent = "HQ";
   var hqTitle = document.createElementNS(SVGNS, "title");
   hqTitle.textContent = "Just4Veterans HQ — Knoxville, TN";
-  hq.appendChild(hqC); hq.appendChild(hqT); hq.appendChild(hqTitle);
+  hq.appendChild(hqImg); hq.appendChild(hqT); hq.appendChild(hqTitle);
   pinsG.appendChild(hq);
 
   // ── Animation state ──
