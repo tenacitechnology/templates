@@ -147,15 +147,12 @@
   .chart-badge .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--green); font-variant-numeric: tabular-nums; }
   .chart-wrap { position: relative; }
   .chart-wrap svg { display: block; width: 100%; height: auto; }
-  .missed-flex { display: flex; gap: 0.9rem; align-items: stretch; }
-  .missed-chart-col { flex: 0 0 70%; min-width: 0; }
-  .missed-side { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  .missed-side .missed-placeholder { padding: 1rem; text-align: center; }
-  .missed-side img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  @media (max-width: 720px) {
-    .missed-flex { flex-direction: column; }
-    .missed-chart-col { flex-basis: 100%; }
-  }
+  .missed-modal { position: fixed; inset: 0; background: rgba(28,36,32,0.72); display: none; align-items: center; justify-content: center; z-index: 90; padding: 2rem; }
+  .missed-modal.open { display: flex; }
+  .missed-modal figure { margin: 0; max-width: min(1060px, 92vw); }
+  .missed-modal img { width: 100%; max-height: 82vh; object-fit: contain; display: block; border-radius: 12px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+  .missed-modal figcaption { text-align: center; color: rgba(255,255,255,0.85); font-size: 0.8rem; margin-top: 0.6rem; }
+  .missed-modal-close { position: absolute; top: 0.8rem; right: 1.2rem; background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; line-height: 1; }
   .chart-line { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .chart-ref { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 5 4; }
   .chart-grid-line { stroke: rgba(28,36,32,0.08); stroke-width: 1; }
@@ -777,16 +774,17 @@
         <span class="assump">Dialpad actuals — click a bar for the year's full call breakdown</span>
       </div>
     </div>
-    <div class="missed-flex">
-      <div class="chart-wrap missed-chart-col">
-        <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
-      </div>
-      <div class="missed-side" id="missedSide">
-        <div class="assump missed-placeholder" id="missedPlaceholder">Click a bar to see that year's full call breakdown</div>
-        <img id="missedPreview" alt="" style="display:none">
-      </div>
+    <div class="chart-wrap">
+      <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
     </div>
     <div class="assump" style="margin-top:0.4rem">Missed = inbound calls that rang out — excludes abandoned, voicemail, and spam. *2026 through Dec 8.</div>
+    <div class="missed-modal" id="missedModal" role="dialog" aria-modal="true" aria-label="Call count breakdown">
+      <button class="missed-modal-close" id="missedModalClose" aria-label="Close">×</button>
+      <figure>
+        <img id="missedModalImg" alt="">
+        <figcaption id="missedModalCap"></figcaption>
+      </figure>
+    </div>
 
     <div class="assump" style="margin-top:0.8rem">Benefit default = 2025 average VA disability compensation (~$1,663/mo) — edit to model other ratings. J4V gross income = converted veterans × avg benefit × 5 months retro pay. Net income = gross × 12 × (1 − coach share). Conversion capped by coach call capacity: a coach cannot serve more veterans than 30-min calls allow. Unanswered calls default = 9,500/yr (2025–2026 Dialpad actuals); recoverable = unanswered × call conversion rate (own input, independent of the lead conversion rate above); opportunity lost = recoverable × own avg benefit × 5 months retro pay.</div>
   </div>
@@ -1567,11 +1565,18 @@
     { y: "2026", v: 9856 }
   ];
   (function renderMissedChart() {
-    var svg = $("missedChart"), img = $("missedPreview"), placeholder = $("missedPlaceholder");
+    var svg = $("missedChart"), modal = $("missedModal"), modalImg = $("missedModalImg"), cap = $("missedModalCap");
     var NS = "http://www.w3.org/2000/svg";
     var W = 640, H = 240, padT = 26, padB = 26, max = 10800;
     var bw = W / MISSED_CALLS.length;
     var bars = [];
+    function closeModal() {
+      modal.classList.remove("open");
+      bars.forEach(function (b) { b.setAttribute("opacity", "0.8"); });
+    }
+    $("missedModalClose").addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
     var base = document.createElementNS(NS, "line");
     base.setAttribute("x1", 0); base.setAttribute("x2", W);
     base.setAttribute("y1", H - padB); base.setAttribute("y2", H - padB);
@@ -1604,10 +1609,10 @@
       g.appendChild(hit); g.appendChild(r); g.appendChild(val); g.appendChild(yr);
       bars.push(r);
       g.addEventListener("click", function () {
-        img.src = "assets/calls-" + d.y + ".png";
-        img.alt = "Call count breakdown — " + d.y;
-        img.style.display = "block";
-        placeholder.style.display = "none";
+        modalImg.src = "assets/calls-" + d.y + ".png";
+        modalImg.alt = "Call count breakdown — " + d.y;
+        cap.textContent = d.y + " — full call count breakdown (Dialpad actuals)";
+        modal.classList.add("open");
         bars.forEach(function (b) { b.setAttribute("opacity", "0.4"); });
         r.setAttribute("opacity", "1");
       });
