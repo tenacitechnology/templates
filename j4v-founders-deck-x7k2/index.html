@@ -494,6 +494,91 @@
   .fr-loc.tbd { color: var(--brick); font-style: italic; }
   .fr-note { font-size: 0.66rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.55rem; line-height: 1.45; }
 
+  /* ── 7. Execution Timeline ── */
+  .tl-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(198px, 1fr)); gap: 0.9rem; margin-bottom: 0.9rem; }
+  .tl-ask { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; }
+  .tl-ask .d { font-size: 1.15rem; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+  .tl-ask .t { font-size: 0.8rem; font-weight: 700; margin-top: 0.15rem; }
+  .tl-ask .s { font-size: 0.72rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.2rem; line-height: 1.45; }
+  .tl-fleet { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; margin: 0 0 1.3rem; }
+  .tl-rail {
+    overflow-x: auto; scroll-snap-type: x proximity;
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+    padding: 1.5rem 1.2rem 1.1rem;
+  }
+  .tl-rail:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  .tl-track { display: flex; min-width: max-content; position: relative; }
+  .tl-track::before { /* the spine */
+    content: ""; position: absolute; left: 0.9rem; right: 0.9rem; top: 1.55rem;
+    height: 2px; background: var(--line); border-radius: 1px;
+  }
+  .tl-week { scroll-snap-align: start; min-width: 168px; padding: 0 0.9rem; position: relative; }
+  .tl-week-num {
+    font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: var(--navy);
+    line-height: 1.1; display: inline-block; background: var(--surface); padding-right: 0.55rem; position: relative;
+  }
+  .tl-week.empty .tl-week-num { color: var(--gray); }
+  .tl-week-range { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-top: 0.1rem; }
+  .tl-days { display: flex; gap: 0.5rem; margin-top: 0.5rem; height: 0.6rem; }
+  .tl-daytick { width: 2px; height: 0.5rem; background: var(--gray); opacity: 0.5; border-radius: 1px; }
+  .tl-items { margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.4rem; padding-bottom: 0.3rem; }
+  .tl-item { display: flex; align-items: flex-start; position: relative; }
+  .tl-item::before { /* vertical tick connecting item to the spine's rhythm */
+    content: ""; position: absolute; left: 0; top: 0.6rem; width: 2px; height: 1.05rem;
+    background: var(--gray); border-radius: 1px; transition: background 0.2s var(--ease);
+  }
+  .tl-item.phase::before { background: var(--olive); }
+  .tl-item.open::before { background: var(--olive); }
+  .tl-item-head {
+    appearance: none; background: none; border: none; font: inherit; text-align: left; cursor: pointer;
+    padding: 0.3rem 0.45rem 0.3rem 0.75rem; min-height: 40px; min-width: 40px; border-radius: 8px;
+    transition: background 0.2s var(--ease);
+  }
+  .tl-item-head:hover { background: rgba(28,36,32,0.045); }
+  .tl-item-head:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
+  .tl-item-date { display: block; font-size: 0.74rem; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .tl-item-meta { display: block; font-size: 0.68rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.1rem; }
+  .tl-item-day { font-weight: 800; color: var(--olive); margin-right: 0.3rem; text-transform: uppercase; font-size: 0.62rem; letter-spacing: 0.06em; }
+  .tl-item.phase .tl-item-day { color: var(--gold); }
+  .tl-item-detail {
+    display: grid; grid-template-columns: 0fr; opacity: 0;
+    transition: grid-template-columns 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease);
+  }
+  .tl-item.open .tl-item-detail { grid-template-columns: 1fr; opacity: 1; }
+  .tl-item-detail-in { overflow: hidden; min-width: 0; }
+  .tl-detail-card {
+    width: 248px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.75rem 0.9rem; margin-left: 0.45rem;
+  }
+  .tl-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+  .tl-detail-date { font-size: 0.72rem; font-weight: 800; color: var(--navy); }
+  .tl-detail-day { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--olive); }
+  .tl-detail-title { font-size: 0.82rem; font-weight: 800; margin-top: 0.2rem; }
+  .tl-detail-lbl { font-size: 0.58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-soft); margin-top: 0.55rem; }
+  .tl-detail-card p { font-size: 0.74rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5; margin-top: 0.15rem; }
+  .tl-was { color: var(--brick); font-weight: 600; margin-right: 0.3rem; }
+  .tl-adj { margin-top: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.4rem; }
+  .tl-adj-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .tl-adj-head h3 { font-size: 0.95rem; font-weight: 800; }
+  .tl-adj-head p { font-size: 0.76rem; color: var(--ink-soft); font-weight: 600; }
+  .tl-adj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }
+  .tl-adj-foot { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.95rem; flex-wrap: wrap; }
+  .tl-moved { font-size: 0.82rem; font-weight: 800; color: var(--green); }
+  .tl-moved.slipped { color: var(--brick); }
+  .tl-nda { margin-top: 1.4rem; }
+  .tl-nda-title { font-size: 0.95rem; font-weight: 800; }
+  .tl-draft {
+    display: inline-block; font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; padding: 0.15rem 0.6rem; margin-left: 0.5rem; vertical-align: middle;
+  }
+  .tl-nda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem; margin-top: 0.85rem; }
+  .tl-nda-item h4 { font-size: 0.85rem; font-weight: 800; margin-bottom: 0.3rem; }
+  .tl-nda-item p { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .tl-week { min-width: 148px; }
+    .tl-detail-card { width: 218px; }
+  }
+
   @media (max-width: 900px) {
     .flow { flex-direction: column; }
     .flow-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
@@ -1058,6 +1143,47 @@
       <p style="margin-top:0.5rem"><span class="use-tier">J4V level</span></p>
     </div></div>
   </div>
+
+  <!-- 7. EXECUTION TIMELINE -->
+  <div class="sec-label"><span class="n">7</span><h2>Execution Timeline</h2></div>
+
+  <div class="tl-asks">
+    <div class="tl-ask"><div class="d num">Dec 15</div><div class="t">Sign the NDA</div><div class="s">Two-sided exclusivity begins — the commitment clock starts.</div></div>
+    <div class="tl-ask"><div class="d num">Dec 16</div><div class="t">Approve + invite the Top 50</div><div class="s">Roster confirmation sends invitations the same day.</div></div>
+    <div class="tl-ask"><div class="d num">Dec 21</div><div class="t">Confirm Phase 0 payment</div><div class="s">Foundations begin the same day — snapshot, HQ account, port paperwork.</div></div>
+    <div class="tl-ask"><div class="d num">Dec 22</div><div class="t">Deliver port + DNS data</div><div class="s">Number porting and the DNS cutover start the external clock.</div></div>
+  </div>
+  <p class="tl-fleet">This timeline delivers 50 coaches this year — the proof of concept. The rest of the network follows next year, on a system already proven.</p>
+
+  <div class="tl-rail" id="tlRail" tabindex="0" role="region" aria-label="Execution timeline — scrolls horizontally">
+    <div class="tl-track" id="tlTrack"><div class="tl-week"><div class="tl-week-num num">01</div><div class="tl-week-range">Dec 9 – Dec 15</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item milestone" data-id="m1"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 9</span><span class="tl-item-meta"><span class="tl-item-day">Day 0</span><span class="tl-item-title">Kickoff meeting</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 9</span><span class="tl-detail-day">Day 0</span></div><div class="tl-detail-title">Kickoff meeting</div><div class="tl-detail-lbl">Activities</div><p>Leadership alignment on scope, fleet size, and the year-one target.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Shared picture of the 50-coach proof of concept and the dates that follow.</p></div></div></div></div><div class="tl-item milestone" data-id="m2"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 10</span><span class="tl-item-meta"><span class="tl-item-day">Day 0</span><span class="tl-item-title">NDA sent to Licari</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 10</span><span class="tl-detail-day">Day 0</span></div><div class="tl-detail-title">NDA sent to Licari</div><div class="tl-detail-lbl">Activities</div><p>Mutual NDA issued for review — two-sided exclusivity plus standard mechanics.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Draft NDA in leadership's hands with a clear signature path.</p></div></div></div></div><div class="tl-item milestone" data-id="m3"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 15</span><span class="tl-item-meta"><span class="tl-item-day">Day 1</span><span class="tl-item-title">NDA signed</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 15</span><span class="tl-detail-day">Day 1</span></div><div class="tl-detail-title">NDA signed</div><div class="tl-detail-lbl">Activities</div><p>Both sides sign. Exclusivity begins: TenaciTech commits the project to J4V; J4V commits the system to TenaciTech.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Signed NDA — the commitment clock starts. This is Day 1.</p></div></div></div></div></div></div><div class="tl-week"><div class="tl-week-num num">02</div><div class="tl-week-range">Dec 16 – Dec 22</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item milestone" data-id="m4"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 16</span><span class="tl-item-meta"><span class="tl-item-day">Day 2</span><span class="tl-item-title">Top-50 coach invitations</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 16</span><span class="tl-detail-day">Day 2</span></div><div class="tl-detail-title">Top-50 coach invitations</div><div class="tl-detail-lbl">Activities</div><p>J4V approves the Top-50 roster and invitations go out.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Invitation kit and roster confirmation, ready to send.</p></div></div></div></div><div class="tl-item milestone" data-id="m5"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 17 – Dec 18</span><span class="tl-item-meta"><span class="tl-item-day">Day 3</span><span class="tl-item-title">Growth Opportunity demos</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 17 – Dec 18</span><span class="tl-detail-day">Day 3</span></div><div class="tl-detail-title">Growth Opportunity demos</div><div class="tl-detail-lbl">Activities</div><p>Live demos for the invited Top-50 coaches — the engine answering, booking, and following up in the coach's voice.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Demo environment and walkthrough for every invited coach.</p></div></div></div></div><div class="tl-item milestone" data-id="m6"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 21</span><span class="tl-item-meta"><span class="tl-item-day">Day 7</span><span class="tl-item-title">Onboarding Phase 0 + payment</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 21</span><span class="tl-detail-day">Day 7</span></div><div class="tl-detail-title">Onboarding Phase 0 + payment</div><div class="tl-detail-lbl">Activities</div><p>Phase 0 onboarding session; payment confirmed. Foundations begin the same day.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Phase 0 kickoff: snapshot, HQ sub-account, port paperwork started.</p></div></div></div></div><div class="tl-item phase" data-id="p0"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 21 – Jan 3</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 0 — Foundations</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 21 – Jan 3</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 0 — Foundations</div><div class="tl-detail-lbl">Activities</div><p>Snapshot, HQ sub-account, port-out paperwork, first port batch submitted, carrier registration filed.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>HQ engine account live; the port clock is running.</p></div></div></div></div></div></div><div class="tl-week"><div class="tl-week-num num">03</div><div class="tl-week-range">Dec 23 – Dec 29</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item milestone" data-id="m7"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Dec 25</span><span class="tl-item-meta"><span class="tl-item-day">Day 11</span><span class="tl-item-title">Christmas greetings</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Dec 25</span><span class="tl-detail-day">Day 11</span></div><div class="tl-detail-title">Christmas greetings</div><div class="tl-detail-lbl">Activities</div><p>Season's greetings to the J4V network.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Holiday message to coaches and leadership.</p></div></div></div></div></div></div><div class="tl-week"><div class="tl-week-num num">04</div><div class="tl-week-range">Dec 30 – Jan 5</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item milestone" data-id="m8"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Jan 1</span><span class="tl-item-meta"><span class="tl-item-day">Day 18</span><span class="tl-item-title">Welcome to the New Horizon</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Jan 1</span><span class="tl-detail-day">Day 18</span></div><div class="tl-detail-title">Welcome to the New Horizon</div><div class="tl-detail-lbl">Activities</div><p>New-year message to the network — the year the 50 come online.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>New Horizon announcement to coaches and leadership.</p></div></div></div></div><div class="tl-item milestone" data-id="m9"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Jan 4</span><span class="tl-item-meta"><span class="tl-item-day">Day 21</span><span class="tl-item-title">Onboarding Phase 1</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Jan 4</span><span class="tl-detail-day">Day 21</span></div><div class="tl-detail-title">Onboarding Phase 1</div><div class="tl-detail-lbl">Activities</div><p>Phase 1 begins: coach sites and NFC cards go into production.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Phase 1 kickoff — every coach's page and card in build.</p></div></div></div></div><div class="tl-item phase" data-id="p1"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Jan 4 – Jan 17</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 1 — Coach sites + NFC live</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Jan 4 – Jan 17</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 1 — Coach sites + NFC live</div><div class="tl-detail-lbl">Activities</div><p>50 coach landing pages built; forms capturing to the secure store; NFC cards produced and shipped.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Every coach findable and bookable — no lead ever dropped.</p></div></div></div></div></div></div><div class="tl-week empty"><div class="tl-week-num num">05</div><div class="tl-week-range">Jan 6 – Jan 12</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"></div></div><div class="tl-week"><div class="tl-week-num num">06</div><div class="tl-week-range">Jan 13 – Jan 19</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item phase" data-id="p2"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">Jan 18 – Feb 7</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 2 — Engine connected</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">Jan 18 – Feb 7</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 2 — Engine connected</div><div class="tl-detail-lbl">Activities</div><p>Engine workspaces provisioned, calendars connected, captured leads backfilled, activation test per coach.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>The TenaciTech Engine live for every activated coach.</p></div></div></div></div></div></div><div class="tl-week empty"><div class="tl-week-num num">07</div><div class="tl-week-range">Jan 20 – Jan 26</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"></div></div><div class="tl-week empty"><div class="tl-week-num num">08</div><div class="tl-week-range">Jan 27 – Feb 2</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"></div></div><div class="tl-week"><div class="tl-week-num num">09</div><div class="tl-week-range">Feb 3 – Feb 9</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item phase" data-id="p3"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">by Feb 7</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 3 — HQ intake</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">by Feb 7</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 3 — HQ intake</div><div class="tl-detail-lbl">Activities</div><p>Main number, ring group, and routing stood up in parallel with Phase 2.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>HQ intake live — every inbound call lands somewhere useful.</p></div></div></div></div></div></div><div class="tl-week"><div class="tl-week-num num">10</div><div class="tl-week-range">Feb 10 – Feb 16</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item phase" data-id="p4"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">by Feb 14</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 4 — Billing + hardening</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">by Feb 14</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 4 — Billing + hardening</div><div class="tl-detail-lbl">Activities</div><p>Billing switched on, provisioning runbook written, monitoring in place.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>Self-serve billing and a runbook that survives staff changes.</p></div></div></div></div></div></div><div class="tl-week empty"><div class="tl-week-num num">11</div><div class="tl-week-range">Feb 17 – Feb 23</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"></div></div><div class="tl-week empty"><div class="tl-week-num num">12</div><div class="tl-week-range">Feb 24 – Mar 2</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"></div></div><div class="tl-week"><div class="tl-week-num num">13</div><div class="tl-week-range">Mar 3 – Mar 9</div><div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div><div class="tl-items"><div class="tl-item phase" data-id="p5"><button type="button" class="tl-item-head" aria-expanded="false"><span class="tl-item-date num">by Mar 8</span><span class="tl-item-meta"><span class="tl-item-day">Phase</span><span class="tl-item-title">Phase 5 — All 50 live</span></span></button><div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card"><div class="tl-detail-head"><span class="tl-detail-date num">by Mar 8</span><span class="tl-detail-day">Phase</span></div><div class="tl-detail-title">Phase 5 — All 50 live</div><div class="tl-detail-lbl">Activities</div><p>Remaining coaches activated in two waves of ~20–25 as number ports complete.</p><div class="tl-detail-lbl">TenaciTech delivers</div><p>All 50 coaches live — the proof of concept is complete.</p></div></div></div></div></div></div></div>
+  </div>
+
+  <div class="tl-adj">
+    <div class="tl-adj-head">
+      <h3>If a gate slips, the timeline moves</h3>
+      <p>Set the actual date for each gate — every date downstream of it shifts. Dates never move earlier than plan.</p>
+    </div>
+    <div class="tl-adj-grid">
+      <div class="calc-field"><label for="gateNda">NDA signed</label><input class="calc-input" type="date" id="gateNda" value="2026-12-15"></div>
+      <div class="calc-field"><label for="gateTop50">Top 50 approved</label><input class="calc-input" type="date" id="gateTop50" value="2026-12-16"></div>
+      <div class="calc-field"><label for="gatePay">Phase 0 payment</label><input class="calc-input" type="date" id="gatePay" value="2026-12-21"></div>
+      <div class="calc-field"><label for="gatePort">Port + DNS data</label><input class="calc-input" type="date" id="gatePort" value="2026-12-22"></div>
+    </div>
+    <div class="tl-adj-foot">
+      <span class="tl-moved" id="tlMoved">On plan — no gate has slipped.</span>
+      <button class="chip" id="tlReset" type="button">Reset to plan</button>
+    </div>
+  </div>
+
+  <div class="bezel tl-nda"><div class="bezel-inner">
+    <div class="tl-nda-title">NDA — what we sign<span class="tl-draft">Draft — pending counsel</span></div>
+    <div class="tl-nda-grid">
+      <div class="tl-nda-item"><h4>Exclusive to J4V</h4><p>Once the NDA is signed, TenaciTech commits this project to J4V — we do not transact this system outside J4V.</p></div>
+      <div class="tl-nda-item"><h4>Exclusive to TenaciTech</h4><p>The system is not copied, rebuilt, or taken to another provider. J4V commits the build to TenaciTech.</p></div>
+      <div class="tl-nda-item"><h4>Standard mechanics</h4><p>Confidentiality scope, two-year term, return or destroy materials on request — draft placeholders pending counsel's clauses.</p></div>
+    </div>
+  </div></div>
 
   <!-- REVENUE -->
   <div class="rev-strip">
@@ -2272,6 +2398,221 @@
     io.observe(stage);
   }
   armObserver();
+})();
+</script>
+
+
+<script>
+// ── 7. Execution Timeline — data model, rail render, delay adjuster ──
+(function () {
+// Generates the static rail HTML for the Execution Timeline section (plan-state render).
+  // The SAME data + functions ship in the page's script; on gate change the page re-renders with this code.
+  
+  var TL_WEEK0 = "2026-12-09"; // W01 start (Dec 9–15)
+  var TL_GATES = { nda: "2026-12-15", top50: "2026-12-16", pay: "2026-12-21", port: "2026-12-22" };
+  
+  var MILESTONES = [
+    { id: "m1", type: "milestone", title: "Kickoff meeting", date: "2026-12-09", gate: null,
+      act: "Leadership alignment on scope, fleet size, and the year-one target.",
+      out: "Shared picture of the 50-coach proof of concept and the dates that follow." },
+    { id: "m2", type: "milestone", title: "NDA sent to Licari", date: "2026-12-10", gate: null,
+      act: "Mutual NDA issued for review — two-sided exclusivity plus standard mechanics.",
+      out: "Draft NDA in leadership's hands with a clear signature path." },
+    { id: "m3", type: "milestone", title: "NDA signed", date: "2026-12-15", gate: "nda",
+      act: "Both sides sign. Exclusivity begins: TenaciTech commits the project to J4V; J4V commits the system to TenaciTech.",
+      out: "Signed NDA — the commitment clock starts. This is Day 1." },
+    { id: "m4", type: "milestone", title: "Top-50 coach invitations", date: "2026-12-16", gate: "top50",
+      act: "J4V approves the Top-50 roster and invitations go out.",
+      out: "Invitation kit and roster confirmation, ready to send." },
+    { id: "m5", type: "milestone", title: "Growth Opportunity demos", date: "2026-12-17", endDate: "2026-12-18", gate: "top50",
+      act: "Live demos for the invited Top-50 coaches — the engine answering, booking, and following up in the coach's voice.",
+      out: "Demo environment and walkthrough for every invited coach." },
+    { id: "m6", type: "milestone", title: "Onboarding Phase 0 + payment", date: "2026-12-21", gate: "pay",
+      act: "Phase 0 onboarding session; payment confirmed. Foundations begin the same day.",
+      out: "Phase 0 kickoff: snapshot, HQ sub-account, port paperwork started." },
+    { id: "m7", type: "milestone", title: "Christmas greetings", date: "2026-12-25", gate: "top50",
+      act: "Season's greetings to the J4V network.",
+      out: "Holiday message to coaches and leadership." },
+    { id: "m8", type: "milestone", title: "Welcome to the New Horizon", date: "2027-01-01", gate: "top50",
+      act: "New-year message to the network — the year the 50 come online.",
+      out: "New Horizon announcement to coaches and leadership." },
+    { id: "m9", type: "milestone", title: "Onboarding Phase 1", date: "2027-01-04", gate: "pay",
+      act: "Phase 1 begins: coach sites and NFC cards go into production.",
+      out: "Phase 1 kickoff — every coach's page and card in build." },
+    { id: "p0", type: "phase", title: "Phase 0 — Foundations", date: "2026-12-21", endDate: "2027-01-03", gate: "pay",
+      act: "Snapshot, HQ sub-account, port-out paperwork, first port batch submitted, carrier registration filed.",
+      out: "HQ engine account live; the port clock is running." },
+    { id: "p1", type: "phase", title: "Phase 1 — Coach sites + NFC live", date: "2027-01-04", endDate: "2027-01-17", gate: "pay",
+      act: "50 coach landing pages built; forms capturing to the secure store; NFC cards produced and shipped.",
+      out: "Every coach findable and bookable — no lead ever dropped." },
+    { id: "p2", type: "phase", title: "Phase 2 — Engine connected", date: "2027-01-18", endDate: "2027-02-07", gate: "pay", endGate: "port",
+      act: "Engine workspaces provisioned, calendars connected, captured leads backfilled, activation test per coach.",
+      out: "The TenaciTech Engine live for every activated coach." },
+    { id: "p3", type: "phase", title: "Phase 3 — HQ intake", date: "2027-02-07", gate: "pay", endGate: "port", by: true,
+      act: "Main number, ring group, and routing stood up in parallel with Phase 2.",
+      out: "HQ intake live — every inbound call lands somewhere useful." },
+    { id: "p4", type: "phase", title: "Phase 4 — Billing + hardening", date: "2027-02-14", gate: "pay", by: true,
+      act: "Billing switched on, provisioning runbook written, monitoring in place.",
+      out: "Self-serve billing and a runbook that survives staff changes." },
+    { id: "p5", type: "phase", title: "Phase 5 — All 50 live", date: "2027-03-08", gate: "pay", endGate: "port", by: true,
+      act: "Remaining coaches activated in two waves of ~20–25 as number ports complete.",
+      out: "All 50 coaches live — the proof of concept is complete." }
+  ];
+  
+  function tlParse(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function tlIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function tlAdd(iso, n) { var d = tlParse(iso); d.setDate(d.getDate() + n); return tlIso(d); }
+  function tlDiff(a, b) { return Math.round((tlParse(a) - tlParse(b)) / 86400000); }
+  var TL_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function tlFmt(iso) { var p = iso.split("-"); return TL_MON[+p[1] - 1] + " " + (+p[2]); }
+  
+  // Pure: gate dates -> slips. Slips chain downstream (NDA gates everything after Dec 15).
+  function tlCompute(gates) {
+    function slip(actual, plan) { return Math.max(0, tlDiff(actual, plan)); }
+    var s = {};
+    s.nda = slip(gates.nda, TL_GATES.nda);
+    s.top50 = Math.max(slip(gates.top50, TL_GATES.top50), s.nda);
+    s.pay = Math.max(slip(gates.pay, TL_GATES.pay), s.top50);
+    s.port = Math.max(slip(gates.port, TL_GATES.port), s.nda);
+    var ndaDate = tlAdd(TL_GATES.nda, s.nda);
+    var items = MILESTONES.map(function (m) {
+      var sh = m.gate ? s[m.gate] : 0;
+      var endSh = m.endGate ? Math.max(sh, s[m.endGate]) : sh;
+      // "by" items are completion dates: they follow the end gate (e.g. port) too
+      var date = tlAdd(m.date, m.by ? endSh : sh);
+      var end = m.endDate ? tlAdd(m.endDate, endSh) : null;
+      return {
+        m: m, date: date, end: end,
+        day: Math.max(0, tlDiff(date, ndaDate) + 1),
+        week: Math.floor(tlDiff(date, TL_WEEK0) / 7)
+      };
+    });
+    var lastWeek = 12; // W13 minimum (Mar 8 lands in W13)
+    items.forEach(function (it) {
+      var w = Math.floor(tlDiff(it.end || it.date, TL_WEEK0) / 7);
+      if (w > lastWeek) lastWeek = w;
+    });
+    return { items: items, weeks: lastWeek + 1, moved: Math.max(s.nda, s.top50, s.pay, s.port), slips: s };
+  }
+  
+  function tlDateLabel(it) {
+    if (it.end) return tlFmt(it.date) + " – " + tlFmt(it.end);
+    return it.m.by ? "by " + tlFmt(it.date) : tlFmt(it.date);
+  }
+  function tlWasLabel(it) {
+    if (it.date === it.m.date && (!it.end || it.end === it.m.endDate)) return "";
+    var orig = it.m.endDate ? tlFmt(it.m.date) + " – " + tlFmt(it.m.endDate) : (it.m.by ? "by " + tlFmt(it.m.date) : tlFmt(it.m.date));
+    return '<s class="tl-was num">' + orig + '</s> ';
+  }
+  function tlDayLabel(it) {
+    if (it.m.type === "phase") return "Phase";
+    return it.day === 0 ? "Day 0" : "Day " + it.day;
+  }
+  function tlItemHTML(it) {
+    var m = it.m;
+    var dateLbl = tlDateLabel(it);
+    var dayLbl = tlDayLabel(it);
+    return '<div class="tl-item ' + m.type + '" data-id="' + m.id + '">' +
+      '<button type="button" class="tl-item-head" aria-expanded="false">' +
+        '<span class="tl-item-date num">' + tlWasLabel(it) + dateLbl + '</span>' +
+        '<span class="tl-item-meta"><span class="tl-item-day">' + dayLbl + '</span>' +
+        '<span class="tl-item-title">' + m.title + '</span></span>' +
+      '</button>' +
+      '<div class="tl-item-detail"><div class="tl-item-detail-in"><div class="tl-detail-card">' +
+        '<div class="tl-detail-head"><span class="tl-detail-date num">' + dateLbl + '</span><span class="tl-detail-day">' + dayLbl + '</span></div>' +
+        '<div class="tl-detail-title">' + m.title + '</div>' +
+        '<div class="tl-detail-lbl">Activities</div><p>' + m.act + '</p>' +
+        '<div class="tl-detail-lbl">TenaciTech delivers</div><p>' + m.out + '</p>' +
+      '</div></div></div>' +
+    '</div>';
+  }
+  function tlRender(state) {
+    var byWeek = {};
+    state.items.forEach(function (it) { (byWeek[it.week] = byWeek[it.week] || []).push(it); });
+    var html = "";
+    for (var w = 0; w < state.weeks; w++) {
+      var ws = tlAdd(TL_WEEK0, w * 7), we = tlAdd(ws, 6);
+      var items = byWeek[w] || [];
+      html += '<div class="tl-week' + (items.length ? "" : " empty") + '">' +
+        '<div class="tl-week-num num">' + String(w + 1).padStart(2, "0") + '</div>' +
+        '<div class="tl-week-range">' + tlFmt(ws) + " – " + tlFmt(we) + '</div>' +
+        '<div class="tl-days"><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span><span class="tl-daytick"></span></div>' +
+        '<div class="tl-items">';
+      items.forEach(function (it) { html += tlItemHTML(it); });
+      html += '</div></div>';
+    }
+    return html;
+  }
+
+  var rail = document.getElementById("tlRail");
+  var track = document.getElementById("tlTrack");
+  var movedEl = document.getElementById("tlMoved");
+  var gateEls = {
+    nda: document.getElementById("gateNda"),
+    top50: document.getElementById("gateTop50"),
+    pay: document.getElementById("gatePay"),
+    port: document.getElementById("gatePort")
+  };
+
+  // Detail reveal: one open at a time (delegated — survives re-renders)
+  rail.addEventListener("click", function (e) {
+    var head = e.target.closest(".tl-item-head");
+    if (!head) return;
+    var item = head.parentElement;
+    var wasOpen = item.classList.contains("open");
+    track.querySelectorAll(".tl-item.open").forEach(function (it) {
+      it.classList.remove("open");
+      it.querySelector(".tl-item-head").setAttribute("aria-expanded", "false");
+    });
+    if (!wasOpen) {
+      item.classList.add("open");
+      head.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  // Keyboard traversal: arrows move between milestone buttons, Home/End jump
+  rail.addEventListener("keydown", function (e) {
+    if (!/^Arrow|Home|End/.test(e.key)) return;
+    var heads = Array.prototype.slice.call(track.querySelectorAll(".tl-item-head"));
+    if (!heads.length) return;
+    var i = heads.indexOf(document.activeElement);
+    var next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = heads[Math.min(heads.length - 1, i + 1)];
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = heads[Math.max(0, i - 1)];
+    else if (e.key === "Home") next = heads[0];
+    else if (e.key === "End") next = heads[heads.length - 1];
+    if (next) { e.preventDefault(); next.focus(); }
+  });
+
+  // Delay adjuster: pure recompute, re-render only on gate change (KTD2/KTD3)
+  function readGates() {
+    var g = {};
+    Object.keys(gateEls).forEach(function (k) {
+      var v = gateEls[k].value;
+      // cleared or invalid input falls back to the gate's plan default
+      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(tlParse(v).getTime())) v = TL_GATES[k];
+      g[k] = v;
+    });
+    return g;
+  }
+  function applyGates() {
+    var state = tlCompute(readGates());
+    track.innerHTML = tlRender(state);
+    if (state.moved > 0) {
+      movedEl.textContent = "Timeline moved by " + state.moved + (state.moved === 1 ? " day" : " days");
+      movedEl.classList.add("slipped");
+    } else {
+      movedEl.textContent = "On plan — no gate has slipped.";
+      movedEl.classList.remove("slipped");
+    }
+  }
+  Object.keys(gateEls).forEach(function (k) {
+    gateEls[k].addEventListener("change", applyGates);
+  });
+  document.getElementById("tlReset").addEventListener("click", function () {
+    Object.keys(gateEls).forEach(function (k) { gateEls[k].value = TL_GATES[k]; });
+    applyGates();
+  });
 })();
 </script>
 
