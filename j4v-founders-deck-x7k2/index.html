@@ -560,7 +560,7 @@
   <div class="sec-label"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
   <div class="fleet-flex">
     <div class="fleet-stage">
-      <svg id="fleetSvg" viewBox="0 0 960 540" role="img" aria-label="Simplified map of the continental United States with the 50-coach fleet">
+      <svg id="fleetSvg" viewBox="-14 -15 960 540" role="img" aria-label="Simplified map of the continental United States with the 50-coach fleet">
       <g id="fleetWorld">
         <g id="fleetStates">
       <path class="st" d="M601 300L629 300L632 318L636 343L638 348L640 352L639 354L641 355L638 357L638 360L637 363L638 369L637 374L639 380L631 380L597 380L597 383L600 387L600 390L601 391L599 394L597 395L592 392L592 387L591 386L589 390L589 394L585 393L583 362L587 324L589 302L588 300L601 300Z"><title>Alabama</title></path>
@@ -1556,7 +1556,8 @@
   // equirectangular projection — must match the baked state paths (viewBox 960x540)
   var COS0 = Math.cos(37 * Math.PI / 180);
   function proj(lat, lng) { return [(lng + 125) * COS0 * 20, (50 - lat) * 20]; }
-  var HQ = proj(35.9606, -83.9207); // Just4Veterans HQ — Knoxville, TN
+  var HQ = proj(35.9606, -83.9207); // Knoxville, TN
+  var CX = 466, CY = 255; // viewport center in content coords (US bbox center)
 
   // ll: [lat, lng] — duplicate metros carry small offsets so stacked pins fan out. null = location being confirmed.
   var COACHES = [
@@ -1924,7 +1925,7 @@
   function zoomToHQ() {
     var S = 3.6;
     world.style.transition = "none";
-    world.style.transform = "translate(" + (480 - S * HQ[0]).toFixed(1) + "px," + (270 - S * HQ[1]).toFixed(1) + "px) scale(" + S + ")";
+    world.style.transform = "translate(" + (CX - S * HQ[0]).toFixed(1) + "px," + (CY - S * HQ[1]).toFixed(1) + "px) scale(" + S + ")";
   }
   function zoomToUS() {
     world.style.transition = "";
@@ -2095,8 +2096,8 @@
     stPaths.forEach(function (sp) { sp.classList.toggle("sel", sp === p); });
     var b = p.getBBox();
     var S = Math.max(1.2, Math.min(6, Math.min(960 / b.width, 540 / b.height) * 0.82));
-    world.style.transform = "translate(" + (480 - S * (b.x + b.width / 2)).toFixed(1) + "px," +
-      (270 - S * (b.y + b.height / 2)).toFixed(1) + "px) scale(" + S.toFixed(3) + ")";
+    world.style.transform = "translate(" + (CX - S * (b.x + b.width / 2)).toFixed(1) + "px," +
+      (CY - S * (b.y + b.height / 2)).toFixed(1) + "px) scale(" + S.toFixed(3) + ")";
     pins.forEach(function (g) {
       var co = g._co;
       g.classList.toggle("pin-dim", !(co && co.ll && inState(p, co)));
