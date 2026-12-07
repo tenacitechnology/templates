@@ -147,6 +147,15 @@
   .chart-badge .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--green); font-variant-numeric: tabular-nums; }
   .chart-wrap { position: relative; }
   .chart-wrap svg { display: block; width: 100%; height: auto; }
+  .missed-flex { display: flex; gap: 0.9rem; align-items: stretch; }
+  .missed-chart-col { flex: 0 0 70%; min-width: 0; }
+  .missed-side { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .missed-side .missed-placeholder { padding: 1rem; text-align: center; }
+  .missed-side img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  @media (max-width: 720px) {
+    .missed-flex { flex-direction: column; }
+    .missed-chart-col { flex-basis: 100%; }
+  }
   .chart-line { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .chart-ref { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 5 4; }
   .chart-grid-line { stroke: rgba(28,36,32,0.08); stroke-width: 1; }
@@ -761,16 +770,21 @@
       </div></div>
     </div>
 
-    <!-- Missed calls per year: Dialpad actuals, hover a bar for that year's full breakdown -->
+    <!-- Missed calls per year: Dialpad actuals, click a bar for that year's full breakdown -->
     <div class="chart-head" style="margin-top:1.4rem">
       <div>
         <h3>Missed calls per year</h3>
-        <span class="assump">Dialpad actuals — hover a bar for the year's full call breakdown</span>
+        <span class="assump">Dialpad actuals — click a bar for the year's full call breakdown</span>
       </div>
     </div>
-    <div class="chart-wrap" style="position:relative">
-      <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
-      <img id="missedPreview" alt="Full call-count breakdown for the hovered year" style="display:none;position:absolute;top:6px;width:52%;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(28,36,32,0.28);pointer-events:none;z-index:5;background:#fff">
+    <div class="missed-flex">
+      <div class="chart-wrap missed-chart-col">
+        <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
+      </div>
+      <div class="missed-side" id="missedSide">
+        <div class="assump missed-placeholder" id="missedPlaceholder">Click a bar to see that year's full call breakdown</div>
+        <img id="missedPreview" alt="" style="display:none">
+      </div>
     </div>
     <div class="assump" style="margin-top:0.4rem">Missed = inbound calls that rang out — excludes abandoned, voicemail, and spam. *2026 through Dec 8.</div>
 
@@ -1553,10 +1567,11 @@
     { y: "2026", v: 9856 }
   ];
   (function renderMissedChart() {
-    var svg = $("missedChart"), img = $("missedPreview");
+    var svg = $("missedChart"), img = $("missedPreview"), placeholder = $("missedPlaceholder");
     var NS = "http://www.w3.org/2000/svg";
     var W = 640, H = 240, padT = 26, padB = 26, max = 10800;
     var bw = W / MISSED_CALLS.length;
+    var bars = [];
     var base = document.createElementNS(NS, "line");
     base.setAttribute("x1", 0); base.setAttribute("x2", W);
     base.setAttribute("y1", H - padB); base.setAttribute("y2", H - padB);
@@ -1567,6 +1582,7 @@
       var h = Math.max(1.5, (d.v / max) * (H - padT - padB));
       var y = H - padB - h;
       var g = document.createElementNS(NS, "g");
+      g.style.cursor = "pointer";
       var hit = document.createElementNS(NS, "rect");
       hit.setAttribute("x", x); hit.setAttribute("width", bw);
       hit.setAttribute("y", 0); hit.setAttribute("height", H);
@@ -1586,17 +1602,14 @@
       yr.setAttribute("fill", "currentColor"); yr.setAttribute("opacity", "0.65");
       yr.textContent = d.y + (d.y === "2026" ? "*" : "");
       g.appendChild(hit); g.appendChild(r); g.appendChild(val); g.appendChild(yr);
-      g.addEventListener("mouseenter", function () {
+      bars.push(r);
+      g.addEventListener("click", function () {
         img.src = "assets/calls-" + d.y + ".png";
+        img.alt = "Call count breakdown — " + d.y;
         img.style.display = "block";
-        // preview sits on the opposite half from the hovered bar so the bar stays visible
-        if (i < MISSED_CALLS.length / 2) { img.style.left = "auto"; img.style.right = "8px"; }
-        else { img.style.right = "auto"; img.style.left = "8px"; }
+        placeholder.style.display = "none";
+        bars.forEach(function (b) { b.setAttribute("opacity", "0.4"); });
         r.setAttribute("opacity", "1");
-      });
-      g.addEventListener("mouseleave", function () {
-        img.style.display = "none";
-        r.setAttribute("opacity", "0.8");
       });
       svg.appendChild(g);
     });
