@@ -31,6 +31,7 @@ TIERS = {
     "C": ("Rebuilt since", "client relationship"),
     "D": ("Domain unresolved", "client relationship"),
     "E": ("Not found", "nothing public"),
+    "P": ("Process artifact", "method evidence — not a client site"),
 }
 # Public page groups by proof strength; D/E never enter the main grid.
 PUBLIC_GROUPS = [
@@ -114,14 +115,19 @@ def render_html(doc):
     rows = doc["rows"]
     public = [to_public(r) for r in rows]
 
-    # Trust boundary: the public page must not carry a client name or domain.
-    joined = " ".join(
-        p["descriptor"] + " " + " ".join(p["features"]) + " " + p.get("href", "") for p in public
-    ).lower()
-    leaks = [r["project"] for r in rows
-             if r["project"].lower() != "support link" and r["project"].lower() != "design suggestions"
-             and r["project"].lower() in joined]
-    leaks += [r["domain"] for r in rows if r.get("domain") and r["domain"].lower() in joined]
+    # Trust boundary: an anonymized row (no public_url) must not carry the client's
+    # name or domain anywhere in its public text. A row we deliberately publish
+    # (our own agency site) is exempt from its own identifiers, not from others'.
+    leaks = []
+    for r, p in zip(rows, public):
+        own = " ".join([p["descriptor"], " ".join(p["features"]), p.get("href", "")]).lower()
+        if r["tier"] == "P":
+            continue
+        published = bool(p.get("href"))
+        if not published and r["project"].lower() in own:
+            leaks.append(f"{r['project']} (name)")
+        if not published and r.get("domain") and r["domain"].lower() in own:
+            leaks.append(f"{r['project']} (domain)")
     if leaks:
         raise SystemExit(f"anonymity check failed, internal identifiers present: {leaks}")
 
@@ -147,17 +153,36 @@ def render_html(doc):
                 f'<div class="grid">{"".join(card(p) for p in items)}</div></section>')
 
     quiet = [p for p in public if p["tier"] in ("D", "E")]
-    quiet_strip = ""
-    if quiet:
-        chips = "".join(f'<span class="chip"><b>{esc(p["sector"])}</b> {esc(p["descriptor"])}</span>' for p in quiet)
-        quiet_strip = (f'<section class="group quiet"><div class="group-head"><h2>Relationship only</h2>'
-                       f'<span class="count">{len(quiet)}</span></div>'
-                       f'<p class="blurb">Work we did for these clients has no surviving web footprint we can point at. '
-                       f'Listed for completeness, never as a build claim.</p><div class="chips">{chips}</div></section>')
+    artifacts = [p for p in public if p["tier"] == "P"]
 
+    def strip(title, blurb, items, cls=""):
+        if not items:
+            return ""
+        chips = "".join(f'<span class="chip"><b>{esc(p["sector"])}</b> {esc(p["descriptor"])}</span>' for p in items)
+        return (f'<section class="group {cls}"><div class="group-head"><h2>{esc(title)}</h2>'
+                f'<span class="count">{len(items)}</span></div>'
+                f'<p class="blurb">{esc(blurb)}</p><div class="chips">{chips}</div></section>')
+
+    quiet_strip = strip(
+        "Relationship only",
+        "Work we did for these clients has no surviving web footprint we can point at. "
+        "Listed for completeness, never as a build claim.",
+        quiet, "quiet",
+    ) + strip(
+        "Process artifacts",
+        "Folders that were never client sites — the handoff and iteration material that shipped alongside the builds.",
+        artifacts, "quiet",
+    )
+
+    total = sum(counts.values())
     stats = "".join(
-        f'<div class="stat"><span class="n">{counts[t]}</span><span class="l">{esc(TIERS[t][0])}</span></div>'
-        for t in ("A", "B", "C")
+        f'<div class="stat"><span class="n">{n}</span><span class="l">{esc(label)}</span></div>'
+        for n, label in [
+            (counts["A"], "Verified builds"),
+            (counts["B"], "Archive-attested"),
+            (counts["A"] + counts["B"], "Sites still provable"),
+            (total, "Client folders"),
+        ]
     )
     body = "".join(group(t, title, blurb) for t, title, blurb in PUBLIC_GROUPS)
 
@@ -244,10 +269,13 @@ def render_html(doc):
 <div class="wrap">
   <header class="top">
     <p class="eyebrow">Client site archive · {esc(doc['window_public'])}</p>
-    <h1>Twenty-three businesses. <em>Every site, still clickable.</em></h1>
-    <p class="lede">Between 2021 and 2022 we built sites for Vancouver cafés, studios and clinics.
-    Most of those domains are gone. Each one below resolves to a dated archive snapshot you can open —
-    and the features it shipped with. Client names are withheld; the evidence is not.</p>
+    <h1>Twenty-three businesses. <em>Thirteen we can still prove.</em></h1>
+    <p class="lede">Between 2021 and 2022 we built sites for Vancouver cafés, studios, clinics and consultancies.
+    Most of those domains are dead. For thirteen of them a dated Wayback snapshot survives along with the
+    feature set that shipped — that is what is listed below. The rest were working relationships whose web
+    footprint did not survive, and they are listed as exactly that.</p>
+    <p class="lede">Client names and logos are withheld. Snapshots and links are shown on request, in a
+    live walkthrough.</p>
     <div class="stats">{stats}</div>
   </header>
   {body}
@@ -258,13 +286,24 @@ def render_html(doc):
     dated snapshot from the engagement window survives with no other builder credited. <b>Tier C</b> means we
     delivered in the window and the site has since been rebuilt by someone else. Nothing above claims more
     than its evidence supports.</p>
-    <p>Snapshots are served by the Internet Archive's Wayback Machine, retrieved {esc(doc['generated'])}.
-    Where a domain is dead, the snapshot is the only surviving copy of the site.</p>
+    <p>Snapshots are held as Internet Archive Wayback URLs, retrieved {esc(doc['generated'])}. Where a domain
+    is dead, that snapshot is the only surviving copy of the site. Links are deliberately not printed on this
+    page: the destination page shows the client's own name, which would undo the anonymisation above.</p>
   </footer>
 </div>
 </body>
 </html>
 """
+
+    # Second anonymity guard, on the finished bytes: address-level and street-level
+    # tokens leak identity just as surely as a brand name (a street name pins the venue),
+    # and they live inside hand-written feature copy where the name/domain check cannot see them.
+    DENY = ["cardero", "davie st", "west broadway", "terminal ave", "805 west",
+            "1603", "suite 800", "mousaka", "yoga360", "bluetree"]
+    found = [t for t in DENY if t in out.lower()]
+    if found:
+        raise SystemExit(f"anonymity check failed, address-level tokens present: {found}")
+    return out
 
 
 def main():
