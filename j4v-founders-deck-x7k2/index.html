@@ -79,18 +79,30 @@
     height: 3.2rem; border-radius: 8px; overflow: hidden; display: flex;
     background: var(--surface); border: 1px solid var(--line);
   }
-  .bar-served {
-    background: var(--green); color: #fff; min-width: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.75rem; font-weight: 800; flex: 0 0 0.97%; position: relative;
-  }
-  .bar-served span { position: absolute; left: 0.6rem; color: #e6eae4; white-space: nowrap; font-size: 0.72rem; }
+  .bar-served { background: var(--green); min-width: 0; flex: 0 0 0.97%; }
+  .bar-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.5rem; }
+  .bar-legend > span { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .bar-legend .sw { width: 0.55rem; height: 0.55rem; border-radius: 3px; flex-shrink: 0; }
   .bar-open {
-    background: var(--navy); color: #fff; flex: 1;
+    background: var(--brick); color: #fff; flex: 1;
     display: flex; align-items: center; justify-content: flex-end; padding-right: 1rem;
     font-size: 0.78rem; font-weight: 700;
   }
+  .bar-others {
+    background: var(--blue); color: #fff; flex: 0 0 0; min-width: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  }
   .bar-caption { font-size: 0.75rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.5rem; }
+
+  /* ── Fast-growing challengers ── */
+  .rise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.7rem; }
+  .rise-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 11px; padding: 0.85rem 1rem; }
+  .rise-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+  .rise-name { font-size: 0.85rem; font-weight: 800; }
+  .rise-yr { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em; color: var(--gray); font-variant-numeric: tabular-nums; }
+  .rise-meta { font-size: 0.7rem; font-weight: 800; color: var(--olive); margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
+  .rise-note { font-size: 0.74rem; font-weight: 600; color: var(--ink-soft); margin-top: 0.3rem; line-height: 1.45; }
 
   /* ── Gap interactives: served % input + competitor pie ── */
   .gap-flex { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0.9rem; }
@@ -712,14 +724,19 @@
       <div class="gap-sub" style="color:var(--ink-soft)">Total addressable market</div>
     </div></div>
     <div class="bezel"><div class="bezel-inner">
-      <div class="gap-num num" style="color:var(--green)" id="g-served-num">165,000</div>
+      <div class="gap-num num" style="color:var(--green)" id="g-served-num">164,900</div>
       <div class="gap-lbl">Served by J4V today</div>
       <div class="gap-sub" style="color:var(--green)" id="g-served-sub">0.97% of the market</div>
     </div></div>
     <div class="bezel"><div class="bezel-inner">
-      <div class="gap-num num" style="color:var(--brick)" id="g-unserved-num">16,835,000</div>
-      <div class="gap-lbl">Unserved</div>
-      <div class="gap-sub" style="color:var(--brick)" id="g-unserved-sub">99.03% waiting</div>
+      <div class="gap-num num" style="color:var(--blue)">6,887,577</div>
+      <div class="gap-lbl">Served by others</div>
+      <div class="gap-sub" style="color:var(--blue)">40.52% — VA-rated, or on another firm's book</div>
+    </div></div>
+    <div class="bezel"><div class="bezel-inner">
+      <div class="gap-num num" style="color:var(--brick)" id="g-unserved-num">9,947,523</div>
+      <div class="gap-lbl">Served by nobody</div>
+      <div class="gap-sub" style="color:var(--brick)" id="g-unserved-sub">58.51% — no rating, no help</div>
     </div></div>
     <div class="bezel"><div class="bezel-inner">
       <div class="gap-num num" style="color:var(--olive)">138</div>
@@ -730,14 +747,21 @@
   <div class="gap-flex">
     <div class="card" style="padding:1rem 1.2rem 1.1rem">
       <div class="bar-track">
-        <div class="bar-served" id="gap-bar" style="flex:0 0 0.97%"><span id="gap-bar-label">Served · 165K (0.97%)</span></div>
-        <div class="bar-open" id="gap-open">Unserved · 16,835,000 veterans</div>
+        <div class="bar-served" id="gap-bar" style="flex:0 0 0.97%"></div>
+        <div class="bar-others" id="gap-bar-others" style="flex:0 0 40.52%"></div>
+        <div class="bar-open"></div>
+      </div>
+      <div class="bar-legend">
+        <span><i class="sw" style="background:var(--green)"></i><span id="gap-bar-label">J4V · 165K (0.97%)</span></span>
+        <span><i class="sw" style="background:var(--blue)"></i>Others · 6,887,577 (40.52%)</span>
+        <span><i class="sw" style="background:var(--brick)"></i><span id="gap-open">Nobody · 9,947,523 veterans</span></span>
       </div>
       <div class="gap-input-row">
         <label for="gap-pct">Served by J4V (%)</label>
         <input id="gap-pct" class="calc-input" type="number" min="0.01" max="100" step="0.01" value="0.97">
       </div>
       <div class="bar-caption" id="gap-caption">≈ 10 per 1,000 veterans — the bottleneck isn't demand, it's the sales engine in front of each coach.</div>
+      <div class="bar-caption" style="margin-top:0.35rem" id="gap-split">17,000,000 splits three ways: <strong>164,900</strong> with J4V · <strong>6,887,577</strong> already VA-rated or on another firm's book · <strong>9,947,523</strong> with no rating and no help at all.</div>
     </div>
     <div class="card" style="padding:1rem 1.2rem 1.1rem">
       <div class="pie-head">The competitive landscape</div>
@@ -745,8 +769,39 @@
         <svg id="marketPie" viewBox="0 0 200 200" role="img" aria-label="Relative scale of VA claims help competitors"></svg>
         <ul class="pie-legend" id="pieLegend"></ul>
       </div>
-      <div class="bar-caption">Relative scale of VA-claims-help players — proxy from public filings and claimed counts, not audited share. J4V is a rounding error next to the accredited VSOs.</div>
+      <div class="bar-caption">Relative scale of the VA-claims-help players — proxy from public filings and claimed veteran counts, not audited share. This measures who is helping, not share of the 17M: J4V is a rounding error next to the accredited VSOs.</div>
     </div>
+  </div>
+  <div class="card" style="padding:1rem 1.2rem 1.1rem;margin-top:0.9rem">
+    <div class="pie-head">Fast-growing challengers — the new playbook</div>
+    <div class="rise-grid">
+      <div class="rise-card">
+        <div class="rise-head"><span class="rise-name">VetClaims.ai</span><span class="rise-yr">2024 · Austin</span></div>
+        <div class="rise-meta">$1,250 flat · 80,000 claims developed · 744 reviews @ 4.69★</div>
+        <div class="rise-note">Flat fee ends the back-pay objection. Comparison-page SEO ranks on the incumbents' own names — and on their legal records.</div>
+      </div>
+      <div class="rise-card">
+        <div class="rise-head"><span class="rise-name">VA Claims Academy</span><span class="rise-yr">2022</span></div>
+        <div class="rise-meta">125,000 YouTube subs · 11M+ views · 4,400 veterans</div>
+        <div class="rise-note">Creator-first: the audience was built on YouTube before there was a product to sell it. WaPo documents it as the category archetype.</div>
+      </div>
+      <div class="rise-card">
+        <div class="rise-head"><span class="rise-name">VetComm</span><span class="rise-yr">2021</span></div>
+        <div class="rise-meta">25,000 veterans by end 2025</div>
+        <div class="rise-note">Founder-as-influencer on high-volume social, monetized through courses plus an outcome fee. Named a 2026 Inc. fastest-growing company.</div>
+      </div>
+      <div class="rise-card">
+        <div class="rise-head"><span class="rise-name">ON BASE</span><span class="rise-yr">2026</span></div>
+        <div class="rise-meta">$1,895 flat · $675 × 3 · pre-launch</div>
+        <div class="rise-note">De-risking the label outright: coaching reborn as an "AI-Powered Veteran Benefits Intelligence Platform." Whole site is a coming-soon page.</div>
+      </div>
+      <div class="rise-card">
+        <div class="rise-head"><span class="rise-name">Operation Veterans Edge</span><span class="rise-yr">2026</span></div>
+        <div class="rise-meta">5x monthly increase · 550+ coached · 40+ states</div>
+        <div class="rise-note">PR-led launch plus a vertically integrated medical arm (Stern HealthWorks) — owning the evidence is what decides the rating.</div>
+      </div>
+    </div>
+    <div class="bar-caption" style="margin-top:0.7rem">Every fast mover attacked the same weak point: the percentage fee. Flat or subscription pricing kills the "they take my back pay" objection and the legal exposure in one move — and four of the five package it as software, courses, or an "AI platform" instead of coaching. Volume is not in the pie: only VetComm and VA Claims Academy publish a comparable veteran count.</div>
   </div>
 
   <!-- 2. FLEET COVERAGE MAP -->
@@ -812,7 +867,7 @@
     </svg>
       <div class="fleet-counter" id="fleetCounterBox">
         <div class="fc-num num" id="fleetCounter">16,835,100</div>
-        <div class="fc-lbl" id="fleetCounterLbl">US veterans still waiting</div>
+        <div class="fc-lbl" id="fleetCounterLbl">US veterans J4V hasn&#39;t reached yet</div>
       </div>
       <div class="fleet-count" id="fleetCount" aria-hidden="true"></div>
       <button class="fleet-replay" id="fleetReplay" type="button">&#8635; Replay</button>
@@ -826,7 +881,7 @@
       <div class="fr-note">113 of 138 on the map &middot; 9 outside the frame (HI &middot; PH &middot; Guam &middot; Italy &middot; FPO) &middot; 16 locations being confirmed.</div>
     </div>
   </div>
-  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is the unserved market from Section 1 — the fleet's first job is 10% of it, then the next 10%.</div>
+  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is everyone Section 1 shows outside J4V's book — both the 6.9M already rated somewhere else and the 9.9M with no rating at all. The fleet's first job is 10% of it, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
   <div class="sec-label" id="s-calculator"><span class="n">3</span><h2>Projection Calculator</h2></div>
@@ -1564,10 +1619,12 @@
   var OTHERS = [
     { n: "Accredited VSOs (DAV, VFW, Legion) — free", v: 500, c: "#1e2a33" },
     { n: "VA Claims Insider", v: 50, c: "#3d6486" },
-    { n: "Veterans Guardian", v: 15, c: "#4c5c3c" },
+    { n: "Veterans Guardian", v: 45, c: "#4c5c3c" },
+    { n: "VetComm", v: 25, c: "#5b7a8c" },
     { n: "Trajector Medical", v: 12, c: "#8a938b" },
     { n: "XTerra Health", v: 8, c: "#b9a06a" },
-    { n: "REE Medical", v: 5, c: "#c9ccd0" }
+    { n: "REE Medical", v: 5, c: "#c9ccd0" },
+    { n: "VA Claims Academy", v: 4, c: "#9c7a4a" }
   ];
   function renderPie(servedPct) {
     var svg = $("marketPie"), legend = $("pieLegend");
@@ -1618,19 +1675,25 @@
     svg.appendChild(ct2);
   }
 
-  // ── Served-% control: drives bar, labels, tiles, and the pie ──
+  // Served-% control: drives bar, labels, tiles, and the pie.
+  // Invariant: J4V + others + nobody must partition TOTAL_VETS exactly.
   var TOTAL_VETS = 17000000;
+  var SERVED_BY_OTHERS = 6887577; // VA-rated, or already on another firm's book (VBA FY2025 compensation recipients)
+  function pct2(n) { return Math.round(n * 100) / 100; }
   function updateGap(pct) {
     var served = TOTAL_VETS * pct / 100;
-    var unserved = TOTAL_VETS - served;
+    var unserved = Math.max(TOTAL_VETS - served - SERVED_BY_OTHERS, 0);
     var pctTxt = (pct % 1 === 0 ? pct : Math.round(pct * 100) / 100);
     $("gap-bar").style.flexBasis = Math.max(pct, 0.5) + "%";
-    $("gap-bar-label").textContent = "Served · " + compact(served) + " (" + pctTxt + "%)";
-    $("gap-open").textContent = "Unserved · " + fmt(unserved) + " veterans";
+    $("gap-bar-label").textContent = "J4V · " + compact(served) + " (" + pctTxt + "%)";
+    $("gap-open").textContent = "Nobody · " + fmt(unserved) + " veterans";
     $("g-served-num").textContent = fmt(served);
     $("g-served-sub").textContent = pctTxt + "% of the market";
     $("g-unserved-num").textContent = fmt(unserved);
-    $("g-unserved-sub").textContent = (Math.round((100 - pct) * 100) / 100) + "% waiting";
+    $("g-unserved-sub").textContent = pct2(unserved / TOTAL_VETS * 100) + "% — no rating, no help";
+    $("gap-split").innerHTML = fmt(TOTAL_VETS) + " splits three ways: <strong>" + fmt(served) + "</strong> with J4V · <strong>" +
+      fmt(SERVED_BY_OTHERS) + "</strong> already VA-rated or on another firm's book · <strong>" + fmt(unserved) +
+      "</strong> with no rating and no help at all.";
     $("gap-caption").textContent = "≈ " + Math.round(pct * 10) + " per 1,000 veterans — the bottleneck isn't demand, it's the sales engine in front of each coach.";
     renderPie(pct);
   }
@@ -2126,8 +2189,8 @@
   var counterLbl = document.getElementById("fleetCounterLbl");
   var countEl = document.getElementById("fleetCount");
   var counterVal = START_COUNT;
-  var LBL_WAITING = "US veterans still waiting";
-  var LBL_COVERED = "still waiting — first 10% covered by the 50-coach fleet";
+  var LBL_WAITING = "US veterans J4V hasn't reached yet";
+  var LBL_COVERED = "still out of reach — first 10% covered by the 50-coach fleet";
 
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
