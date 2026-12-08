@@ -37,7 +37,6 @@
   .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
   .num { font-variant-numeric: tabular-nums; }
   .slide { max-width: 1360px; margin: 0 auto; padding: 2.5rem 2rem 3rem; }
-  @media (min-width: 1400px) { .slide { padding-left: 11.5rem; } }
 
   /* ── Header ── */
   .kicker {
@@ -658,7 +657,7 @@
     width: 2px; background: var(--line); border-radius: 1px;
   }
   .tl-item {
-    position: relative; display: flex; align-items: baseline; gap: 0.6rem;
+    position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem;
     padding: 0.3rem 0 0.3rem 1rem;
     text-decoration: none; color: var(--ink-soft);
     transition: padding-left 0.25s var(--ease);
@@ -672,14 +671,14 @@
   .tl-item:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
   .tl-num { font-size: 0.72rem; font-weight: 800; color: var(--gray);
     transition: font-size 0.3s cubic-bezier(0.34,1.56,0.64,1), color 0.2s var(--ease); }
-  .tl-label { display: grid; grid-template-columns: 0fr; opacity: 0;
-    transition: grid-template-columns 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease); }
+  .tl-label { display: grid; grid-template-rows: 0fr; opacity: 0; flex-basis: 100%;
+    transition: grid-template-rows 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease); }
   .tl-label > span { overflow: hidden; min-width: 0; white-space: nowrap;
-    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
   .tl-item.on { color: var(--ink); padding-left: 1.35rem; }
   .tl-item.on::before { width: 16px; background: var(--olive); }
   .tl-item.on .tl-num { font-size: 1.05rem; color: var(--navy); }
-  .tl-item.on .tl-label { grid-template-columns: 1fr; opacity: 1; }
+  .tl-item.on .tl-label { grid-template-rows: 1fr; opacity: 1; }
 
   @media (max-width: 900px) {
     .hero, .panel { min-height: 0; }
