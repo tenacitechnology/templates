@@ -29,12 +29,15 @@
     -webkit-font-smoothing: antialiased;
   }
   /* Presentation rhythm: sections pull into focus when scrolled near; tall sections scroll free between snaps */
-  html { scroll-snap-type: y proximity; scroll-padding-top: 1.6rem; scroll-behavior: smooth; }
+  html { scroll-snap-type: y proximity; scroll-padding-top: 0; scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  .sec-label, .rev-strip { scroll-snap-align: start; }
-  .hero { min-height: 82svh; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
+  .hero, .panel { scroll-snap-align: start; }
+  .panel { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+  .panel .sec-label { margin-top: 0; }
+  .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
   .num { font-variant-numeric: tabular-nums; }
   .slide { max-width: 1360px; margin: 0 auto; padding: 2.5rem 2rem 3rem; }
+  @media (min-width: 1400px) { .slide { padding-left: 11.5rem; } }
 
   /* ── Header ── */
   .kicker {
@@ -679,7 +682,7 @@
   .tl-item.on .tl-label { grid-template-columns: 1fr; opacity: 1; }
 
   @media (max-width: 900px) {
-    .hero { min-height: 0; }
+    .hero, .panel { min-height: 0; }
     .flow { flex-direction: column; }
     .flow-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
     .peek-grid { grid-template-columns: 1fr; }
@@ -716,7 +719,8 @@
   </header>
 
   <!-- 1. THE GAP -->
-  <div class="sec-label" id="s-gap"><span class="n">1</span><h2>The gap we're closing</h2></div>
+  <section class="panel" id="s-gap">
+  <div class="sec-label"><span class="n">1</span><h2>The gap we're closing</h2></div>
   <div class="gap-stats">
     <div class="bezel"><div class="bezel-inner">
       <div class="gap-num num" style="color:var(--navy)">17,000,000</div>
@@ -805,7 +809,10 @@
   </div>
 
   <!-- 2. FLEET COVERAGE MAP -->
-  <div class="sec-label" id="s-map"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
+  </section>
+
+  <section class="panel" id="s-map">
+  <div class="sec-label"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
   <div class="fleet-flex">
     <div class="fleet-stage">
       <svg id="fleetSvg" viewBox="-14 -15 960 540" role="img" aria-label="Simplified map of the continental United States with the 50-coach fleet">
@@ -884,7 +891,10 @@
   <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is everyone Section 1 shows outside J4V's book — both the 6.9M already rated somewhere else and the 9.9M with no rating at all. The fleet's first job is 10% of it, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
-  <div class="sec-label" id="s-calculator"><span class="n">3</span><h2>Projection Calculator</h2></div>
+  </section>
+
+  <section class="panel" id="s-calculator">
+  <div class="sec-label"><span class="n">3</span><h2>Projection Calculator</h2></div>
   <p class="sub" style="margin:-0.3rem 0 0.9rem">Decide where you want to be. Know the moves. See where your team stands in 30 days or 12 months.</p>
 
   <div class="card">
@@ -1125,7 +1135,10 @@
   </div>
 
   <!-- 3. THE PROBLEM -->
-  <div class="sec-label" id="s-problem"><span class="n">4</span><h2>The problem it solves</h2></div>
+  </section>
+
+  <section class="panel" id="s-problem">
+  <div class="sec-label"><span class="n">4</span><h2>The problem it solves</h2></div>
   <div class="card" style="padding:1rem 1.2rem;margin-bottom:0.9rem">
     <h3 style="font-size:1rem;font-weight:800;color:var(--brick);margin-bottom:0.4rem">Lack of Sales Channel</h3>
     <p style="font-size:0.9rem;font-weight:600;color:var(--ink-soft);line-height:1.55">Veteran Coaches lose leads because they cannot respond to inquiries fast enough. When a prospect searched for multiple solutions, the first to answer typically wins the client.</p>
@@ -1169,7 +1182,10 @@
   </div>
 
   <!-- 4. SYSTEM ARCHITECTURE -->
-  <div class="sec-label" id="s-architecture"><span class="n">5</span><h2>System architecture</h2></div>
+  </section>
+
+  <section class="panel" id="s-architecture">
+  <div class="sec-label"><span class="n">5</span><h2>System architecture</h2></div>
   <div class="card">
     <div class="flow">
       <div class="flow-node">
@@ -1267,7 +1283,10 @@
   </div>
 
   <!-- 5. USE CASES -->
-  <div class="sec-label" id="s-use-cases"><span class="n">6</span><h2>Use cases</h2></div>
+  </section>
+
+  <section class="panel" id="s-use-cases">
+  <div class="sec-label"><span class="n">6</span><h2>Use cases</h2></div>
   <div class="use-grid">
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--brick)"></span>The 9:47 PM denial letter</h3>
@@ -1302,7 +1321,10 @@
   </div>
 
   <!-- 7. EXECUTION TIMELINE -->
-  <div class="sec-label" id="s-timeline"><span class="n">7</span><h2>Execution Timeline</h2></div>
+  </section>
+
+  <section class="panel" id="s-timeline">
+  <div class="sec-label"><span class="n">7</span><h2>Execution Timeline</h2></div>
 
   <p class="tl-fleet">This timeline delivers 50 coaches this year — the proof of concept. The rest of the network follows next year, on a system already proven.</p>
 
@@ -1358,7 +1380,10 @@
   </div></div>
 
   <!-- REVENUE -->
-  <div class="rev-strip" id="s-offer">
+  </section>
+
+  <section class="panel" id="s-offer">
+  <div class="rev-strip">
     <div>
       <h2>The offer to J4V</h2>
       <p>Zero new headcount. Zero software burden on coaches. TenaciTech runs the engine, J4V keeps the coaching relationship.</p>
@@ -1370,6 +1395,7 @@
     </div>
   </div>
 
+  </section>
 </main>
 
 <!-- MODAL -->
@@ -2807,6 +2833,7 @@
     tlItems.forEach(function (a, i) { a.classList.toggle("on", i === idx); });
   }
   window.addEventListener("scroll", tlSpy, { passive: true });
+  window.addEventListener("resize", tlSpy, { passive: true });
   tlSpy();
 })();
 </script>
