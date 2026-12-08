@@ -598,6 +598,16 @@
   #edOffToggles .reveal-btn:hover { background: rgba(138,147,139,0.1); }
   #edOffToggles .reveal-btn:focus-visible { outline: 2px solid #8a938b; outline-offset: -2px; }
 
+
+  /* Slip control: one anchor date moves the whole program */
+  .ed .adjust { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; margin-bottom: 0.9rem; }
+  .ed .adjust .lbl { font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); }
+  .ed .adjust input[type="date"] { font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--navy); border: 1px solid var(--line); border-radius: 8px; padding: 0.25rem 0.45rem; background: var(--paper); }
+  .ed .adjust .moved { font-size: 0.72rem; font-weight: 800; color: var(--green); }
+  .ed .adjust .moved.slip { color: var(--brick); }
+  .ed .adjust .reset { appearance: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.7rem; font: inherit; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
+  .ed .adjust .reset:hover { background: rgba(76,92,60,0.08); }
+
   @media (max-width: 900px) {
     .ed .stages { grid-template-columns: repeat(2, 1fr); }
     .ed .stage:nth-child(2) { border-right: none; }
@@ -1190,6 +1200,13 @@
       <span class="lg-chip j4v">J4V commitment</span>
       <span class="lg-chip tenaci">TenaciTech delivers</span>
       <span class="lg-chip both">Both sides</span>
+    </div>
+
+    <div class="adjust">
+      <span class="lbl">Can't commit to these dates? Set the actual NDA date — the whole program moves with it.</span>
+      <input type="date" id="edAnchor" value="2026-12-15" aria-label="Actual NDA date">
+      <span class="moved" id="edMoved">On plan.</span>
+      <button type="button" class="reset" id="edReset">Reset</button>
     </div>
 
     <div class="stages" id="edStages">
@@ -2454,35 +2471,52 @@
     ["DEC","2026"],["JAN","2027"],["FEB",""],["MAR",""],["APR",""],["MAY",""],
     ["JUN",""],["JUL",""],["AUG",""],["SEP",""],["OCT",""],["NOV",""],["DEC","2027"]
   ];
+  // Stage spans as day offsets from the NDA date (Day 0 = Dec 15, 2026)
   var STAGES = [
-    { num: "01", name: "Commitment",        range: "Dec 15 – 21",     months: [0] },
-    { num: "02", name: "Deployment",        range: "Dec 21 – Mar 15", months: [0,1,2,3] },
-    { num: "03", name: "Engine tuning",     range: "Mar 16 – 29",     months: [3] },
-    { num: "04", name: "Launch + year one", range: "Apr 5 – Dec 31",  months: [4,5,6,7,8,9,10,11,12] }
+    { num: "01", name: "Commitment",        s0: 0,   s1: 6 },
+    { num: "02", name: "Deployment",        s0: 6,   s1: 90 },
+    { num: "03", name: "Engine tuning",     s0: 91,  s1: 104 },
+    { num: "04", name: "Launch + year one", s0: 111, s1: 381 }
   ];
-  var MONTH_OWNER = [0, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3];
+  var DAY0 = new Date(2026, 11, 15);
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function monthIdx(d) { var i = (d.getFullYear() - 2026) * 12 + d.getMonth() - 11; return Math.max(0, Math.min(12, i)); }
+  function sameMonth(a, b) { return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear(); }
+  function yr(d) { return d.getFullYear() > 2027 ? " ’" + String(d.getFullYear()).slice(2) : ""; }
+  function fmtEntry(s, e) {
+    if (e && s.getTime() === e.getTime()) e = null;
+    if (!e) return MON[s.getMonth()] + " " + s.getDate() + yr(s);
+    if (sameMonth(s, e)) return MON[s.getMonth()] + " " + s.getDate() + "–" + e.getDate();
+    return MON[s.getMonth()] + " " + s.getDate() + " – " + MON[e.getMonth()] + " " + e.getDate() + yr(e);
+  }
+  function fmtStage(s, e) {
+    if (sameMonth(s, e)) return MON[s.getMonth()] + " " + s.getDate() + " – " + e.getDate() + yr(e);
+    return MON[s.getMonth()] + " " + s.getDate() + " – " + MON[e.getMonth()] + " " + e.getDate() + yr(e);
+  }
 
   // o: j4v = J4V commitment · tenaci = TenaciTech delivers · both = both sides
+  // d0/d1 = day offsets from the NDA date; entries without them are calendar holds and never move.
   // Build-start rule: the real build starts on final intake form + half payment — not port/DNS.
   var IC = { j4v: "%231e2a33", tenaci: "%234c5c3c", both: "%23a97c2f", off: "%238a938b" };
   function icon(name, o) { return "https://api.iconify.design/lucide/" + name + ".svg?color=" + IC[o] + "&width=18"; }
 
   var ENTRIES = [
-    { m: 0, s: 0, o: "both",   ic: "file-signature",     date: "Dec 15", t: "Commitment", d: "Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock." },
-    { m: 0, s: 0, o: "j4v",    ic: "send",               date: "Dec 16–18", t: "Invitations + demos", d: "J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos." },
-    { m: 0, s: 0, o: "j4v",    ic: "credit-card",        date: "Dec 21", t: "Onboarding + payment", d: "Phase 0 session for every coach; half payment received — the first of two Wise installments." },
-    { m: 0, s: 0, o: "j4v",    ic: "clipboard-list",     date: "Dec 22 – Jan 9", t: "Coach info intake", d: "One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock." },
-    { m: 0, s: 1, o: "tenaci", ic: "nfc",                date: "Dec 22 – Jan 17", t: "Coach sites + NFC — wave 1", d: "Each coach's build starts the moment their form and half payment land — pages built, forms capturing, cards shipped. No waiting on port or DNS paperwork." },
-    { m: 1, s: 1, o: "tenaci", ic: "plug-zap",           date: "Jan 18–21", t: "Sales Engine connected — wave 1", d: "Workspaces live, calendars linked, captured leads backfilled — per coach." },
-    { m: 1, s: 1, o: "both",   ic: "graduation-cap",     date: "Jan 22 – Feb 1", t: "Usage tutorial", d: "Hands-on training: every wave-1 coach runs their own dashboard, calendar, and lead flow before going live." },
-    { m: 2, s: 1, o: "tenaci", ic: "rocket",             date: "Feb 22", t: "Soft launch — wave 1", d: "Real traffic, real bookings, watched closely. Proof in production." },
-    { m: 2, s: 1, o: "tenaci", ic: "layers",             date: "Feb 23 – Mar 15", t: "Wave 2 development", d: "Remaining ~25 coaches built, connected, and activated as ports complete." },
-    { m: 3, s: 2, o: "both",   ic: "flask-conical",      date: "Mar 16–29", t: "Pilot testing", d: "Full pipeline stress-tested with the live fleet. Go/no-go for launch." },
-    { m: 4, s: 3, o: "both",   ic: "flag",               date: "Apr 5", t: "Final launch", d: "All 50 coaches live — the proof of concept is complete." },
-    { m: 4, s: 3, o: "tenaci", ic: "sliders-horizontal", date: "Apr 5 → Dec", t: "Engine tuning — year one", d: "Prompts, routing, playbooks refined against live results, monthly." },
-    { m: 5, s: 3, o: "tenaci", ic: "upload",             date: "from May", t: "Bulk contact import", d: "Rounds of ~20 per coach, manual by TenaciTech. Import never sends.", future: true },
-    { m: 8, s: 3, o: "both",   ic: "users",              date: "Aug 27", t: "Next wave — remaining coaches", d: "Date held open: the rest of the 138-coach network joins on a system already proven by the first 50.", future: true },
-    { m: 7, s: 3, o: "off",    ic: "layout-dashboard",   id: "dashboard", date: "not scheduled", t: "J4V dashboard", d: "The question this answers: “How do we see and steer all 50 coaches from one place?” One control tower for the whole network — raised only if J4V asks.", groups: [
+    { s: 0, o: "both",   ic: "file-signature",     d0: 0,   d1: 0,   t: "Commitment", d: "Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock." },
+    { s: 0, o: "j4v",    ic: "send",               d0: 1,   d1: 3,   t: "Invitations + demos", d: "J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos." },
+    { s: 0, o: "j4v",    ic: "credit-card",        d0: 6,   d1: 6,   t: "Onboarding + payment", d: "Phase 0 session for every coach; half payment received — the first of two Wise installments." },
+    { s: 0, o: "j4v",    ic: "clipboard-list",     d0: 7,   d1: 25,  t: "Coach info intake", d: "One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock." },
+    { s: 1, o: "tenaci", ic: "nfc",                d0: 7,   d1: 33,  t: "Coach sites + NFC — wave 1", d: "Each coach's build starts the moment their form and half payment land — pages built, forms capturing, cards shipped. No waiting on port or DNS paperwork." },
+    { s: 1, o: "tenaci", ic: "plug-zap",           d0: 34,  d1: 37,  t: "Sales Engine connected — wave 1", d: "Workspaces live, calendars linked, captured leads backfilled — per coach." },
+    { s: 1, o: "both",   ic: "graduation-cap",     d0: 38,  d1: 48,  t: "Usage tutorial", d: "Hands-on training: every wave-1 coach runs their own dashboard, calendar, and lead flow before going live." },
+    { s: 1, o: "tenaci", ic: "rocket",             d0: 69,  d1: 69,  t: "Soft launch — wave 1", d: "Real traffic, real bookings, watched closely. Proof in production." },
+    { s: 1, o: "tenaci", ic: "layers",             d0: 70,  d1: 90,  t: "Wave 2 development", d: "Remaining ~25 coaches built, connected, and activated as ports complete." },
+    { s: 2, o: "both",   ic: "flask-conical",      d0: 91,  d1: 104, t: "Pilot testing", d: "Full pipeline stress-tested with the live fleet. Go/no-go for launch." },
+    { s: 3, o: "both",   ic: "flag",               d0: 111, d1: 111, t: "Final launch", d: "All 50 coaches live — the proof of concept is complete." },
+    { s: 3, o: "tenaci", ic: "sliders-horizontal", d0: 111, d1: 381, arrow: true, t: "Engine tuning — year one", d: "Prompts, routing, playbooks refined against live results, monthly." },
+    { s: 3, o: "tenaci", ic: "upload",             d0: 137, d1: 137, from: true, t: "Bulk contact import", d: "Rounds of ~20 per coach, manual by TenaciTech. Import never sends.", future: true },
+    { m: 8, s: 3, o: "both",   ic: "users",        date: "Aug 27", t: "Next wave — remaining coaches", d: "Date held open: the rest of the 138-coach network joins on a system already proven by the first 50.", future: true },
+    { m: 7, s: 3, o: "off",    ic: "layout-dashboard", id: "dashboard", date: "not scheduled", t: "J4V dashboard", d: "The question this answers: “How do we see and steer all 50 coaches from one place?” One control tower for the whole network — raised only if J4V asks.", groups: [
       { h: "Everyone reads the same playbook", items: [
         "One knowledge base for every coach and admin — answers in one place, not buried in inboxes",
         "Policy changes triaged and pushed to the right people, so nobody misses a change",
@@ -2498,7 +2532,7 @@
         "The mothership: every missed call, inquiry, and piece of feedback to the main J4V line is captured and routed — the same engine each coach runs, watching over the whole network"
       ]}
     ], off: true },
-    { m: 10, s: 3, o: "both",  ic: "sparkles",           date: "Q4", t: "+ Next programs", d: "Planned with J4V leadership on year-one results.", future: true, ghost: true }
+    { m: 10, s: 3, o: "both",  ic: "sparkles",     date: "Q4", t: "+ Next programs", d: "Planned with J4V leadership on year-one results.", future: true, ghost: true }
   ];
   var OWNER_LABEL = { j4v: "J4V", tenaci: "TenaciTech", both: "Both sides", off: "Off the table" };
 
@@ -2509,33 +2543,63 @@
   var activeStage = 0;
   var flashMonth = null;
   var revealed = new Set(); // off-table topics revealed only when asked
+  var delta = 0;            // days the program has slipped (never negative)
+
+  // Resolve every entry's month column + date label for the current slip
+  function resolved() {
+    return ENTRIES.map(function (e) {
+      var r = { e: e, m: e.m, label: e.date };
+      if (e.d0 != null) {
+        var s = addDays(DAY0, delta + e.d0);
+        var en = e.d1 != null ? addDays(DAY0, delta + e.d1) : null;
+        r.m = monthIdx(s);
+        r.label = e.arrow ? fmtEntry(s, null) + " → Dec" : (e.from ? "from " + MON[s.getMonth()] : fmtEntry(s, en));
+      }
+      return r;
+    });
+  }
+  function stageMonths(st) {
+    var a = monthIdx(addDays(DAY0, delta + st.s0)), b = monthIdx(addDays(DAY0, delta + st.s1));
+    var out = []; for (var i = a; i <= b; i++) out.push(i); return out;
+  }
+  function monthOwner(m, sms) {
+    var own = -1;
+    sms.forEach(function (months, si) { if (months.indexOf(m) !== -1) own = Math.max(own, si); });
+    if (own !== -1) return own;
+    for (var i = m - 1; i >= 0; i--) { for (var s = 0; s < sms.length; s++) if (sms[s].indexOf(i) !== -1) return s; }
+    return 0;
+  }
 
   Array.prototype.forEach.call(stagesEl.querySelectorAll(".stage"), function (b, i) {
     b.addEventListener("click", function () { setStage(i); });
   });
-  Array.prototype.forEach.call(monthsEl.querySelectorAll(".mo"), function (b, i) {
-    b.addEventListener("click", function () { flashMonth = i; setStage(MONTH_OWNER[i], true); });
+  monthsEl.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".mo");
+    if (b) { flashMonth = +b.dataset.i; setStage(monthOwner(+b.dataset.i, STAGES.map(stageMonths)), true); }
   });
 
   function render() {
-    var s = STAGES[activeStage];
+    var rows = resolved();
+    var sms = STAGES.map(stageMonths);
     Array.prototype.forEach.call(stagesEl.querySelectorAll(".stage"), function (b, i) {
       b.classList.toggle("on", i === activeStage);
+      b.querySelector(".range").textContent = fmtStage(addDays(DAY0, delta + STAGES[i].s0), addDays(DAY0, delta + STAGES[i].s1));
     });
     Array.prototype.forEach.call(monthsEl.querySelectorAll(".mo"), function (b, i) {
-      b.classList.toggle("in", s.months.indexOf(i) !== -1);
-      b.classList.toggle("on", MONTH_OWNER[i] === activeStage);
+      b.classList.toggle("in", sms[activeStage].indexOf(i) !== -1);
+      b.classList.toggle("on", monthOwner(i, sms) === activeStage);
     });
     gridEl.innerHTML = "";
-    s.months.forEach(function (mi) {
+    sms[activeStage].forEach(function (mi) {
       var col = document.createElement("div");
       col.className = "col" + (flashMonth === mi ? " flash" : "");
       col.innerHTML = '<div class="colmo">' + MONTHS[mi][0] + " " + (MONTHS[mi][1] || "’27") + "</div>";
-      ENTRIES.filter(function (e) { return e.m === mi && e.s === activeStage; }).forEach(function (e) {
+      rows.filter(function (r) { return r.m === mi && r.e.s === activeStage; }).forEach(function (r) {
+        var e = r.e;
         if (e.off && !revealed.has(e.id)) return;
         var div = document.createElement("div");
         div.className = "entry " + e.o + (e.future ? " future" : "") + (e.ghost ? " ghost" : "");
-        var html = '<div class="top"><img src="' + icon(e.ic, e.o) + '" alt=""><span class="owner">' + OWNER_LABEL[e.o] + '</span></div><div class="date num">' + e.date + '</div><div class="t">' + e.t + '</div><div class="d">' + e.d + "</div>";
+        var html = '<div class="top"><img src="' + icon(e.ic, e.o) + '" alt=""><span class="owner">' + OWNER_LABEL[e.o] + '</span></div><div class="date num">' + r.label + '</div><div class="t">' + e.t + '</div><div class="d">' + e.d + "</div>";
         if (e.groups) {
           html += e.groups.map(function (g) {
             return '<div class="pts-label">' + g.h + '</div><ul class="pts">' + g.items.map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul>";
@@ -2555,8 +2619,27 @@
     render();
   }
 
+  // Slip control: set the actual NDA date; the whole program moves with it.
+  var anchorEl = document.getElementById("edAnchor");
+  var movedEl = document.getElementById("edMoved");
+  if (anchorEl) {
+    anchorEl.addEventListener("change", function () {
+      var v = anchorEl.value;
+      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) { anchorEl.value = "2026-12-15"; v = anchorEl.value; }
+      var chosen = new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10));
+      delta = Math.max(0, Math.round((chosen - DAY0) / 86400000));
+      movedEl.textContent = delta === 0 ? "On plan." : "Timeline moved forward by " + delta + (delta === 1 ? " day." : " days.");
+      movedEl.classList.toggle("slip", delta > 0);
+      render();
+    });
+    var resetEl = document.getElementById("edReset");
+    if (resetEl) resetEl.addEventListener("click", function () {
+      anchorEl.value = "2026-12-15";
+      anchorEl.dispatchEvent(new Event("change"));
+    });
+  }
+
   // Bottom-right trigger: reveals the off-table dashboard card when the topic comes up.
-  // Reveal jumps to Launch + year one and flashes July so the card is on screen.
   var OFF_TOPICS = [{ id: "dashboard", label: "J4V dashboard", month: 7 }];
   var offWrap = document.getElementById("edOffToggles");
   if (offWrap) {
