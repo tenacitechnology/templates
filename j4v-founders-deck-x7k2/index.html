@@ -28,6 +28,10 @@
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
+  /* Presentation rhythm: sections pull into focus when scrolled near; tall sections scroll free between snaps */
+  html { scroll-snap-type: y proximity; scroll-padding-top: 1.6rem; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .sec-label, .rev-strip { scroll-snap-align: start; }
   .num { font-variant-numeric: tabular-nums; }
   .slide { max-width: 1360px; margin: 0 auto; padding: 2.5rem 2rem 3rem; }
 
@@ -625,6 +629,42 @@
   .tl-nda-item h4 { font-size: 0.85rem; font-weight: 800; margin-bottom: 0.3rem; }
   .tl-nda-item p { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5; }
 
+
+  /* ── Timeline rail nav (from j4v-architecture-v3, shared deck tokens) ── */
+  .tl-nav {
+    position: fixed; left: 26px; bottom: 26px; z-index: 70;
+    display: none; flex-direction: column;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 1400px) { .tl-nav { display: flex; } }
+  .tl-nav::before { /* the spine */
+    content: ""; position: absolute; left: 3px; top: 0.6rem; bottom: 0.6rem;
+    width: 2px; background: var(--line); border-radius: 1px;
+  }
+  .tl-item {
+    position: relative; display: flex; align-items: baseline; gap: 0.6rem;
+    padding: 0.3rem 0 0.3rem 1rem;
+    text-decoration: none; color: var(--ink-soft);
+    transition: padding-left 0.25s var(--ease);
+  }
+  .tl-item::before { /* tick on the spine */
+    content: ""; position: absolute; left: 0; top: 0.78em;
+    width: 8px; height: 2px; background: var(--gray); border-radius: 1px;
+    transition: width 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.2s var(--ease);
+  }
+  .tl-item:hover { padding-left: 1.25rem; }
+  .tl-item:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  .tl-num { font-size: 0.72rem; font-weight: 800; color: var(--gray);
+    transition: font-size 0.3s cubic-bezier(0.34,1.56,0.64,1), color 0.2s var(--ease); }
+  .tl-label { display: grid; grid-template-columns: 0fr; opacity: 0;
+    transition: grid-template-columns 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s var(--ease); }
+  .tl-label > span { overflow: hidden; min-width: 0; white-space: nowrap;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .tl-item.on { color: var(--ink); padding-left: 1.35rem; }
+  .tl-item.on::before { width: 16px; background: var(--olive); }
+  .tl-item.on .tl-num { font-size: 1.05rem; color: var(--navy); }
+  .tl-item.on .tl-label { grid-template-columns: 1fr; opacity: 1; }
+
   @media (max-width: 900px) {
     .flow { flex-direction: column; }
     .flow-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
@@ -641,14 +681,26 @@
 </head>
 <body>
 
+<nav class="tl-nav" aria-label="Sections">
+  <a class="tl-item on" href="#s-intro"><span class="tl-num">00</span><span class="tl-label"><span>Intro</span></span></a>
+  <a class="tl-item" href="#s-gap"><span class="tl-num">01</span><span class="tl-label"><span>The Gap</span></span></a>
+  <a class="tl-item" href="#s-map"><span class="tl-num">02</span><span class="tl-label"><span>Top Coaches</span></span></a>
+  <a class="tl-item" href="#s-calculator"><span class="tl-num">03</span><span class="tl-label"><span>Calculator</span></span></a>
+  <a class="tl-item" href="#s-problem"><span class="tl-num">04</span><span class="tl-label"><span>The Problem</span></span></a>
+  <a class="tl-item" href="#s-architecture"><span class="tl-num">05</span><span class="tl-label"><span>Architecture</span></span></a>
+  <a class="tl-item" href="#s-use-cases"><span class="tl-num">06</span><span class="tl-label"><span>Use Cases</span></span></a>
+  <a class="tl-item" href="#s-timeline"><span class="tl-num">07</span><span class="tl-label"><span>Timeline</span></span></a>
+  <a class="tl-item" href="#s-offer"><span class="tl-num">08</span><span class="tl-label"><span>The Offer</span></span></a>
+</nav>
+
 <main class="slide">
 
-  <div class="kicker">Just 4 Veterans × TenaciTech</div>
+  <div class="kicker" id="s-intro">Just 4 Veterans × TenaciTech</div>
   <h1>One engine. <span class="accent">138 coaches.</span> The other 99.03%.</h1>
   <p class="sub">TenaciTech operates the sales engine behind every J4V coach — lead intake, alter-ego response, self-serve booking, and a clean coach portal — so coaches do one thing: take the call and close.</p>
 
   <!-- 1. THE GAP -->
-  <div class="sec-label"><span class="n">1</span><h2>The gap we're closing</h2></div>
+  <div class="sec-label" id="s-gap"><span class="n">1</span><h2>The gap we're closing</h2></div>
   <div class="gap-stats">
     <div class="bezel"><div class="bezel-inner">
       <div class="gap-num num" style="color:var(--navy)">17,000,000</div>
@@ -694,7 +746,7 @@
   </div>
 
   <!-- 2. FLEET COVERAGE MAP -->
-  <div class="sec-label"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
+  <div class="sec-label" id="s-map"><span class="n">2</span><h2>J4V top coaches that will cover the 17M</h2></div>
   <div class="fleet-flex">
     <div class="fleet-stage">
       <svg id="fleetSvg" viewBox="-14 -15 960 540" role="img" aria-label="Simplified map of the continental United States with the 50-coach fleet">
@@ -773,7 +825,7 @@
   <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is the unserved market from Section 1 — the fleet's first job is 10% of it, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
-  <div class="sec-label"><span class="n">3</span><h2>Projection Calculator</h2></div>
+  <div class="sec-label" id="s-calculator"><span class="n">3</span><h2>Projection Calculator</h2></div>
   <p class="sub" style="margin:-0.3rem 0 0.9rem">Decide where you want to be. Know the moves. See where your team stands in 30 days or 12 months.</p>
 
   <div class="card">
@@ -1014,7 +1066,7 @@
   </div>
 
   <!-- 3. THE PROBLEM -->
-  <div class="sec-label"><span class="n">4</span><h2>The problem it solves</h2></div>
+  <div class="sec-label" id="s-problem"><span class="n">4</span><h2>The problem it solves</h2></div>
   <div class="card" style="padding:1rem 1.2rem;margin-bottom:0.9rem">
     <h3 style="font-size:1rem;font-weight:800;color:var(--brick);margin-bottom:0.4rem">Lack of Sales Channel</h3>
     <p style="font-size:0.9rem;font-weight:600;color:var(--ink-soft);line-height:1.55">Veteran Coaches lose leads because they cannot respond to inquiries fast enough. When a prospect searched for multiple solutions, the first to answer typically wins the client.</p>
@@ -1058,7 +1110,7 @@
   </div>
 
   <!-- 4. SYSTEM ARCHITECTURE -->
-  <div class="sec-label"><span class="n">5</span><h2>System architecture</h2></div>
+  <div class="sec-label" id="s-architecture"><span class="n">5</span><h2>System architecture</h2></div>
   <div class="card">
     <div class="flow">
       <div class="flow-node">
@@ -1156,7 +1208,7 @@
   </div>
 
   <!-- 5. USE CASES -->
-  <div class="sec-label"><span class="n">6</span><h2>Use cases</h2></div>
+  <div class="sec-label" id="s-use-cases"><span class="n">6</span><h2>Use cases</h2></div>
   <div class="use-grid">
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--brick)"></span>The 9:47 PM denial letter</h3>
@@ -1191,7 +1243,7 @@
   </div>
 
   <!-- 7. EXECUTION TIMELINE -->
-  <div class="sec-label"><span class="n">7</span><h2>Execution Timeline</h2></div>
+  <div class="sec-label" id="s-timeline"><span class="n">7</span><h2>Execution Timeline</h2></div>
 
   <p class="tl-fleet">This timeline delivers 50 coaches this year — the proof of concept. The rest of the network follows next year, on a system already proven.</p>
 
@@ -1247,7 +1299,7 @@
   </div></div>
 
   <!-- REVENUE -->
-  <div class="rev-strip">
+  <div class="rev-strip" id="s-offer">
     <div>
       <h2>The offer to J4V</h2>
       <p>Zero new headcount. Zero software burden on coaches. TenaciTech runs the engine, J4V keeps the coaching relationship.</p>
@@ -2665,6 +2717,30 @@
   }
 
   render();
+})();
+</script>
+
+<script>
+// ── Rail nav scrollspy: drives .on; CSS owns the motion ──
+(function () {
+  "use strict";
+  var tlItems = Array.prototype.slice.call(document.querySelectorAll(".tl-item"));
+  if (!tlItems.length) return;
+  var tlTargets = tlItems.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  function tlSpy() {
+    var idx = 0;
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
+      idx = tlTargets.length - 1;
+    } else {
+      var line = window.scrollY + window.innerHeight * 0.35;
+      tlTargets.forEach(function (t, i) {
+        if (t && t.getBoundingClientRect().top + window.scrollY <= line) idx = i;
+      });
+    }
+    tlItems.forEach(function (a, i) { a.classList.toggle("on", i === idx); });
+  }
+  window.addEventListener("scroll", tlSpy, { passive: true });
+  tlSpy();
 })();
 </script>
 
