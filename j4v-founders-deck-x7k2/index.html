@@ -32,6 +32,7 @@
   html { scroll-snap-type: y proximity; scroll-padding-top: 1.6rem; scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   .sec-label, .rev-strip { scroll-snap-align: start; }
+  .hero { min-height: 82svh; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
   .num { font-variant-numeric: tabular-nums; }
   .slide { max-width: 1360px; margin: 0 auto; padding: 2.5rem 2rem 3rem; }
 
@@ -666,6 +667,7 @@
   .tl-item.on .tl-label { grid-template-columns: 1fr; opacity: 1; }
 
   @media (max-width: 900px) {
+    .hero { min-height: 0; }
     .flow { flex-direction: column; }
     .flow-arrow { transform: rotate(90deg); padding: 0.2rem 0; }
     .peek-grid { grid-template-columns: 1fr; }
@@ -695,9 +697,11 @@
 
 <main class="slide">
 
-  <div class="kicker" id="s-intro">Just 4 Veterans × TenaciTech</div>
+  <header class="hero" id="s-intro">
+  <div class="kicker">Just 4 Veterans × TenaciTech</div>
   <h1>One engine. <span class="accent">138 coaches.</span> The other 99.03%.</h1>
   <p class="sub">TenaciTech operates the sales engine behind every J4V coach — lead intake, alter-ego response, self-serve booking, and a clean coach portal — so coaches do one thing: take the call and close.</p>
+  </header>
 
   <!-- 1. THE GAP -->
   <div class="sec-label" id="s-gap"><span class="n">1</span><h2>The gap we're closing</h2></div>
