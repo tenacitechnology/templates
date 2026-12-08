@@ -606,7 +606,8 @@
   .ed .mo:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
 
   /* Off-table triggers, fixed bottom-right (Aubrey reveals when the topic comes up) */
-  #edOffToggles { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 30; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+  #edOffToggles { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 30; display: none; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+  body.on-timeline #edOffToggles { display: flex; }
   #edOffToggles .reveal-btn {
     appearance: none; background: var(--surface); cursor: pointer; font: inherit;
     border: 1px dashed #8a938b; border-radius: 10px; padding: 0.55rem 0.8rem;
@@ -2830,6 +2831,7 @@
       });
     }
     tlItems.forEach(function (a, i) { a.classList.toggle("on", i === idx); });
+    document.body.classList.toggle("on-timeline", tlItems[idx].getAttribute("href") === "#s-timeline");
   }
   window.addEventListener("scroll", tlSpy, { passive: true });
   window.addEventListener("resize", tlSpy, { passive: true });
