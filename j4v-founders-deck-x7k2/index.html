@@ -188,7 +188,17 @@
   .missed-modal { position: fixed; inset: 0; background: rgba(28,36,32,0.72); display: none; align-items: center; justify-content: center; z-index: 90; padding: 2rem; }
   .missed-modal.open { display: flex; }
   .missed-modal figure { margin: 0; max-width: min(1060px, 92vw); }
-  .missed-modal img { width: 100%; max-height: 82vh; object-fit: contain; display: block; border-radius: 12px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+  .missed-modal img { display: block; width: auto; max-width: 100%; max-height: 82vh; margin: 0 auto; border-radius: 12px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+  .missed-shot { position: relative; display: inline-block; max-width: 100%; }
+  .encircle { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .encircle ellipse { fill: none; stroke: #a4443c; stroke-width: 3; stroke-linecap: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+  .missed-modal.open .encircle ellipse {
+    animation: encircleDraw 0.9s var(--ease) 0.3s forwards, encirclePulse 2.4s ease-in-out 1.4s infinite; }
+  @keyframes encircleDraw { to { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes encirclePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) {
+    .missed-modal.open .encircle ellipse { animation: none; stroke-dashoffset: 0; opacity: 1; } }
   .missed-modal figcaption { text-align: center; color: rgba(255,255,255,0.85); font-size: 0.8rem; margin-top: 0.6rem; }
   .missed-modal-close { position: absolute; top: 0.8rem; right: 1.2rem; background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; line-height: 1; }
   .chart-line { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -1063,21 +1073,26 @@
       </div></div>
     </div>
 
-    <!-- Missed calls per year: Dialpad actuals, click a bar for that year's full breakdown -->
+    <!-- Unanswered calls per year: Dialpad actuals, click a bar for that year's full breakdown -->
     <div class="chart-head" style="margin-top:1.4rem">
       <div>
-        <h3>Missed calls per year</h3>
+        <h3>Unanswered calls per year</h3>
         <span class="assump">Dialpad actuals — click a bar for the year's full call breakdown</span>
       </div>
     </div>
     <div class="chart-wrap">
-      <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Missed inbound calls per year, 2021 to 2026"></svg>
+      <svg id="missedChart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Unanswered inbound calls per year, 2021 to 2026"></svg>
     </div>
-    <div class="assump" style="margin-top:0.4rem">Missed = inbound calls that rang out — excludes abandoned, voicemail, and spam. *2026 through Dec 8.</div>
+    <div class="assump" style="margin-top:0.4rem">Unanswered = inbound calls that rang out — excludes abandoned, voicemail, and spam. *2026 through Dec 8.</div>
     <div class="missed-modal" id="missedModal" role="dialog" aria-modal="true" aria-label="Call count breakdown">
       <button class="missed-modal-close" id="missedModalClose" aria-label="Close">×</button>
       <figure>
-        <img id="missedModalImg" alt="">
+        <span class="missed-shot">
+          <img id="missedModalImg" alt="">
+          <svg class="encircle" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse id="missedEncircle" pathLength="100" transform="rotate(-2 50 50)" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </span>
         <figcaption id="missedModalCap"></figcaption>
       </figure>
     </div>
@@ -1931,14 +1946,15 @@
     $(id).addEventListener("input", recalc);
   });
 
-  // ── Missed calls per year (Dialpad actuals) — static data, rendered once ──
+  // ── Unanswered calls per year (Dialpad actuals) — static data, rendered once ──
+  // c = bounding box of the "Missed" number card in that year's PNG [x1,y1,x2,y2] fractions
   var MISSED_CALLS = [
-    { y: "2021", v: 2 },
-    { y: "2022", v: 840 },
-    { y: "2023", v: 3158 },
-    { y: "2024", v: 7304 },
-    { y: "2025", v: 9972 },
-    { y: "2026", v: 9856 }
+    { y: "2021", v: 2,    c: [0.742, 0.272, 0.973, 0.373] },
+    { y: "2022", v: 840,  c: [0.744, 0.149, 0.980, 0.206] },
+    { y: "2023", v: 3158, c: [0.742, 0.166, 0.985, 0.224] },
+    { y: "2024", v: 7304, c: [0.744, 0.133, 0.990, 0.190] },
+    { y: "2025", v: 9972, c: [0.749, 0.156, 0.992, 0.213] },
+    { y: "2026", v: 9856, c: [0.747, 0.150, 0.989, 0.202] }
   ];
   (function renderMissedChart() {
     var svg = $("missedChart"), modal = $("missedModal"), modalImg = $("missedModalImg"), cap = $("missedModalCap");
@@ -1988,6 +2004,13 @@
         modalImg.src = "assets/calls-" + d.y + ".png";
         modalImg.alt = "Call count breakdown — " + d.y;
         cap.textContent = d.y + " — full call count breakdown (Dialpad actuals)";
+        // encircle the Missed number card: box + padding, as ellipse in the 0–100 overlay space
+        var padX = 0.014, padY = 0.014, nudgeX = 0.005, nudgeY = 0.011; // vision-estimated boxes ride high+left
+        var cx = ((d.c[0] + d.c[2]) / 2 + nudgeX) * 100, cy = ((d.c[1] + d.c[3]) / 2 + nudgeY) * 100;
+        var rx = ((d.c[2] - d.c[0]) / 2 + padX) * 100, ry = ((d.c[3] - d.c[1]) / 2 + padY) * 100;
+        var ring = $("missedEncircle");
+        ring.setAttribute("cx", cx); ring.setAttribute("cy", cy);
+        ring.setAttribute("rx", rx); ring.setAttribute("ry", ry);
         modal.classList.add("open");
         bars.forEach(function (b) { b.setAttribute("opacity", "0.4"); });
         r.setAttribute("opacity", "1");
