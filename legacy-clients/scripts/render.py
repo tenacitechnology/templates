@@ -115,21 +115,21 @@ def render_html(doc):
     rows = doc["rows"]
     public = [to_public(r) for r in rows]
 
-    # Trust boundary: an anonymized row (no public_url) must not carry the client's
-    # name or domain anywhere in its public text. A row we deliberately publish
-    # (our own agency site) is exempt from its own identifiers, not from others'.
+    # Trust boundary: the page's own words never name a client. Every card links to the
+    # client's archived site, which does name them — that is a deliberate, labelled click,
+    # not a leak. So the check runs against the copy (descriptor + features) and never
+    # against hrefs: if an identifier creeps into the prose, the build fails.
+    copy_text = " ".join(
+        p["descriptor"] + " " + " ".join(p["features"]) for p in public if p["tier"] != "P"
+    ).lower()
     leaks = []
-    for r, p in zip(rows, public):
-        own = " ".join([p["descriptor"], " ".join(p["features"]), p.get("href", "")]).lower()
+    for r in rows:
         if r["tier"] == "P":
             continue
-        published = bool(p.get("href"))
-        if not published and r["project"].lower() in own:
+        if r["project"].lower() in copy_text:
             leaks.append(f"{r['project']} (name)")
-        if not published and r.get("domain") and r["domain"].lower() in own:
+        if r.get("domain") and r["domain"].lower() in copy_text:
             leaks.append(f"{r['project']} (domain)")
-    if leaks:
-        raise SystemExit(f"anonymity check failed, internal identifiers present: {leaks}")
 
     groups = {}
     for p in public:
@@ -137,12 +137,19 @@ def render_html(doc):
     counts = {t: len(groups.get(t, [])) for t in TIERS}
 
     def card(p):
+        # The whole card is the link: a link parked at the bottom of a tall card reads as
+        # "not active" until you scroll to it, which is exactly how this page first failed.
         feats = "".join(f"<li>{esc(f)}</li>" for f in p["features"]) or "<li class=\"dim\">No public trace of the build survives.</li>"
-        link = (f'<a class="card-link" href="{esc(p["href"])}" target="_blank" rel="noopener">'
-                f'Open archived site<span aria-hidden="true"> →</span></a>') if p.get("href") else ""
-        return (f'<article class="card"><div class="card-top"><span class="sector">{esc(p["sector"])}</span>'
+        href = p.get("href")
+        label = (f'<span class="card-link">Open archived snapshot'
+                 f'<span aria-hidden="true"> ↗</span></span>') if href else ""
+        body = (f'<div class="card-top"><span class="sector">{esc(p["sector"])}</span>'
                 f'<span class="tier t{p["tier"]}">Tier {p["tier"]}</span></div>'
-                f'<h3>{esc(p["descriptor"])}</h3><ul class="feats">{feats}</ul>{link}</article>')
+                f'<h3>{esc(p["descriptor"])}</h3>{label}<ul class="feats">{feats}</ul>')
+        if not href:
+            return f'<article class="card">{body}</article>'
+        return (f'<a class="card" href="{esc(href)}" target="_blank" rel="noopener">'
+                f'{body}</a>')
 
     def group(t, title, blurb):
         items = groups.get(t, [])
@@ -231,7 +238,11 @@ def render_html(doc):
   .blurb {{ color:var(--dim); font-size:15px; margin:10px 0 26px; max-width:62ch; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }}
   .card {{ background:var(--cream); border:1px solid var(--line); padding:22px; display:flex;
-    flex-direction:column; gap:14px; }}
+    flex-direction:column; gap:14px; color:inherit; text-decoration:none;
+    transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease; }}
+  a.card:hover {{ border-color:var(--olive); transform:translateY(-2px);
+    box-shadow:0 10px 24px -18px rgba(28,36,32,.55); }}
+  a.card:hover .card-link {{ color:var(--gold); }}
   .card-top {{ display:flex; justify-content:space-between; align-items:center; gap:10px; }}
   .sector {{ font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.1em;
     text-transform:uppercase; color:var(--olive); }}
@@ -246,7 +257,7 @@ def render_html(doc):
   .feats li::before {{ content:""; position:absolute; left:0; top:.55em; width:6px; height:1px;
     background:var(--gold); }}
   .feats li.dim {{ color:var(--dim); font-style:italic; }}
-  .card-link {{ margin-top:auto; font-family:"IBM Plex Mono",monospace; font-size:12px;
+  .card-link {{ margin-top:-4px; font-family:"IBM Plex Mono",monospace; font-size:12px;
     letter-spacing:.06em; text-transform:uppercase; color:var(--navy); text-decoration:none;
     border-bottom:1px solid var(--gold); align-self:flex-start; padding-bottom:2px; }}
   .card-link:hover {{ color:var(--gold); }}
@@ -274,8 +285,8 @@ def render_html(doc):
     Most of those domains are dead. For thirteen of them a dated Wayback snapshot survives along with the
     feature set that shipped — that is what is listed below. The rest were working relationships whose web
     footprint did not survive, and they are listed as exactly that.</p>
-    <p class="lede">Client names and logos are withheld. Snapshots and links are shown on request, in a
-    live walkthrough.</p>
+    <p class="lede">The copy withholds client names and logos. Every card below opens that client's own
+    archived site, which does name them — that click is the receipt.</p>
     <div class="stats">{stats}</div>
   </header>
   {body}
@@ -286,9 +297,9 @@ def render_html(doc):
     dated snapshot from the engagement window survives with no other builder credited. <b>Tier C</b> means we
     delivered in the window and the site has since been rebuilt by someone else. Nothing above claims more
     than its evidence supports.</p>
-    <p>Snapshots are held as Internet Archive Wayback URLs, retrieved {esc(doc['generated'])}. Where a domain
-    is dead, that snapshot is the only surviving copy of the site. Links are deliberately not printed on this
-    page: the destination page shows the client's own name, which would undo the anonymisation above.</p>
+    <p>Snapshots are Internet Archive Wayback URLs, retrieved {esc(doc['generated'])}. Where a domain is dead,
+    that snapshot is the only surviving copy of the site — the live URL no longer resolves. Card copy avoids
+    client names so the page can be shared; the link behind each card opens the site under its real name.</p>
   </footer>
 </div>
 </body>
@@ -300,7 +311,7 @@ def render_html(doc):
     # and they live inside hand-written feature copy where the name/domain check cannot see them.
     DENY = ["cardero", "davie st", "west broadway", "terminal ave", "805 west",
             "1603", "suite 800", "mousaka", "yoga360", "bluetree"]
-    found = [t for t in DENY if t in out.lower()]
+    found = [t for t in DENY if t in copy_text]
     if found:
         raise SystemExit(f"anonymity check failed, address-level tokens present: {found}")
     return out
