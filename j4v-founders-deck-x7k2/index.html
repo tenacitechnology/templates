@@ -917,7 +917,7 @@
       </g>
     </svg>
       <div class="fleet-counter" id="fleetCounterBox">
-        <div class="fc-num num" id="fleetCounter">16,835,100</div>
+        <div class="fc-num num" id="fleetCounter">9,947,523</div>
         <div class="fc-lbl" id="fleetCounterLbl">US veterans J4V hasn&#39;t reached yet</div>
       </div>
       <div class="fleet-count" id="fleetCount" aria-hidden="true"></div>
@@ -932,7 +932,7 @@
       <div class="fr-note">113 of 138 on the map &middot; 9 outside the frame (HI &middot; PH &middot; Guam &middot; Italy &middot; FPO) &middot; 16 locations being confirmed.</div>
     </div>
   </div>
-  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is everyone Section 1 shows outside J4V's book — both the 6.9M already rated somewhere else and the 9.9M with no rating at all. The fleet's first job is 10% of it, then the next 10%.</div>
+  <div class="bar-caption">Coverage thesis: veterans flow in from every state; the top-50 fleet absorbs them, backed by the full 138-coach bench. The counter is the 9.9M Section 1 shows served by nobody — no rating, no help. The fleet's first job is 10% of them, then the next 10%.</div>
 
   <!-- 3. WHAT THE ENGINE PRODUCES -->
   </section>
@@ -2060,8 +2060,8 @@
   "use strict";
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var SVGNS = "http://www.w3.org/2000/svg";
-  var START_COUNT = 16835100;
-  var COVER_TARGET = 15151590; // 10% of the waiting market covered by the fleet
+  var START_COUNT = 9947523;
+  var COVER_TARGET = 8952771; // 10% of the waiting market covered by the fleet
   // equirectangular projection — must match the baked state paths (viewBox 960x540)
   var COS0 = Math.cos(37 * Math.PI / 180);
   function proj(lat, lng) { return [(lng + 125) * COS0 * 20, (50 - lat) * 20]; }
@@ -2527,7 +2527,7 @@
           antLine(randomPointIn(sp), HQ, "#a4443c", 1.4, 0.7);
         }, i * 70);
       });
-      drainCounter(16700000, 4600);
+      drainCounter(START_COUNT - 80000, 4600); // slight trickle as lines flow (was a fixed 16.7M under the old start)
     }, 3000);
 
     // Phase 3 — 3…2…1… then "Ready for J4V's new horizon?" holds until Yes
