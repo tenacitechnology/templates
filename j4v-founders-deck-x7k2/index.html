@@ -494,113 +494,117 @@
   .fr-loc.tbd { color: var(--brick); font-style: italic; }
   .fr-note { font-size: 0.66rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.55rem; line-height: 1.45; }
 
-  /* ── 7. Execution Timeline ── */
-  .tl-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(198px, 1fr)); gap: 0.9rem; margin-bottom: 0.9rem; }
-  .tl-ask { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; }
-  .tl-ask .d { font-size: 1.15rem; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
-  .tl-ask .t { font-size: 0.8rem; font-weight: 700; margin-top: 0.15rem; }
-  .tl-ask .s { font-size: 0.72rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.2rem; line-height: 1.45; }
-  .tl-fleet { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; margin: 0 0 1.3rem; }
-  .tl-rail {
-    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-    padding: 1.1rem 1.2rem 1rem;
+  /* ── 7. Execution Timeline — stage view (editorial) ── */
+  .tl-fleet { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; margin: -0.2rem 0 0; max-width: 46rem; line-height: 1.5; }
+  .ed { margin-top: 1.3rem; }
+
+  /* Legend: who owns the work */
+  .ed .legend { display: flex; gap: 1.2rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .ed .lg-chip { display: flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .ed .lg-chip::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 3px; }
+  .ed .lg-chip.j4v::before { background: var(--navy); }
+  .ed .lg-chip.tenaci::before { background: var(--olive); }
+  .ed .lg-chip.both::before { background: var(--gold); }
+
+  /* Top navigation: stage categories */
+  .ed .stages { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 3px solid var(--ink); }
+  .ed .stage {
+    appearance: none; background: none; border: none; border-right: 1px solid var(--line);
+    font: inherit; text-align: left; padding: 0.9rem 1rem 0.8rem; cursor: pointer;
+    transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
   }
-  .tl-rail:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
-  .tl-railwrap { position: relative; }
-  .tl-arrow {
-    position: absolute; top: calc(13rem + 34px); transform: translateY(-50%); z-index: 6; width: 40px; height: 40px; border-radius: 999px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--navy); cursor: pointer;
-    display: flex; align-items: center; justify-content: center; padding: 0;
-    box-shadow: 0 2px 10px rgba(28,36,32,0.08);
-    transition: background 0.2s var(--ease), opacity 0.2s var(--ease), transform 0.2s var(--ease);
+  .ed .stage:last-child { border-right: none; }
+  .ed .stage .snum { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; color: var(--olive); text-transform: uppercase; }
+  .ed .stage .name { display: block; font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; margin-top: 0.25rem; color: var(--ink); }
+  .ed .stage .range { display: block; font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); margin-top: 0.2rem; }
+  .ed .stage:hover { background: rgba(76,92,60,0.06); }
+  .ed .stage.on { background: var(--surface); box-shadow: inset 0 3px 0 var(--olive); }
+  .ed .stage:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
+
+  /* Body: active stage's month columns (scrolls inside the section, never the page) */
+  .ed .gridwrap { overflow-x: auto; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .ed .grid {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 270px);
+    justify-content: start; min-height: 300px;
   }
-  .tl-arrow:hover:not(:disabled) { background: var(--paper); transform: translateY(-50%) scale(1.07); }
-  .tl-arrow:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
-  .tl-arrow:disabled { opacity: 0.3; cursor: default; }
-  .tl-arrow.prev { left: 0.5rem; }
-  .tl-arrow.next { right: 0.5rem; }
-  .tl-track { display: flex; position: relative; padding: 13rem 2.8rem 0; } /* card zone above; side room for the arrows */
-  .tl-track::before { /* the spine — runs through the stop ticks */
-    content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: calc(13rem + 5px);
-    height: 2px; background: var(--line); border-radius: 1px;
+  .ed .col { border-right: 1px solid var(--line); padding: 0.85rem 0.7rem 1rem; }
+  .ed .col:last-child { border-right: none; }
+  .ed .col .colmo { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; color: var(--ink-soft); margin-bottom: 0.7rem; }
+  .ed .col.flash { animation: edflash 0.9s var(--ease); }
+  @keyframes edflash { 0% { background: rgba(76,92,60,0.18); } 100% { background: transparent; } }
+  /* The revealed off-table card carries the whole discussion — give it room */
+  .ed .col:has(.entry.off) { grid-column: span 2; }
+
+  /* Entry cards, color-coded by owner, icon-led */
+  .ed .entry {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.65rem 0.7rem 0.7rem; margin-bottom: 0.8rem;
+    border-left: 4px solid var(--line);
+    box-shadow: 0 8px 20px -16px rgba(28,36,32,0.35);
   }
-  .tl-stop { flex: 1 1 0; min-width: 0; position: relative; }
-  .tl-stop:hover, .tl-stop:focus-within { z-index: 5; }
-  .tl-stop-btn {
+  .ed .entry.j4v { border-left-color: var(--navy); }
+  .ed .entry.tenaci { border-left-color: var(--olive); }
+  .ed .entry.both { border-left-color: var(--gold); }
+  .ed .entry .top { display: flex; align-items: center; gap: 0.45rem; }
+  .ed .entry .top img { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+  .ed .entry .owner { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ed .entry.j4v .owner { color: var(--navy); }
+  .ed .entry.tenaci .owner { color: var(--olive); }
+  .ed .entry.both .owner { color: var(--gold); }
+  .ed .entry .date { font-size: 0.72rem; font-weight: 800; color: var(--ink); margin-top: 0.4rem; }
+  .ed .entry .t { font-size: 0.78rem; font-weight: 800; line-height: 1.25; margin-top: 0.15rem; }
+  .ed .entry .d { font-size: 0.68rem; line-height: 1.5; color: var(--ink-soft); font-weight: 500; margin-top: 0.3rem; }
+  .ed .entry.future { border-style: dashed; border-left-style: solid; box-shadow: none; }
+  .ed .entry.future .t, .ed .entry.future .date { color: var(--ink-soft); }
+  .ed .entry.ghost { border-style: dashed; border-left-width: 1px; background: transparent; box-shadow: none; }
+  .ed .entry.ghost .t { color: var(--ink-soft); }
+
+  /* Off-table item (J4V dashboard): gray, hidden until asked */
+  .ed .entry.off { border-left-color: #8a938b; box-shadow: none; }
+  .ed .entry.off .owner, .ed .entry.off .t, .ed .entry.off .date { color: #8a938b; }
+  .ed .entry.off .d { color: #8a938b; }
+  .ed .entry .pts { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+  .ed .entry .pts li {
+    font-size: 0.66rem; line-height: 1.5; color: #8a938b; font-weight: 600;
+    padding-left: 0.85rem; position: relative; margin-top: 0.2rem;
+  }
+  .ed .entry .pts li::before { content: "—"; position: absolute; left: 0; color: #b6bdb4; }
+  .ed .entry .pts-label { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8a938b; margin-top: 0.55rem; }
+
+  /* Bottom navigation: full-year month scale */
+  .ed .months { display: grid; grid-template-columns: repeat(13, 1fr); }
+  .ed .mo {
     appearance: none; background: none; border: none; font: inherit; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; width: 100%;
-    padding: 0 0.15rem 0.25rem; border-radius: 8px; min-height: 40px;
-    transition: background 0.2s var(--ease);
+    padding: 0.55rem 0.2rem 0.2rem; text-align: left; position: relative; opacity: 0.4;
+    transition: opacity 0.25s var(--ease);
   }
-  .tl-stop-btn:hover { background: rgba(28,36,32,0.045); }
-  .tl-stop-btn:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
-  .tl-stop-tick { width: 2px; height: 10px; background: var(--gray); border-radius: 1px; opacity: 0.6; transform: scaleY(var(--s, 1)); transform-origin: top center; transition: transform 90ms ease-out, background 0.2s var(--ease), opacity 0.2s var(--ease); }
-  .tl-stop-btn.open .tl-stop-tick, .tl-stop-btn:hover .tl-stop-tick { background: var(--olive); opacity: 1; }
-  .tl-stop-name {
-    margin-top: 0.45rem; font-size: 0.66rem; font-weight: 700; line-height: 1.3; text-align: center;
-    color: var(--ink-soft); max-width: 118px; transition: color 0.25s var(--ease);
+  .ed .mo::before { content: ""; position: absolute; top: 0; left: 0.55rem; width: 1px; height: 8px; background: var(--olive); }
+  .ed .mo .m { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--ink); }
+  .ed .mo .y { display: block; font-size: 0.6rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.08em; }
+  .ed .mo.in { opacity: 1; }
+  .ed .mo.in::before { height: 12px; width: 2px; }
+  .ed .mo:hover .m, .ed .mo.on .m { color: var(--olive); }
+  .ed .mo:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
+
+  /* Off-table triggers, fixed bottom-right (Aubrey reveals when the topic comes up) */
+  #edOffToggles { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 30; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+  #edOffToggles .reveal-btn {
+    appearance: none; background: var(--surface); cursor: pointer; font: inherit;
+    border: 1px dashed #8a938b; border-radius: 10px; padding: 0.55rem 0.8rem;
+    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #8a938b; transition: background 0.25s var(--ease);
+    box-shadow: 0 8px 20px -14px rgba(28,36,32,0.45);
   }
-  .tl-stop-btn.open .tl-stop-name { color: var(--navy); font-weight: 800; }
-  /* the card lives inside the stop — reveals on hover/focus/active (rise 8px out of a 2px blur) */
-  .tl-stop-card {
-    position: absolute; bottom: calc(100% + 8px); left: 50%; width: 238px; z-index: 4;
-    transform: translateX(-50%) translateY(8px); opacity: 0; filter: blur(2px); pointer-events: none;
-    transition: opacity 0.28s cubic-bezier(0.25,0.8,0.25,1), transform 0.28s cubic-bezier(0.25,0.8,0.25,1), filter 0.28s cubic-bezier(0.25,0.8,0.25,1);
-  }
-  .tl-stop-card-in {
-    display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
-    padding: 0.75rem 0.9rem; box-shadow: 0 14px 34px -20px rgba(28,36,32,0.4); text-align: left;
-  }
-  .tl-stop:first-child .tl-stop-card { left: 0; transform: translateY(8px); }
-  .tl-stop:last-child .tl-stop-card { left: auto; right: 0; transform: translateY(8px); }
-  .tl-stop:hover .tl-stop-card, .tl-stop:focus-within .tl-stop-card, .tl-stop-btn.open .tl-stop-card {
-    opacity: 1; filter: blur(0); pointer-events: auto; transform: translateX(-50%) translateY(0);
-  }
-  .tl-stop:first-child:hover .tl-stop-card, .tl-stop:first-child:focus-within .tl-stop-card,
-  .tl-stop:first-child .tl-stop-btn.open .tl-stop-card,
-  .tl-stop:last-child:hover .tl-stop-card, .tl-stop:last-child:focus-within .tl-stop-card,
-  .tl-stop:last-child .tl-stop-btn.open .tl-stop-card { transform: translateY(0); }
-  /* one card at a time: while another stop is hovered/focused, the active card yields (fade only) */
-  .tl-track:has(.tl-stop:hover) .tl-stop:not(:hover) .tl-stop-btn.open .tl-stop-card,
-  .tl-track:has(.tl-stop:focus-within) .tl-stop:not(:focus-within) .tl-stop-btn.open .tl-stop-card {
-    opacity: 0; filter: blur(2px); pointer-events: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tl-stop-tick { transform: none; }
-    .tl-stop-card { transition: none; filter: none; }
-  }
+  #edOffToggles .reveal-btn:hover { background: rgba(138,147,139,0.1); }
+  #edOffToggles .reveal-btn:focus-visible { outline: 2px solid #8a938b; outline-offset: -2px; }
+
   @media (max-width: 900px) {
-    /* names need ~70px per stop; below that only the active/hovered stop shows its name */
-    .tl-stop-name { visibility: hidden; }
-    .tl-stop-btn.open .tl-stop-name, .tl-stop:hover .tl-stop-name { visibility: visible; }
+    .ed .stages { grid-template-columns: repeat(2, 1fr); }
+    .ed .stage:nth-child(2) { border-right: none; }
+    .ed .stage:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .ed .grid { grid-auto-columns: minmax(160px, 220px); }
   }
-  @media (max-width: 700px) {
-    .tl-arrow { display: none; } /* every stop is tappable; arrows would crowd the spine */
-    .tl-track { padding-left: 0; padding-right: 0; }
-    .tl-stop-card { width: 208px; }
-    /* clamp near-edge cards so none overflows the rail at phone widths */
-    .tl-stop:nth-child(-n+3) .tl-stop-card { left: 0; transform: translateY(8px); }
-    .tl-stop:nth-child(n+8) .tl-stop-card { left: auto; right: 0; transform: translateY(8px); }
-    .tl-stop:nth-child(-n+3):hover .tl-stop-card, .tl-stop:nth-child(-n+3):focus-within .tl-stop-card,
-    .tl-stop:nth-child(-n+3) .tl-stop-btn.open .tl-stop-card,
-    .tl-stop:nth-child(n+8):hover .tl-stop-card, .tl-stop:nth-child(n+8):focus-within .tl-stop-card,
-    .tl-stop:nth-child(n+8) .tl-stop-btn.open .tl-stop-card { transform: translateY(0); }
-  }
-  .tl-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
-  .tl-detail-date { font-size: 0.72rem; font-weight: 800; color: var(--navy); }
-  .tl-detail-day { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--olive); }
-  .tl-detail-title { display: block; font-size: 0.82rem; font-weight: 800; margin-top: 0.2rem; }
-  .tl-detail-lbl { display: block; font-size: 0.58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-soft); margin-top: 0.55rem; }
-  .tl-detail-p { display: block; font-size: 0.74rem; color: var(--ink-soft); font-weight: 600; line-height: 1.5; margin-top: 0.15rem; }
-  .tl-was { color: var(--brick); font-weight: 600; margin-right: 0.15rem; }
-  .tl-adj { margin-top: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.4rem; }
-  .tl-adj-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
-  .tl-adj-head h3 { font-size: 0.95rem; font-weight: 800; }
-  .tl-adj-head p { font-size: 0.76rem; color: var(--ink-soft); font-weight: 600; }
-  .tl-adj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }
-  .tl-adj-foot { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.95rem; flex-wrap: wrap; }
-  .tl-moved { font-size: 0.82rem; font-weight: 800; color: var(--green); }
-  .tl-moved.slipped { color: var(--brick); }
+
   .tl-nda { margin-top: 1.4rem; }
   .tl-nda-title { font-size: 0.95rem; font-weight: 800; }
   .tl-draft {
@@ -1179,39 +1183,42 @@
   <!-- 7. EXECUTION TIMELINE -->
   <div class="sec-label"><span class="n">7</span><h2>Execution Timeline</h2></div>
 
-  <div class="tl-asks">
-    <div class="tl-ask"><div class="d num">Dec 15</div><div class="t">Sign the NDA</div><div class="s">Two-sided exclusivity begins — the commitment clock starts.</div></div>
-    <div class="tl-ask"><div class="d num">Dec 16</div><div class="t">Approve + invite the Top 50</div><div class="s">Roster confirmation sends invitations the same day.</div></div>
-    <div class="tl-ask"><div class="d num">Dec 21</div><div class="t">Confirm Phase 0 payment</div><div class="s">Foundations begin the same day — snapshot, HQ account, port paperwork.</div></div>
-    <div class="tl-ask"><div class="d num">Dec 22</div><div class="t">Deliver port + DNS data</div><div class="s">Number porting and the DNS cutover start the external clock.</div></div>
-  </div>
   <p class="tl-fleet">This timeline delivers 50 coaches this year — the proof of concept. The rest of the network follows next year, on a system already proven.</p>
 
-  <div class="tl-railwrap">
-  <div class="tl-rail" id="tlRail" tabindex="0" role="region" aria-label="Execution timeline — scrolls horizontally">
-    <div class="tl-track" id="tlTrack"><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m1" aria-label="by Dec 15: Commitment"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">by Dec 15</span><span class="tl-detail-day">Milestone</span></span><span class="tl-detail-title">Commitment</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Mutual NDA signed — two-sided exclusivity: TenaciTech commits the project to J4V; J4V commits the system to TenaciTech.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Signed NDA — the commitment clock starts. This is Day 1.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Commitment</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m2" aria-label="Dec 16 – Dec 18: Invitations + demos"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 16 – Dec 18</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Invitations + demos</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">J4V approves the Top-50 roster; invitations go out; live Growth Opportunity demos for every invited coach.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Invitation kit, roster confirmation, and a demo environment ready to send.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Invitations + demos</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m3" aria-label="Dec 21: Onboarding intakes + payment"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 21</span><span class="tl-detail-day">Milestone</span></span><span class="tl-detail-title">Onboarding intakes + payment</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Phase 0 onboarding session; one information form per coach — identity, credentials, photos, and the existing client list (stored securely, imported after launch); payment confirmed in two installments via Wise; port-out paperwork and carrier registration filed.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Every coach's info on file; HQ engine account live; the port clock is running.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Onboarding intakes + payment</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m4" aria-label="Dec 21 – Jan 17: Coach sites + NFC build — wave 1"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">Dec 21 – Jan 17</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Coach sites + NFC build — wave 1</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">First-wave coach landing pages built; forms capturing to the secure store; NFC cards produced and shipped.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Every wave-1 coach findable and bookable — no lead ever dropped.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Coach sites + NFC build — wave 1</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m5" aria-label="by Jan 17: Soft launch — wave 1"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">by Jan 17</span><span class="tl-detail-day">Milestone</span></span><span class="tl-detail-title">Soft launch — wave 1</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Wave-1 coaches go live quietly — real traffic, real bookings, watched closely.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">Proof in production before the network scales.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Soft launch — wave 1</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m6" aria-label="Jan 18 – Feb 7: Wave 2 development"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">Jan 18 – Feb 7</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Wave 2 development</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Remaining coach sites and NFC cards built in two waves of ~20–25 as number ports complete.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">All 50 coaches built and ready to activate.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Wave 2 development</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m7" aria-label="by Feb 7: Sales Engine connected"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">by Feb 7</span><span class="tl-detail-day">Milestone</span></span><span class="tl-detail-title">Sales Engine connected</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Engine workspaces provisioned, calendars connected, captured leads backfilled, activation test per coach.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">The TenaciTech Engine live for every activated coach.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Sales Engine connected</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m8" aria-label="Feb 8 – Feb 21: Pilot testing"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">Feb 8 – Feb 21</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Pilot testing</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">The full pipeline stress-tested with the live fleet: intake, routing, booking, follow-up.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">A hardened system and a go/no-go for final launch.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Pilot testing</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m9" aria-label="by Mar 8: Final launch"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">by Mar 8</span><span class="tl-detail-day">Milestone</span></span><span class="tl-detail-title">Final launch</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">All 50 coaches live — the proof of concept is complete.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">50 live coaches in year one; the rest of the network follows on a proven system.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Final launch</span></button></div><div class="tl-stop"><button type="button" class="tl-stop-btn" data-id="m10" aria-label="from Mar 8: Engine tuning — year one"><span class="tl-stop-card"><span class="tl-stop-card-in"><span class="tl-detail-head"><span class="tl-detail-date num">from Mar 8</span><span class="tl-detail-day">Phase</span></span><span class="tl-detail-title">Engine tuning — year one</span><span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">Continuous tuning through the first year: prompts, routing, and playbooks refined against live results.</span><span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">A system that compounds — better every month of year one.</span></span></span><span class="tl-stop-tick"></span><span class="tl-stop-name">Engine tuning — year one</span></button></div></div>
-  </div>
-  <button type="button" class="tl-arrow prev" id="tlPrev" aria-label="Previous milestone" aria-controls="tlRail" disabled><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button type="button" class="tl-arrow next" id="tlNext" aria-label="Next milestone" aria-controls="tlRail"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3 L11 8 L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ed" id="edTimeline">
+    <div class="legend">
+      <span class="lg-chip j4v">J4V commitment</span>
+      <span class="lg-chip tenaci">TenaciTech delivers</span>
+      <span class="lg-chip both">Both sides</span>
+    </div>
+
+    <div class="stages" id="edStages">
+      <button type="button" class="stage on" data-i="0"><span class="snum">Stage 01</span><span class="name">Commitment</span><span class="range num">Dec 15 – 21</span></button>
+      <button type="button" class="stage" data-i="1"><span class="snum">Stage 02</span><span class="name">Deployment</span><span class="range num">Dec 21 – Mar 15</span></button>
+      <button type="button" class="stage" data-i="2"><span class="snum">Stage 03</span><span class="name">Engine tuning</span><span class="range num">Mar 16 – 29</span></button>
+      <button type="button" class="stage" data-i="3"><span class="snum">Stage 04</span><span class="name">Launch + year one</span><span class="range num">Apr 5 – Dec 31</span></button>
+    </div>
+
+    <div class="gridwrap"><div class="grid" id="edGrid"><div class="col"><div class="colmo">DEC 2026</div><div class="entry both"><div class="top"><img src="https://api.iconify.design/lucide/file-signature.svg?color=%23a97c2f&amp;width=18" alt=""><span class="owner">Both sides</span></div><div class="date num">Dec 15</div><div class="t">Commitment</div><div class="d">Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/send.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 16–18</div><div class="t">Invitations + demos</div><div class="d">J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/credit-card.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 21</div><div class="t">Onboarding + payment</div><div class="d">Phase 0 session for every coach; half payment received — the first of two Wise installments.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/clipboard-list.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 22 – Jan 9</div><div class="t">Coach info intake</div><div class="d">One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock.</div></div></div></div></div>
+
+    <div class="months" id="edMonths">
+      <button type="button" class="mo in" data-i="0"><span class="m">DEC</span><span class="y num">2026</span></button>
+      <button type="button" class="mo" data-i="1"><span class="m">JAN</span><span class="y num">2027</span></button>
+      <button type="button" class="mo" data-i="2"><span class="m">FEB</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="3"><span class="m">MAR</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="4"><span class="m">APR</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="5"><span class="m">MAY</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="6"><span class="m">JUN</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="7"><span class="m">JUL</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="8"><span class="m">AUG</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="9"><span class="m">SEP</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="10"><span class="m">OCT</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="11"><span class="m">NOV</span><span class="y num">&nbsp;</span></button>
+      <button type="button" class="mo" data-i="12"><span class="m">DEC</span><span class="y num">2027</span></button>
+    </div>
   </div>
 
-
-  <div class="tl-adj">
-    <div class="tl-adj-head">
-      <h3>If a gate slips, the timeline moves</h3>
-      <p>Set the actual date for each gate — every date downstream of it shifts. Dates never move earlier than plan.</p>
-    </div>
-    <div class="tl-adj-grid">
-      <div class="calc-field"><label for="gateNda">NDA signed</label><input class="calc-input" type="date" id="gateNda" value="2026-12-15"></div>
-      <div class="calc-field"><label for="gateTop50">Top 50 approved</label><input class="calc-input" type="date" id="gateTop50" value="2026-12-16"></div>
-      <div class="calc-field"><label for="gatePay">Phase 0 payment</label><input class="calc-input" type="date" id="gatePay" value="2026-12-21"></div>
-      <div class="calc-field"><label for="gatePort">Port + DNS data</label><input class="calc-input" type="date" id="gatePort" value="2026-12-22"></div>
-    </div>
-    <div class="tl-adj-foot">
-      <span class="tl-moved" id="tlMoved">On plan — no gate has slipped.</span>
-      <button class="chip" id="tlReset" type="button">Reset to plan</button>
-    </div>
-  </div>
+  <div id="edOffToggles"></div>
 
   <div class="bezel tl-nda"><div class="bezel-inner">
     <div class="tl-nda-title">NDA — what we sign<span class="tl-draft">Draft — pending counsel</span></div>
@@ -2440,246 +2447,141 @@
 
 
 <script>
-// ── 7. Execution Timeline — data model, rail render, delay adjuster ──
+// ── 7. Execution Timeline — stage view ──
 (function () {
   "use strict";
-  var TL_GATES = { nda: "2026-12-15", top50: "2026-12-16", pay: "2026-12-21", port: "2026-12-22" };
-
-  // The ten milestones. gate = which slip moves it; endGate = what moves its end date.
-  // "by" items are completion dates: they follow the end gate too.
-  var MILESTONES = [
-    { id: "m1", title: "Commitment", date: "2026-12-15", gate: "nda", by: true,
-      act: "Mutual NDA signed — two-sided exclusivity: TenaciTech commits the project to J4V; J4V commits the system to TenaciTech.",
-      out: "Signed NDA — the commitment clock starts. This is Day 1." },
-    { id: "m2", title: "Invitations + demos", date: "2026-12-16", endDate: "2026-12-18", gate: "top50",
-      act: "J4V approves the Top-50 roster; invitations go out; live Growth Opportunity demos for every invited coach.",
-      out: "Invitation kit, roster confirmation, and a demo environment ready to send." },
-    { id: "m3", title: "Onboarding intakes + payment", date: "2026-12-21", gate: "pay",
-      act: "Phase 0 onboarding session; one information form per coach — identity, credentials, photos, and the existing client list (stored securely, imported after launch); payment confirmed in two installments via Wise; port-out paperwork and carrier registration filed.",
-      out: "Every coach's info on file; HQ engine account live; the port clock is running." },
-    { id: "m4", title: "Coach sites + NFC build — wave 1", date: "2026-12-21", endDate: "2027-01-17", gate: "pay",
-      act: "First-wave coach landing pages built; forms capturing to the secure store; NFC cards produced and shipped.",
-      out: "Every wave-1 coach findable and bookable — no lead ever dropped." },
-    { id: "m5", title: "Soft launch — wave 1", date: "2027-01-17", gate: "pay", by: true,
-      act: "Wave-1 coaches go live quietly — real traffic, real bookings, watched closely.",
-      out: "Proof in production before the network scales." },
-    { id: "m6", title: "Wave 2 development", date: "2027-01-18", endDate: "2027-02-07", gate: "pay", endGate: "port",
-      act: "Remaining coach sites and NFC cards built in two waves of ~20–25 as number ports complete.",
-      out: "All 50 coaches built and ready to activate." },
-    { id: "m7", title: "Sales Engine connected", date: "2027-02-07", gate: "pay", by: true, endGate: "port",
-      act: "Engine workspaces provisioned, calendars connected, captured leads backfilled, activation test per coach.",
-      out: "The TenaciTech Engine live for every activated coach." },
-    { id: "m8", title: "Pilot testing", date: "2027-02-08", endDate: "2027-02-21", gate: "pay", endGate: "port",
-      act: "The full pipeline stress-tested with the live fleet: intake, routing, booking, follow-up.",
-      out: "A hardened system and a go/no-go for final launch." },
-    { id: "m9", title: "Final launch", date: "2027-03-08", gate: "pay", by: true, endGate: "port",
-      act: "All 50 coaches live — the proof of concept is complete.",
-      out: "50 live coaches in year one; the rest of the network follows on a proven system." },
-    { id: "m10", title: "Engine tuning — year one", date: "2027-03-08", endDate: "2027-12-31", gate: "pay", endGate: "port", yearSpan: true,
-      act: "Continuous tuning through the first year: prompts, routing, and playbooks refined against live results.",
-      out: "A system that compounds — better every month of year one." }
+  var MONTHS = [
+    ["DEC","2026"],["JAN","2027"],["FEB",""],["MAR",""],["APR",""],["MAY",""],
+    ["JUN",""],["JUL",""],["AUG",""],["SEP",""],["OCT",""],["NOV",""],["DEC","2027"]
   ];
+  var STAGES = [
+    { num: "01", name: "Commitment",        range: "Dec 15 – 21",     months: [0] },
+    { num: "02", name: "Deployment",        range: "Dec 21 – Mar 15", months: [0,1,2,3] },
+    { num: "03", name: "Engine tuning",     range: "Mar 16 – 29",     months: [3] },
+    { num: "04", name: "Launch + year one", range: "Apr 5 – Dec 31",  months: [4,5,6,7,8,9,10,11,12] }
+  ];
+  var MONTH_OWNER = [0, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3];
 
-  function tlParse(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function tlIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function tlAdd(iso, n) { var d = tlParse(iso); d.setDate(d.getDate() + n); return tlIso(d); }
-  function tlDiff(a, b) { return Math.round((tlParse(a) - tlParse(b)) / 86400000); }
-  var TL_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  function tlFmt(iso) { var p = iso.split("-"); return TL_MON[+p[1] - 1] + " " + (+p[2]); }
+  // o: j4v = J4V commitment · tenaci = TenaciTech delivers · both = both sides
+  // Build-start rule: the real build starts on final intake form + half payment — not port/DNS.
+  var IC = { j4v: "%231e2a33", tenaci: "%234c5c3c", both: "%23a97c2f", off: "%238a938b" };
+  function icon(name, o) { return "https://api.iconify.design/lucide/" + name + ".svg?color=" + IC[o] + "&width=18"; }
 
-  // Pure: gate dates -> slips. Slips chain downstream (NDA gates everything after Dec 15).
-  function tlCompute(gates) {
-    function slip(actual, plan) { return Math.max(0, tlDiff(actual, plan)); }
-    var s = {};
-    s.nda = slip(gates.nda, TL_GATES.nda);
-    s.top50 = Math.max(slip(gates.top50, TL_GATES.top50), s.nda);
-    s.pay = Math.max(slip(gates.pay, TL_GATES.pay), s.top50);
-    s.port = Math.max(slip(gates.port, TL_GATES.port), s.nda);
-    var items = MILESTONES.map(function (m) {
-      var sh = s[m.gate] || 0;
-      var endSh = m.endGate ? Math.max(sh, s[m.endGate]) : sh;
-      var date = tlAdd(m.date, m.by ? endSh : sh);
-      var end = m.endDate ? tlAdd(m.endDate, endSh) : null;
-      return { m: m, date: date, end: end };
+  var ENTRIES = [
+    { m: 0, s: 0, o: "both",   ic: "file-signature",     date: "Dec 15", t: "Commitment", d: "Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock." },
+    { m: 0, s: 0, o: "j4v",    ic: "send",               date: "Dec 16–18", t: "Invitations + demos", d: "J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos." },
+    { m: 0, s: 0, o: "j4v",    ic: "credit-card",        date: "Dec 21", t: "Onboarding + payment", d: "Phase 0 session for every coach; half payment received — the first of two Wise installments." },
+    { m: 0, s: 0, o: "j4v",    ic: "clipboard-list",     date: "Dec 22 – Jan 9", t: "Coach info intake", d: "One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock." },
+    { m: 0, s: 1, o: "tenaci", ic: "nfc",                date: "Dec 22 – Jan 17", t: "Coach sites + NFC — wave 1", d: "Each coach's build starts the moment their form and half payment land — pages built, forms capturing, cards shipped. No waiting on port or DNS paperwork." },
+    { m: 1, s: 1, o: "tenaci", ic: "plug-zap",           date: "Jan 18–21", t: "Sales Engine connected — wave 1", d: "Workspaces live, calendars linked, captured leads backfilled — per coach." },
+    { m: 1, s: 1, o: "both",   ic: "graduation-cap",     date: "Jan 22 – Feb 1", t: "Usage tutorial", d: "Hands-on training: every wave-1 coach runs their own dashboard, calendar, and lead flow before going live." },
+    { m: 2, s: 1, o: "tenaci", ic: "rocket",             date: "Feb 22", t: "Soft launch — wave 1", d: "Real traffic, real bookings, watched closely. Proof in production." },
+    { m: 2, s: 1, o: "tenaci", ic: "layers",             date: "Feb 23 – Mar 15", t: "Wave 2 development", d: "Remaining ~25 coaches built, connected, and activated as ports complete." },
+    { m: 3, s: 2, o: "both",   ic: "flask-conical",      date: "Mar 16–29", t: "Pilot testing", d: "Full pipeline stress-tested with the live fleet. Go/no-go for launch." },
+    { m: 4, s: 3, o: "both",   ic: "flag",               date: "Apr 5", t: "Final launch", d: "All 50 coaches live — the proof of concept is complete." },
+    { m: 4, s: 3, o: "tenaci", ic: "sliders-horizontal", date: "Apr 5 → Dec", t: "Engine tuning — year one", d: "Prompts, routing, playbooks refined against live results, monthly." },
+    { m: 5, s: 3, o: "tenaci", ic: "upload",             date: "from May", t: "Bulk contact import", d: "Rounds of ~20 per coach, manual by TenaciTech. Import never sends.", future: true },
+    { m: 8, s: 3, o: "both",   ic: "users",              date: "Aug 27", t: "Next wave — remaining coaches", d: "Date held open: the rest of the 138-coach network joins on a system already proven by the first 50.", future: true },
+    { m: 7, s: 3, o: "off",    ic: "layout-dashboard",   id: "dashboard", date: "not scheduled", t: "J4V dashboard", d: "The question this answers: “How do we see and steer all 50 coaches from one place?” One control tower for the whole network — raised only if J4V asks.", groups: [
+      { h: "Everyone reads the same playbook", items: [
+        "One knowledge base for every coach and admin — answers in one place, not buried in inboxes",
+        "Policy changes triaged and pushed to the right people, so nobody misses a change",
+        "A coaching bible of the words that work — approved scripts and phrasing, kept current",
+        "New state laws flagged as they land, with the recommended response attached"
+      ]},
+      { h: "Coaches grow, quality stays high", items: [
+        "Calls, emails, and texts reviewed automatically — coaching moments surfaced, profanity and misconduct caught early",
+        "A clear view of who's thriving and who's struggling — with programs to help the ones behind grow"
+      ]},
+      { h: "No lead left behind", items: [
+        "New leads dealt fairly, one coach at a time — round-robin, no favorites",
+        "The mothership: every missed call, inquiry, and piece of feedback to the main J4V line is captured and routed — the same engine each coach runs, watching over the whole network"
+      ]}
+    ], off: true },
+    { m: 10, s: 3, o: "both",  ic: "sparkles",           date: "Q4", t: "+ Next programs", d: "Planned with J4V leadership on year-one results.", future: true, ghost: true }
+  ];
+  var OWNER_LABEL = { j4v: "J4V", tenaci: "TenaciTech", both: "Both sides", off: "Off the table" };
+
+  var stagesEl = document.getElementById("edStages");
+  var gridEl = document.getElementById("edGrid");
+  var monthsEl = document.getElementById("edMonths");
+  if (!stagesEl || !gridEl || !monthsEl) return;
+  var activeStage = 0;
+  var flashMonth = null;
+  var revealed = new Set(); // off-table topics revealed only when asked
+
+  Array.prototype.forEach.call(stagesEl.querySelectorAll(".stage"), function (b, i) {
+    b.addEventListener("click", function () { setStage(i); });
+  });
+  Array.prototype.forEach.call(monthsEl.querySelectorAll(".mo"), function (b, i) {
+    b.addEventListener("click", function () { flashMonth = i; setStage(MONTH_OWNER[i], true); });
+  });
+
+  function render() {
+    var s = STAGES[activeStage];
+    Array.prototype.forEach.call(stagesEl.querySelectorAll(".stage"), function (b, i) {
+      b.classList.toggle("on", i === activeStage);
     });
-    return { items: items, moved: Math.max(s.nda, s.top50, s.pay, s.port), slips: s };
-  }
-
-  function tlDateLabel(it) {
-    if (it.m.yearSpan) return "from " + tlFmt(it.date);
-    if (it.end) return tlFmt(it.date) + " – " + tlFmt(it.end);
-    return it.m.by ? "by " + tlFmt(it.date) : tlFmt(it.date);
-  }
-  function tlWasLabel(it) {
-    if (it.date === it.m.date && (!it.end || it.end === it.m.endDate)) return "";
-    var orig = it.m.endDate ? tlFmt(it.m.date) + " – " + tlFmt(it.m.endDate) : (it.m.by ? "by " + tlFmt(it.m.date) : tlFmt(it.m.date));
-    return '<s class="tl-was num">' + orig + '</s> ';
-  }
-
-  // Stop = tick + name on the track; the card (date + title + details) lives inside
-  // the stop and reveals on hover/focus/active — one glance, no page scroll, no panel.
-  function tlStopHTML(it) {
-    var m = it.m;
-    var dateLbl = tlDateLabel(it);
-    var aria = (dateLbl + ": " + m.title).replace(/"/g, "&quot;");
-    return '<div class="tl-stop">' +
-      '<button type="button" class="tl-stop-btn" data-id="' + m.id + '" aria-label="' + aria + '">' +
-        '<span class="tl-stop-card"><span class="tl-stop-card-in">' +
-          '<span class="tl-detail-head"><span class="tl-detail-date num">' + tlWasLabel(it) + dateLbl + '</span><span class="tl-detail-day">' + (it.end ? "Phase" : "Milestone") + '</span></span>' +
-          '<span class="tl-detail-title">' + m.title + '</span>' +
-          '<span class="tl-detail-lbl">Activities</span><span class="tl-detail-p">' + m.act + '</span>' +
-          '<span class="tl-detail-lbl">TenaciTech delivers</span><span class="tl-detail-p">' + m.out + '</span>' +
-        '</span></span>' +
-        '<span class="tl-stop-tick"></span>' +
-        '<span class="tl-stop-name">' + m.title + '</span>' +
-      '</button>' +
-    '</div>';
-  }
-
-  function tlRender(state) {
-    return state.items.map(tlStopHTML).join("");
-  }
-
-  var rail = document.getElementById("tlRail");
-  var track = document.getElementById("tlTrack");
-  var movedEl = document.getElementById("tlMoved");
-  var gateEls = {
-    nda: document.getElementById("gateNda"),
-    top50: document.getElementById("gateTop50"),
-    pay: document.getElementById("gatePay"),
-    port: document.getElementById("gatePort")
-  };
-
-  // Active milestone: exactly one is active (distinct name + its card shown);
-  // every stop also reveals its card on hover/focus. Click, Arrow keys,
-  // Home/End, or the edge arrows move the active state. No scrolling — all
-  // ten milestones are visible at a glance.
-  var activeId = "m1";
-  var prevBtn = document.getElementById("tlPrev");
-  var nextBtn = document.getElementById("tlNext");
-  function tlItems() { return Array.prototype.slice.call(track.querySelectorAll(".tl-stop-btn")); }
-  function tlActiveIndex(items) {
-    var idx = 0;
-    items.forEach(function (it, i) { if (it.dataset.id === activeId) idx = i; });
-    return idx;
-  }
-  function setActive(id, opts) {
-    opts = opts || {};
-    var items = tlItems();
-    if (!items.length) return;
-    var idx = 0;
-    items.forEach(function (it, i) { if (it.dataset.id === id) idx = i; });
-    activeId = items[idx].dataset.id;
-    items.forEach(function (it, i) {
-      var on = i === idx;
-      it.classList.toggle("open", on);
-      if (on) it.setAttribute("aria-current", "true"); else it.removeAttribute("aria-current");
+    Array.prototype.forEach.call(monthsEl.querySelectorAll(".mo"), function (b, i) {
+      b.classList.toggle("in", s.months.indexOf(i) !== -1);
+      b.classList.toggle("on", MONTH_OWNER[i] === activeStage);
     });
-    prevBtn.disabled = idx === 0;
-    nextBtn.disabled = idx === items.length - 1;
-    if (opts.focus) items[idx].focus();
-  }
-  rail.addEventListener("click", function (e) {
-    var item = e.target.closest(".tl-stop-btn");
-    if (item) setActive(item.dataset.id);
-  });
-  rail.addEventListener("keydown", function (e) {
-    if (!/^Arrow|Home|End/.test(e.key)) return;
-    var items = tlItems();
-    var idx = tlActiveIndex(items);
-    var next = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = Math.min(items.length - 1, idx + 1);
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = Math.max(0, idx - 1);
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = items.length - 1;
-    if (next === null) return;
-    e.preventDefault();
-    if (next !== idx) setActive(items[next].dataset.id, { focus: true });
-  });
-  prevBtn.addEventListener("click", function () {
-    var items = tlItems();
-    var idx = tlActiveIndex(items);
-    if (idx > 0) setActive(items[idx - 1].dataset.id, { focus: true });
-  });
-  nextBtn.addEventListener("click", function () {
-    var items = tlItems();
-    var idx = tlActiveIndex(items);
-    if (idx < items.length - 1) setActive(items[idx + 1].dataset.id, { focus: true });
-  });
-  setActive("m1", { silent: true }); // initial cursor at Day 0
-
-  // Delay adjuster: pure recompute, re-render only on gate change (KTD2/KTD3)
-  function readGates() {
-    var g = {};
-    Object.keys(gateEls).forEach(function (k) {
-      var v = gateEls[k].value;
-      // cleared or invalid input falls back to the gate's plan default
-      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(tlParse(v).getTime())) v = TL_GATES[k];
-      g[k] = v;
+    gridEl.innerHTML = "";
+    s.months.forEach(function (mi) {
+      var col = document.createElement("div");
+      col.className = "col" + (flashMonth === mi ? " flash" : "");
+      col.innerHTML = '<div class="colmo">' + MONTHS[mi][0] + " " + (MONTHS[mi][1] || "’27") + "</div>";
+      ENTRIES.filter(function (e) { return e.m === mi && e.s === activeStage; }).forEach(function (e) {
+        if (e.off && !revealed.has(e.id)) return;
+        var div = document.createElement("div");
+        div.className = "entry " + e.o + (e.future ? " future" : "") + (e.ghost ? " ghost" : "");
+        var html = '<div class="top"><img src="' + icon(e.ic, e.o) + '" alt=""><span class="owner">' + OWNER_LABEL[e.o] + '</span></div><div class="date num">' + e.date + '</div><div class="t">' + e.t + '</div><div class="d">' + e.d + "</div>";
+        if (e.groups) {
+          html += e.groups.map(function (g) {
+            return '<div class="pts-label">' + g.h + '</div><ul class="pts">' + g.items.map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul>";
+          }).join("");
+        }
+        div.innerHTML = html;
+        col.appendChild(div);
+      });
+      gridEl.appendChild(col);
     });
-    return g;
+    flashMonth = null;
   }
-  function applyGates() {
-    var state = tlCompute(readGates());
-    track.innerHTML = tlRender(state);
-    if (MAG_OK) magCache(); // re-render replaced every tick/stem element
-    setActive(activeId, { silent: true }); // re-apply cursor on the new nodes
-    if (state.moved > 0) {
-      movedEl.textContent = "Timeline moved by " + state.moved + (state.moved === 1 ? " day" : " days");
-      movedEl.classList.add("slipped");
-    } else {
-      movedEl.textContent = "On plan — no gate has slipped.";
-      movedEl.classList.remove("slipped");
-    }
-  }
-  Object.keys(gateEls).forEach(function (k) {
-    gateEls[k].addEventListener("change", applyGates);
-  });
-  document.getElementById("tlReset").addEventListener("click", function () {
-    Object.keys(gateEls).forEach(function (k) { gateEls[k].value = TL_GATES[k]; });
-    applyGates();
-  });
 
-  // Fisheye magnification (Time Machine / dock UX): ticks + stems swell near the
-  // cursor with a smoothstep falloff. Transform-only — no layout shift.
-  // Skipped for touch (calm mobile mode) and reduced motion.
-  var MAG_OK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-               !window.matchMedia("(pointer: coarse)").matches;
-  var MAG_RANGE = 130, MAG_MAX = 2.1;
-  var magEls = [], magRaf = 0, magLast = 0;
-  function magCache() {
-    if (!MAG_OK) return;
-    magEls = [];
-    var tl = track.getBoundingClientRect().left;
-    track.querySelectorAll(".tl-stop-tick").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      magEls.push({ el: el, cx: r.left - tl + r.width / 2 });
+  function setStage(i, force) {
+    if (i === activeStage && !force) return;
+    activeStage = i;
+    render();
+  }
+
+  // Bottom-right trigger: reveals the off-table dashboard card when the topic comes up.
+  // Reveal jumps to Launch + year one and flashes July so the card is on screen.
+  var OFF_TOPICS = [{ id: "dashboard", label: "J4V dashboard", month: 7 }];
+  var offWrap = document.getElementById("edOffToggles");
+  if (offWrap) {
+    OFF_TOPICS.forEach(function (t) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "reveal-btn";
+      btn.textContent = "+ " + t.label;
+      btn.addEventListener("click", function () {
+        if (revealed.has(t.id)) {
+          revealed.delete(t.id);
+          btn.textContent = "+ " + t.label;
+          render();
+        } else {
+          revealed.add(t.id);
+          btn.textContent = "– " + t.label;
+          flashMonth = t.month;
+          setStage(3, true);
+        }
+      });
+      offWrap.appendChild(btn);
     });
   }
-  function magApply() {
-    magRaf = 0;
-    for (var i = 0; i < magEls.length; i++) {
-      var m = magEls[i];
-      var t = Math.max(0, 1 - Math.abs(magLast - m.cx) / MAG_RANGE);
-      var v = 1 + t * t * (3 - 2 * t) * (MAG_MAX - 1); // smoothstep falloff
-      if (m.last === undefined || Math.abs(v - m.last) > 0.004) {
-        m.last = v;
-        m.el.style.setProperty("--s", v.toFixed(3));
-      }
-    }
-  }
-  function magReset() {
-    magEls.forEach(function (m) { m.last = 1; m.el.style.setProperty("--s", "1"); });
-  }
-  if (MAG_OK) {
-    rail.addEventListener("mousemove", function (e) {
-      magLast = e.clientX - track.getBoundingClientRect().left;
-      if (!magRaf) magRaf = requestAnimationFrame(magApply);
-    });
-    rail.addEventListener("mouseleave", magReset);
-    window.addEventListener("resize", magCache);
-    magCache();
-  }
+
+  render();
 })();
 </script>
 

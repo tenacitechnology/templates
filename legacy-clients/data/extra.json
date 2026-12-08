@@ -1,0 +1,305 @@
+{
+ "penthouseeventsuite.com": {
+  "probe": {
+   "domain": "penthouseeventsuite.com",
+   "live": 200,
+   "title": "The Penthouse Event Suite - Vancouver&#039;s Top Notch Luxe Event Space",
+   "snaps": [
+    "https://web.archive.org/web/20210422004107/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20210511171745/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20210726003422/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20210923141153/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20211024001946/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20211208035718/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20220122060045/https://penthouseeventsuite.com/",
+    "https://web.archive.org/web/20220525200607/https://penthouseeventsuite.com/"
+   ],
+   "flags": []
+  },
+  "census": {
+   "domain": "penthouseeventsuite.com",
+   "ts": "20210422004107",
+   "fetched": true,
+   "bytes": 36448,
+   "title": "Penthouse Event Suites",
+   "desc": "",
+   "generator": [],
+   "platform": [],
+   "cities": [
+    "vancouver"
+   ],
+   "phones": [],
+   "nav": [
+    "Wufoo templates"
+   ],
+   "credits": [
+    "COPYRIGHT 2021 | Penthouse Events Suite"
+   ],
+   "headline": "Penthouse Event Suites Vancouver\u2019s Freshest Executive & Social Landmark --> A Truly Handsome Bootstrap 3 Theme Crafted For Your Agency --> For Business --> For Business For Social Event Space The Experience you\u2019ve been looking for. We're Vancouver\u2019s freshest executive and social landmark offering shared and private space for corporate events, business meetings and exclusive social events. Our multifaceted interior houses flexible, functional and modern event space overlooking our signature Penthouse Terrace Skyline view For Business Your go-to business venue The Penthouse Business Suite is the"
+  },
+  "sig": {
+   "domain": "penthouseeventsuite.com",
+   "ts": "20210422004107",
+   "hits": [],
+   "foreign": [],
+   "built_by": []
+  }
+ },
+ "classicpkgdirect.com": {
+  "probe": {
+   "domain": "classicpkgdirect.com",
+   "live": 200,
+   "title": "Classic PKG Direct \u2013 Custom Printed Retail Packaging | Paper Bags, Boxes, Reusab",
+   "snaps": [
+    "https://web.archive.org/web/20210116105256/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210304070456/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210412210548/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210511061205/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210618230727/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210805231832/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20210929005119/https://classicpkgdirect.com/",
+    "https://web.archive.org/web/20211019044223/https://classicpkgdirect.com/"
+   ],
+   "flags": []
+  },
+  "census": {
+   "domain": "classicpkgdirect.com",
+   "ts": "20210116105256",
+   "fetched": true,
+   "bytes": 47819,
+   "title": "Home - CPD Website",
+   "desc": "",
+   "generator": [
+    "WordPress 5.6"
+   ],
+   "platform": [
+    "wordpress"
+   ],
+   "cities": [],
+   "phones": [
+    "1.800.663.0881"
+   ],
+   "nav": [
+    "HOME",
+    "PRODUCTS",
+    "INDUSTRY ARTICLES",
+    "ABOUT",
+    "CONTACT",
+    "REQUEST SAMPLE KIT",
+    "JEWELRY & ACCESSORIES",
+    "APPAREL",
+    "FOOD & BEVERAGE",
+    "CONFECTIONERY",
+    "E-COMMERCE",
+    "VIEW ALL PRODUCTS",
+    "LEARN ABOUT US"
+   ],
+   "credits": [
+    "\u00a9 1979-2017 Classic PKG Direct | All Rights Reserved Website + Design by Massive"
+   ],
+   "headline": "Home - CPD Website info@classicpkg.com 1.800.663.0881 Toggle navigation HOME PRODUCTS INDUSTRY ARTICLES ABOUT CONTACT REQUEST SAMPLE KIT HOME PRODUCTS INDUSTRY ARTICLES ABOUT CONTACT REQUEST SAMPLE KIT A GLOBAL LEADER IN CUSTOM PACKAGING SOLUTIONS Request Sample Kit JEWELRY & ACCESSORIES APPAREL FOOD & BEVERAGE CONFECTIONERY E-COMMERCE PRODUCTS VIEW ALL PRODUCTS OR BY INDUSTRY OUR VALUE Discover why Classic PKG Direct has been a trusted source for high quality, innovative packaging for over 35 years. LEARN ABOUT US INDUSTRY REPORTS Seasonal Packaging Opportunities Leveling Up Your Packaging Su"
+  },
+  "sig": {
+   "domain": "classicpkgdirect.com",
+   "ts": "20210116105256",
+   "hits": [],
+   "foreign": [],
+   "built_by": []
+  }
+ },
+ "vuff.us": {
+  "probe": {
+   "domain": "vuff.us",
+   "live": 200,
+   "title": "Custom Pet Phone Cases from Your Photo | Vuff &ndash; Vuff",
+   "snaps": [],
+   "flags": [
+    "WRONG-DOMAIN suspect (live, no in-window snapshots)"
+   ]
+  }
+ },
+ "amarecanada.com": {
+  "probe": {
+   "domain": "amarecanada.com",
+   "live": 200,
+   "title": "Amare - Canada's #1 Glacial Clay Products",
+   "snaps": [
+    "https://web.archive.org/web/20210127163811/https://amarecanada.com/",
+    "https://web.archive.org/web/20210307023712/https://amarecanada.com/",
+    "https://web.archive.org/web/20210513185006/https://amarecanada.com/",
+    "https://web.archive.org/web/20210804225817/https://amarecanada.com/",
+    "https://web.archive.org/web/20211205015915/https://amarecanada.com/",
+    "https://web.archive.org/web/20220526015442/https://amarecanada.com/",
+    "https://web.archive.org/web/20220930001037/https://amarecanada.com/",
+    "https://web.archive.org/web/20230207181141/https://amarecanada.com/"
+   ],
+   "flags": []
+  },
+  "census": {
+   "domain": "amarecanada.com",
+   "ts": "20210127163811",
+   "fetched": true,
+   "bytes": 134811,
+   "title": "Amare - Canada's #1 Glacial Clay Products",
+   "desc": "Amare is the number one glacial clay product seller in Canada. Products made from the freshest source in the world in British Columbia.",
+   "generator": [
+    "Wix.com Website Builder"
+   ],
+   "platform": [
+    "wix"
+   ],
+   "cities": [
+    "british columbia"
+   ],
+   "phones": [],
+   "nav": [],
+   "credits": [
+    "\u00a9 2007 - 2018 P&T Natural Product Co. Contact Us"
+   ],
+   "headline": "Amare - Canada's #1 Glacial Clay Products Home About Products Contact More... Amare Glacial Clay Skin Care What Is Glacial Clay? Mother Earth's Gift Glacial clay and water have micro size particles that contain amazing absorptive abilities. The osmotic power of glacial minerals pulls moisture up from the deep inner tissues to hydrate the surface of your skin. This activates t he cleaning process without dehydrating the skin. \u200b Amare Glacial Clay is excellent as a facial and body mask for aiding the skin by softening the skin, smoothing out wrinkles, and improving blood circulation in the skin "
+  },
+  "sig": {
+   "domain": "amarecanada.com",
+   "ts": "20210127163811",
+   "hits": [],
+   "foreign": [],
+   "built_by": []
+  }
+ },
+ "mvmt-app.com": {
+  "probe": {
+   "domain": "mvmt-app.com",
+   "live": 503,
+   "title": "",
+   "snaps": [],
+   "flags": [
+    "JS-SHELL -> re-read with browser_exec",
+    "WRONG-DOMAIN suspect (live, no in-window snapshots)"
+   ]
+  }
+ },
+ "mvmtapp.com": {
+  "probe": {
+   "domain": "mvmtapp.com",
+   "live": "dead/unresolved",
+   "title": "",
+   "snaps": [
+    "https://web.archive.org/web/20211128212519/https://mvmtapp.com/",
+    "https://web.archive.org/web/20220419060155/https://mvmtapp.com/"
+   ],
+   "flags": []
+  },
+  "census": {
+   "domain": "mvmtapp.com",
+   "ts": "20211128212519",
+   "fetched": true,
+   "bytes": 44488,
+   "title": "The domain name Mvmtapp.com is for sale",
+   "desc": "",
+   "generator": [],
+   "platform": [],
+   "cities": [],
+   "phones": [],
+   "nav": [
+    "More information",
+    "Privacy policy",
+    "Terms of use",
+    "Disclaimer",
+    "Sitemap",
+    "Nederlands",
+    "Deutsch"
+   ],
+   "credits": [
+    "\u00a9 2021 Dan.com an Undeveloped BV subsidiary. All Rights Reserved. English Nederla"
+   ],
+   "headline": "The domain name Mvmtapp.com is for sale Excellent 4.7 out of 5 Estimated VAT overview ) Value Added Tax The Value Added Tax (VAT) is a consumption tax applied in the European Union (EU) to all goods and services. Who has to pay VAT? All consumers in the EU are charged VAT on the purchase of goods and services. Businesses in the EU buying from a business in the same country are also charged VAT. Businesses in the EU buying from a business in a different EU country are not charged VAT. Consumers and businesses outside of the European Union are not charged VAT. Is your VAT calculation wrong? The "
+  },
+  "sig": {
+   "domain": "mvmtapp.com",
+   "ts": "20211128212519",
+   "hits": [],
+   "foreign": [],
+   "built_by": []
+  }
+ },
+ "madel.ca": {
+  "probe": {
+   "domain": "madel.ca",
+   "live": 200,
+   "title": "MADEL",
+   "snaps": [
+    "https://web.archive.org/web/20210613071609/https://madel.ca/",
+    "https://web.archive.org/web/20210729122556/https://madel.ca/",
+    "https://web.archive.org/web/20220324181627/https://madel.ca/",
+    "https://web.archive.org/web/20230120091805/https://madel.ca/",
+    "https://web.archive.org/web/20230322063232/https://madel.ca/",
+    "https://web.archive.org/web/20230604105826/https://madel.ca/"
+   ],
+   "flags": []
+  },
+  "census": {
+   "domain": "madel.ca",
+   "ts": "20210613071609",
+   "fetched": true,
+   "bytes": 120566,
+   "title": "MADEL",
+   "desc": "",
+   "generator": [],
+   "platform": [
+    "shopify"
+   ],
+   "cities": [
+    "vancouver"
+   ],
+   "phones": [],
+   "nav": [
+    "shop NOW",
+    "BLOG POSTS",
+    "CONTACT",
+    "FAQs",
+    "PRIVACY POLICY",
+    "TERMS OF SERVICE",
+    "SHIPPING INFO",
+    "SIZE GUIDE",
+    "PRODUCT CARE",
+    "FABRIC TECHNOLOGY",
+    "THE STORY",
+    "SUSTAINABILITY",
+    "MADEL"
+   ],
+   "credits": [
+    "\u00a9 2021, MADEL \u00a9 2021, MADEL Use left/right arrows to navigate the slideshow or sw"
+   ],
+   "headline": "MADEL Skip to content Just added to your cart Qty: View cart ( ) Continue shopping Submit Close search UP TO 40% OFF SWIMWEAR ITEMS!! FINAL SALE NO EXCHANGE OR RETURNS!! SHOP SWIMWEAR ONE OF A KIND OCEANIC COLLECTION UNDERWEAR BRAS LOUNGEWEAR SIZE GUIDE Mens Size Guide Womens Size Guide COMING SOON OCEANIC COLLECTION Search Log in Cart 0 items SHOP SHOP Menu SHOP SWIMWEAR SWIMWEAR Menu SWIMWEAR ONE OF A KIND OCEANIC COLLECTION UNDERWEAR BRAS LOUNGEWEAR SIZE GUIDE SIZE GUIDE Menu SIZE GUIDE Mens Size Guide Womens Size Guide COMING SOON COMING SOON Menu COMING SOON OCEANIC COLLECTION OCEANIC COL"
+  },
+  "sig": {
+   "domain": "madel.ca",
+   "ts": "20210613071609",
+   "hits": [],
+   "foreign": [],
+   "built_by": []
+  }
+ },
+ "snapsbymadelin.mypixiesell.com": {
+  "probe": {
+   "domain": "snapsbymadelin.mypixiesell.com",
+   "live": "dead/unresolved",
+   "title": "",
+   "snaps": [],
+   "flags": [
+    "NOT-FOUND (dead + no archive)"
+   ]
+  }
+ },
+ "tattoers.ca": {
+  "probe": {
+   "domain": "tattoers.ca",
+   "live": "dead/unresolved",
+   "title": "",
+   "snaps": [],
+   "flags": [
+    "NOT-FOUND (dead + no archive)"
+   ]
+  }
+ }
+}
