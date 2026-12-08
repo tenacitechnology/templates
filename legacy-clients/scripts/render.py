@@ -43,12 +43,14 @@ PUBLIC_GROUPS = [
 
 def to_public(row):
     """Whitelist. Anything not named here does not exist on the public page."""
+    shot = os.path.join(ROOT, "shots", f"{row['id']}.jpg")
     return {
         "descriptor": row["anonymized"],
         "sector": row.get("sector", ""),
         "features": row.get("features", []),
         "tier": row["tier"],
         "href": row.get("public_url", ""),
+        "shot": f"shots/{row['id']}.jpg" if os.path.exists(shot) else "",
     }
 
 
@@ -143,8 +145,18 @@ def render_html(doc):
         href = p.get("href")
         label = (f'<span class="card-link">Open archived snapshot'
                  f'<span aria-hidden="true"> ↗</span></span>') if href else ""
+        if p.get("shot"):
+            shot = (f'<img class="thumb" src="{esc(p["shot"])}" '
+                    f'alt="Archived screenshot of the delivered site" '
+                    f'width="1000" height="625" loading="lazy" decoding="async">')
+        else:
+            # Honest gap: the Wayback capture of these sites kept the HTML but not the
+            # stylesheets, so any screenshot is a browser-default page. Say so rather than
+            # shipping a blank tile that reads as our design work.
+            shot = ('<div class="thumb thumb-empty"><span>Snapshot preserved<br>'
+                    'visuals not captured</span></div>')
         body = (f'<div class="card-top"><span class="sector">{esc(p["sector"])}</span>'
-                f'<span class="tier t{p["tier"]}">Tier {p["tier"]}</span></div>'
+                f'<span class="tier t{p["tier"]}">Tier {p["tier"]}</span></div>{shot}'
                 f'<h3>{esc(p["descriptor"])}</h3>{label}<ul class="feats">{feats}</ul>')
         if not href:
             return f'<article class="card">{body}</article>'
@@ -257,10 +269,18 @@ def render_html(doc):
   .feats li::before {{ content:""; position:absolute; left:0; top:.55em; width:6px; height:1px;
     background:var(--gold); }}
   .feats li.dim {{ color:var(--dim); font-style:italic; }}
-  .card-link {{ margin-top:-4px; font-family:"IBM Plex Mono",monospace; font-size:12px;
-    letter-spacing:.06em; text-transform:uppercase; color:var(--navy); text-decoration:none;
-    border-bottom:1px solid var(--gold); align-self:flex-start; padding-bottom:2px; }}
-  .card-link:hover {{ color:var(--gold); }}
+  .thumb {{ width:100%; height:auto; display:block; aspect-ratio:8/5; object-fit:cover;
+    background:#dfe2d8; }}
+  .thumb-empty {{ display:grid; place-items:center; text-align:center;
+    background:repeating-linear-gradient(135deg,#e6e8df 0 6px,#eef0e7 6px 12px);
+    border:1px dashed var(--line); }}
+  .thumb-empty span {{ font-family:"IBM Plex Mono",monospace; font-size:10px; line-height:1.7;
+    letter-spacing:.11em; text-transform:uppercase; color:var(--dim); }}
+  .card-link {{ margin-top:-2px; display:inline-flex; align-items:center; gap:6px;
+    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.09em;
+    text-transform:uppercase; color:#fff; background:var(--olive);
+    padding:8px 13px; align-self:flex-start; }}
+  a.card:hover .card-link, a.card:focus-visible .card-link {{ background:var(--gold); }}
   .chips {{ display:flex; flex-wrap:wrap; gap:8px; }}
   .chip {{ font-size:14px; background:var(--cream); border:1px solid var(--line); padding:8px 12px;
     color:#3a423b; }}
