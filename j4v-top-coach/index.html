@@ -1160,13 +1160,29 @@
   });
 
   // Prep both widgets as soon as they hydrate (poll, then stop)
+  // Voice widget name: widget config carries a stale snapshot of the agent name;
+  // the agent is now "DJ Skyler's Assistant" — rewrite the display text on render.
+  var VOICE_NAME = "DJ Skyler's Assistant";
+  var voiceObserved = false;
+  function fixVoiceName(root) {
+    root.querySelectorAll('.lc_text-widget--voice-agent-name').forEach(function (el) {
+      el.childNodes.forEach(function (n) {
+        if (n.nodeType === 3 && n.textContent.trim() && n.textContent !== VOICE_NAME) n.textContent = VOICE_NAME;
+      });
+    });
+  }
+  function watchVoice(root) {
+    if (voiceObserved) return; voiceObserved = true;
+    new MutationObserver(function () { fixVoiceName(root); }).observe(root, { childList: true, subtree: true });
+    fixVoiceName(root);
+  }
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
     var text = findHost(TEXT_WIDGET_ID);
     var voice = findHost(VOICE_WIDGET_ID);
     if (text && text.shadowRoot && text.shadowRoot.querySelector('.lc_text-widget--bubble')) inject(text, TEXT_CSS);
-    if (voice && voice.shadowRoot) inject(voice, VOICE_CSS);
+    if (voice && voice.shadowRoot) { inject(voice, VOICE_CSS); watchVoice(voice.shadowRoot); }
     if ((text && text.shadowRoot && text.shadowRoot.getElementById('chatBtnHideStyle')) &&
         (voice && voice.shadowRoot && voice.shadowRoot.getElementById('chatBtnHideStyle'))) clearInterval(timer);
     if (tries > 60) clearInterval(timer);
