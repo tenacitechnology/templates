@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Archived client build — proof available on request">
+  <rect width="1440" height="900" fill="#191A23"/>
+  <rect x="40" y="40" width="1360" height="820" fill="none" stroke="hsl(80,100%,70%)" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="14 10"/>
+  <text x="720" y="420" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF">Archived client build</text>
+  <text x="720" y="490" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" fill="hsl(80,100%,70%)">2021–22 · snapshot proof in our ledger</text>
+  <text x="720" y="545" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="22" fill="#9CA0AE">Ask us and we’ll walk you through it live</text>
+</svg>
