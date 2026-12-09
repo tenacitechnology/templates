@@ -207,6 +207,12 @@
   .em-input:focus { outline: 2px solid #188bf6; outline-offset: 1px; }
   .em-input[readonly] { background: #f4f6f9; color: #5a6372; }
   .em-textarea { resize: vertical; line-height: 1.45; }
+  /* Open-times grid — same pattern as the deck's Self-serve booking: green = open, dark = unavailable */
+  .em-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+  .slot-day { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-bottom: 0.25rem; }
+  .slot { font-size: 0.66rem; font-weight: 700; text-align: center; padding: 0.45rem 0.1rem; border-radius: 8px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--surface); }
+  .slot.open { background: #ddebde; border-color: #bcd8be; color: var(--green); }
+  .slot.na { background: var(--ink); border-color: var(--ink); color: rgba(255,255,255,0.35); }
   .em-actions { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.5rem; }
   .em-status { font-size: 0.82rem; font-weight: 700; color: #2f9e44; }
   .btn {
@@ -320,6 +326,7 @@
         </select>
       </div>
       <div class="em-field"><label>Subject</label><input class="em-input" id="em-subject"></div>
+      <div class="em-field" id="em-slots-wrap"><label>Open times · next week</label><div class="em-slots" id="em-slots"></div></div>
       <div class="em-field"><label>Message</label><textarea class="em-input em-textarea" id="em-body" rows="7"></textarea></div>
       <div class="em-actions">
         <button class="btn btn-primary" id="em-send">Send email</button>
@@ -794,18 +801,29 @@ function openPanel(lead) {
 function closePanel() { document.getElementById("overlay").classList.remove("open"); }
 
 // ── Email composer (decision view: template -> parameters filled -> send) ──
-// Next week's Mon–Fri open slots (nearest week), computed at render time
-function nextWeekTimes() {
-  const slots = [["10:00 AM", "2:00 PM"], ["9:30 AM", "1:00 PM"], ["11:00 AM"], ["10:00 AM", "3:30 PM"], ["9:00 AM", "1:30 PM"]];
+// Next week's Mon–Fri availability (nearest week) — single source for the visual grid + email text.
+// Green = open slot, null = unavailable (dark block). Mirrors the Operating System demo.
+const WEEK_SLOTS = [["Mon", null], ["Tue", "10:00 AM"], ["Wed", "1:00 PM"], ["Thu", "11:30 AM"], ["Fri", null]];
+function nextMonday() {
   const now = new Date();
-  const monday = new Date(now);
-  monday.setDate(now.getDate() + (((8 - now.getDay()) % 7) || 7));
-  return ["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => {
-    const day = new Date(monday);
-    day.setDate(monday.getDate() + i);
-    const label = day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    return d + " " + label + " — " + slots[i].join(" · ");
-  }).join("\n");
+  const m = new Date(now);
+  m.setDate(now.getDate() + (((8 - now.getDay()) % 7) || 7));
+  return m;
+}
+function nextWeekTimes() {
+  const mon = nextMonday();
+  return WEEK_SLOTS.map((s, i) => {
+    if (!s[1]) return null;
+    const day = new Date(mon);
+    day.setDate(mon.getDate() + i);
+    return s[0] + " " + day.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " — " + s[1];
+  }).filter(Boolean).join("\n");
+}
+function renderSlots() {
+  document.getElementById("em-slots").innerHTML = WEEK_SLOTS.map(s =>
+    '<div><div class="slot-day">' + s[0] + '</div>' +
+    '<div class="slot ' + (s[1] ? "open" : "na") + '">' + (s[1] ? s[1].replace(" AM", "").replace(" PM", "") : "—") + '</div></div>'
+  ).join("");
 }
 
 const EM_TEMPLATES = {
@@ -825,6 +843,8 @@ function emApplyTemplate() {
   const first = currentLead.name.split(" ")[0];
   document.getElementById("em-subject").value = t.subject;
   document.getElementById("em-body").value = t.body.replace("{first}", first).replace("{times}", nextWeekTimes());
+  renderSlots();
+  document.getElementById("em-slots-wrap").style.display = t.body.includes("{times}") ? "" : "none";
 }
 document.getElementById("btn-email").addEventListener("click", () => {
   const to = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com";
