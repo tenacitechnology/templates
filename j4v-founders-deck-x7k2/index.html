@@ -221,13 +221,14 @@
     background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.14) 45%, transparent 60%);
   }
   .tier-black { background: linear-gradient(150deg, #2b3134 0%, #121618 55%, #1e2427 100%); color: #dfe4e2; border: 1px solid #3d4449; }
-  .tier-silver { background: linear-gradient(150deg, #f7f8f8 0%, #c9ccd0 55%, #e4e6e8 100%); color: #22282b; border: 1px solid #b4b8bd; }
   .tier-gold { background: linear-gradient(150deg, #f7e6b4 0%, #cfa14f 55%, #ecd08a 100%); color: #3a2d0e; border: 1px solid #b08a3c; }
   .tier-metal-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.75; }
   .tier-name { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.04em; margin-top: 0.15rem; }
   .tier-black .tier-name { text-shadow: 0 1px 0 rgba(255,255,255,0.12); }
-  .tier-gold .tier-name, .tier-silver .tier-name { text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+  .tier-gold .tier-name { text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
   .tier-tagline { font-size: 0.78rem; font-weight: 700; opacity: 0.85; margin-top: 0.15rem; }
+  .tier-price { font-size: 1.55rem; font-weight: 800; margin-top: 0.55rem; letter-spacing: 0.01em; }
+  .tier-price span { font-size: 0.68rem; font-weight: 700; opacity: 0.7; letter-spacing: 0.04em; }
   .nfc-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
   .tier-feats { list-style: none; margin-top: 0.85rem; flex: 1; }
   .tier-feats li { font-size: 0.78rem; font-weight: 600; line-height: 1.45; padding: 0.22rem 0 0.22rem 1.05rem; position: relative; }
@@ -495,7 +496,6 @@
   .use-card h3 .swatch { width: 0.55rem; height: 0.55rem; border-radius: 3px; flex-shrink: 0; }
   .use-tier { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; padding: 0.14rem 0.5rem; border-radius: 999px; background: #e6e8e2; color: var(--ink-soft); }
   .use-tier.t-black { background: #23282b; color: #dfe4e2; }
-  .use-tier.t-silver { background: #c9ccd0; color: #22282b; }
   .use-tier.t-gold { background: #e8c97e; color: #3a2d0e; }
   .use-card p { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); margin-top: 0.45rem; line-height: 1.5; }
 
@@ -504,7 +504,6 @@
   .card-stack { display: flex; gap: 0.4rem; flex-shrink: 0; }
   .mini-card { width: 3.4rem; height: 2.15rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.15); }
   .mini-card.k-black { background: linear-gradient(150deg, #2b3134, #121618); }
-  .mini-card.k-silver { background: linear-gradient(150deg, #f7f8f8, #c9ccd0); }
   .mini-card.k-gold { background: linear-gradient(150deg, #f7e6b4, #cfa14f); }
   .channel-body h3 { font-size: 1rem; font-weight: 800; }
   .channel-body p { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; margin-top: 0.3rem; line-height: 1.5; }
@@ -1204,14 +1203,15 @@
   <div class="tier-grid">
     <div class="tier-card tier-black">
       <div class="tier-metal-tag">Black Card</div>
-      <div class="tier-name">DEPLOY</div>
-      <div class="tier-tagline">Establish your position.</div>
+      <div class="tier-name">BLACK</div>
+      <div class="tier-tagline">Every lead answered. Every channel.</div>
+      <div class="tier-price">$1,300<span> / coach / mo</span></div>
       <div class="nfc-row">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" /> <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" /> <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" /> <path d="M16.37 2a20.16 20.16 0 0 1 0 20" /></svg>
-        NFC calling card included
+        Black NFC calling card included
       </div>
       <ul class="tier-feats">
-        <li class="tier-plus ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span>Everything a coach needs to be findable and bookable</span></li>
+        <li class="tier-plus ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span>Everything a coach needs to be findable, bookable, and answered in under a minute</span></li>
       </ul>
       <div class="tier-more" id="tier-more-deploy" aria-hidden="true">
         <div class="tier-more-inner">
@@ -1221,26 +1221,7 @@
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>Fixed email sequence</span></li>
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg><span>Trust wall — reviews, testimonials, credentials storytelling</span></li>
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg><span>Service-area map + Google Business Profile setup</span></li>
-          </ul>
-        </div>
-      </div>
-      <button class="tier-toggle" type="button" aria-expanded="false" aria-controls="tier-more-deploy"><span class="plus" aria-hidden="true">+</span><span class="tier-toggle-label">5 more features</span></button>
-    </div>
-    <div class="tier-card tier-silver">
-      <div class="tier-metal-tag">Silver Card</div>
-      <div class="tier-name">ENGAGE</div>
-      <div class="tier-tagline">Every lead answered. Every channel.</div>
-      <div class="nfc-row">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" /> <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" /> <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" /> <path d="M16.37 2a20.16 20.16 0 0 1 0 20" /></svg>
-        NFC calling card included
-      </div>
-      <ul class="tier-feats">
-        <li class="tier-plus ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span>Everything in Deploy, plus:</span></li>
-      </ul>
-      <div class="tier-more" id="tier-more-engage" aria-hidden="true">
-        <div class="tier-more-inner">
-          <ul class="tier-feats">
-            <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></svg><span>Alter-ego email replies — answers in the coach's voice, under a minute</span></li>
+                      <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></svg><span>Alter-ego email replies — answers in the coach's voice, under a minute</span></li>
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span>Website chatbot + SMS chatbot</span></li>
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg><span>Speed-to-lead on every inquiry</span></li>
             <li class="ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg><span>Review activation — the trust wall grows itself</span></li>
@@ -1248,19 +1229,20 @@
           </ul>
         </div>
       </div>
-      <button class="tier-toggle" type="button" aria-expanded="false" aria-controls="tier-more-engage"><span class="plus" aria-hidden="true">+</span><span class="tier-toggle-label">5 more features</span></button>
+      <button class="tier-toggle" type="button" aria-expanded="false" aria-controls="tier-more-deploy"><span class="plus" aria-hidden="true">+</span><span class="tier-toggle-label">10 more features</span></button>
     </div>
     <div class="tier-card tier-gold">
       <div class="tier-ribbon">Flagship</div>
       <div class="tier-metal-tag">Gold Card</div>
-      <div class="tier-name">OVERWATCH</div>
+      <div class="tier-name">GOLD</div>
       <div class="tier-tagline">Eyes everywhere. Nothing missed.</div>
+      <div class="tier-price">$3,300<span> / coach / mo</span></div>
       <div class="nfc-row">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" /> <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" /> <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" /> <path d="M16.37 2a20.16 20.16 0 0 1 0 20" /></svg>
-        NFC calling card included
+        Gold NFC calling card included
       </div>
       <ul class="tier-feats">
-        <li class="tier-plus ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span>Everything in Engage, plus:</span></li>
+        <li class="tier-plus ti"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span>Everything in Black, plus:</span></li>
       </ul>
       <div class="tier-more" id="tier-more-overwatch" aria-hidden="true">
         <div class="tier-more-inner">
@@ -1282,12 +1264,11 @@
   <div class="card channel-card">
     <div class="card-stack">
       <div class="mini-card k-black"></div>
-      <div class="mini-card k-silver"></div>
       <div class="mini-card k-gold"></div>
     </div>
     <div class="channel-body">
       <h3>The Handshake Card</h3>
-      <p>Every tier ships with a physical NFC card in its finish — black, silver, or gold — laser-engraved with the coach's name. One tap from a phone opens the coach's personal page: story, credentials, reviews, and a booking button. No app. No typing. The card is the handshake; the page is the pitch.</p>
+      <p>Every tier ships with a physical NFC card in its finish — black or gold — laser-engraved with the coach's name. One tap from a phone opens the coach's personal page: story, credentials, reviews, and a booking button. No app. No typing. The card is the handshake; the page is the pitch.</p>
       <div class="channel-url">tenaci-tech.com/portfolio/j4v-top-coach/</div>
     </div>
   </div>
@@ -1412,7 +1393,7 @@
       </div>
       <div class="bento-col">
         <div class="bento-card">
-          <div class="bc-title"><span class="bc-dot" style="background:var(--blue)"></span>Alter-ego reply<span class="bc-pill">Engage</span></div>
+          <div class="bc-title"><span class="bc-dot" style="background:var(--blue)"></span>Alter-ego reply<span class="bc-pill">Black</span></div>
           <div class="sms">
             <div>
               <div class="sms-who">Veteran · 8:14 PM</div>
@@ -1426,7 +1407,7 @@
           </div>
         </div>
         <div class="bento-card">
-          <div class="bc-title"><span class="bc-dot" style="background:var(--green)"></span>Self-serve booking<span class="bc-pill">Engage</span></div>
+          <div class="bc-title"><span class="bc-dot" style="background:var(--green)"></span>Self-serve booking<span class="bc-pill">Black</span></div>
           <div class="slots">
             <div><div class="slot-day">Mon</div><div class="slot na">—</div></div>
             <div><div class="slot-day">Tue</div><div class="slot booked">10:00</div></div>
@@ -1452,27 +1433,27 @@
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--brick)"></span>The 9:47 PM denial letter</h3>
       <p>A veteran opens a denial letter at night and messages three coaches. The alter-ego answers in 42 seconds — in the coach's voice. By morning the intro call is booked. The other two coaches never knew the veteran existed.</p>
-      <p style="margin-top:0.5rem"><span class="use-tier t-silver">Engage</span></p>
+      <p style="margin-top:0.5rem"><span class="use-tier t-black">Black</span></p>
     </div></div>
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--blue)"></span>The viral Facebook post</h3>
       <p>A coach's post in a 40K-member veterans group blows up: 300 messages in a day. The daily cap holds the line at 8 calls; everyone else gets booked into real future slots with automatic reminders. One post, one week of pipeline — zero burnout.</p>
-      <p style="margin-top:0.5rem"><span class="use-tier t-silver">Engage</span></p>
+      <p style="margin-top:0.5rem"><span class="use-tier t-black">Black</span></p>
     </div></div>
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--olive)"></span>The VFW handshake</h3>
-      <p>A coach meets a veteran at a VFW event. Instead of "I'll text you my calendar," the veteran taps the coach's NFC card — black, silver, or gold — and the coach's page opens with reviews up top. The intro call is booked before the coffee gets cold.</p>
-      <p style="margin-top:0.5rem"><span class="use-tier t-black">Deploy</span> <span class="use-tier t-silver">Engage</span> <span class="use-tier t-gold">Overwatch</span></p>
+      <p>A coach meets a veteran at a VFW event. Instead of "I'll text you my calendar," the veteran taps the coach's NFC card — black or gold — and the coach's page opens with reviews up top. The intro call is booked before the coffee gets cold.</p>
+      <p style="margin-top:0.5rem"><span class="use-tier t-black">Black</span> <span class="use-tier t-gold">Gold</span></p>
     </div></div>
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--green)"></span>The coach who finally takes a weekend</h3>
       <p>Coach goes off-grid for two days. The engine keeps answering, keeps booking into real availability, and holds non-urgent questions. She returns to six booked intro calls and two hot-lead alerts that actually needed a human.</p>
-      <p style="margin-top:0.5rem"><span class="use-tier t-silver">Engage</span></p>
+      <p style="margin-top:0.5rem"><span class="use-tier t-black">Black</span></p>
     </div></div>
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--gold)"></span>The review that sells while they sleep</h3>
       <p>Ninety days after onboarding, the veteran gets one plain, human request for a review. It lands on Google and the coach's trust wall. The next veteran comparing three coaches picks the one with 47 five-star answers — before any call happens.</p>
-      <p style="margin-top:0.5rem"><span class="use-tier t-black">Deploy</span> <span class="use-tier t-silver">Engage</span></p>
+      <p style="margin-top:0.5rem"><span class="use-tier t-black">Black</span></p>
     </div></div>
     <div class="bezel"><div class="bezel-inner use-card">
       <h3><span class="swatch" style="background:var(--navy)"></span>J4V HQ — the network view</h3>
@@ -1574,7 +1555,7 @@
   </div>
 </div>
 
-<footer>Prepared for J4V founder presentation. Engine = TenaciTech Engine, fully managed; coaches see only their portal. Tier names: Deploy / Engage / Overwatch — Black / Silver / Gold.</footer>
+<footer>Prepared for J4V founder presentation. Engine = TenaciTech Engine, fully managed; coaches see only their portal. Tiers: Black / Gold.</footer>
 
 <script src="assets/motion.mini.js"></script>
 <script>
@@ -1740,7 +1721,7 @@
     },
     email: {
       title: "Email sequence",
-      tier: "Deploy",
+      tier: "Black",
       desc: "The fixed sequence goes out on schedule — the coach's story, the proof, the offer. Opens and clicks are tracked on every contact, so interest is visible the moment it happens.",
       stage: '<div class="demo-path"></div>' +
              '<div class="demo-el d-travel" style="top:calc(50% - 5px)"><span class="demo-dot"></span></div>' +
@@ -1749,7 +1730,7 @@
     },
     booking: {
       title: "Booking link",
-      tier: "Deploy",
+      tier: "Black",
       desc: "Every email and page carries the coach's booking link. The veteran sees only real availability — the same calendar every channel draws from.",
       stage: '<div class="demo-el d-loop" style="left:8%;top:16%"><span class="demo-chip" style="color:var(--blue);border-color:#b9c9d8">Calling card page →</span></div>' +
              '<div style="position:absolute;left:10%;right:10%;top:48%;display:flex;gap:0.6rem;justify-content:center">' +
@@ -1759,7 +1740,7 @@
     },
     alterego: {
       title: "J4V coach alter ego replies",
-      tier: "Engage",
+      tier: "Black",
       desc: "When a veteran replies — a question, an objection, a pricing probe — the alter ego answers in the coach's voice in under a minute, at any hour. Plain-spoken, never robotic, and it hands off to the human the moment it's out of its depth.",
       stage: '<div class="demo-el d-loop" style="left:6%;top:18%"><div class="demo-bubble-in">What does the program cost?</div></div>' +
              '<div class="demo-el d-pop d2" style="right:6%;top:50%"><div class="demo-bubble">No upfront cost — we only earn if your rating increases.</div></div>' +
@@ -1767,14 +1748,14 @@
     },
     intro: {
       title: "Intro Call booked",
-      tier: "Engage",
+      tier: "Black",
       desc: "The veteran picks a slot and it's theirs — confirmed instantly, reminder queued with a prep list (DD-214, denial letter). No coach involvement, no back-and-forth.",
       stage: '<div class="demo-el d-pop" style="left:10%;top:26%"><div class="demo-chip">Tue · 10:00 AM · Intro Call</div></div>' +
              '<div class="demo-el d-stamp" style="left:50%;top:58%;transform-origin:center"><span class="demo-stamp-el">Booked</span></div>'
     },
     sync: {
       title: "Calendar sync",
-      tier: "Deploy + Engage",
+      tier: "Black",
       desc: "One availability pool feeds every channel — email links, chatbot, SMS, missed-call text-back. A slot taken anywhere disappears everywhere. Buffers and daily caps keep the coach's day humane.",
       stage: '<div class="demo-el d-loop" style="left:8%;top:30%"><span class="demo-chip">Email booking</span></div>' +
              '<div class="demo-el d-loop d2" style="left:38%;top:30%"><span class="demo-chip">Chat booking</span></div>' +
@@ -1783,7 +1764,7 @@
     },
     alert: {
       title: "Hot lead alerts to coach",
-      tier: "Engage",
+      tier: "Black",
       desc: "High-intent signals — repeated opens, pricing questions, clicked booking links — trigger an alert to the coach: who, what they asked, and the suggested next move. The coach spends minutes on the leads most likely to close.",
       stage: '<div class="demo-el d-loop" style="left:8%;top:14%"><div class="demo-chip"><svg style="width:0.75rem;height:0.75rem;vertical-align:-0.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg> Marcus R. asked about pricing · opened 3 emails</div></div>' +
              '<div class="demo-el d-loop d2" style="left:8%;top:46%"><div class="demo-chip"><svg style="width:0.75rem;height:0.75rem;vertical-align:-0.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg> Tanya W. clicked booking link twice</div></div>' +
