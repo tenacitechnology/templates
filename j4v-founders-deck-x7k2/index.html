@@ -554,6 +554,15 @@
   }
   .fleet-cta.show { opacity: 1; pointer-events: auto; }
   .fleet-cta:hover { background: var(--olive); color: #fff; }
+  /* Operating System → live coach dashboard link */
+  .os-cta {
+    display: inline-block; padding: 0.65rem 2.1rem; border-radius: 999px;
+    background: var(--navy); color: var(--gold); border: 1.5px solid var(--gold);
+    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+    box-shadow: 0 8px 24px rgba(28,36,32,0.18);
+    transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .os-cta:hover { background: var(--olive); color: #fff; transform: translateY(-1px); }
   /* per-state explore mode — unlocked when the story ends */
   #fleetLines { transition: opacity 0.4s; }
   #fleetPins > g { transition: opacity 0.4s; }
@@ -1426,6 +1435,9 @@
           <div class="slot-note">Every channel — email, SMS, chat, missed-call text-back — books into one availability pool. Double-booking is structurally impossible; the coach just shows up.</div>
         </div>
       </div>
+    </div>
+    <div style="text-align:center;margin-top:1.2rem">
+      <a class="os-cta" href="https://tenaci-tech.com/data-points/coach-dashboard/v2/" target="_blank" rel="noopener">Open the live coach dashboard →</a>
     </div>
   </div>
 
