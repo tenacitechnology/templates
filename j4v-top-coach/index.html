@@ -46,6 +46,13 @@
     padding:10px 20px; text-decoration:none; white-space:nowrap; transition:background .2s; }
   .rhead .book:hover { background:var(--bone); }
   @media (max-width:900px) { .ruler { display:none; } .rhead { padding:14px 20px; } }
+  @media (max-width:640px) {
+    .rhead { gap:12px; padding:12px 16px; }
+    .rhead-actions { gap:8px !important; }
+    .rhead-actions .book[href="#book"] { display:none; } /* booking lives in chat/voice on mobile */
+    #headerCallBtn { padding:8px 12px !important; }
+    #headerCallBtn .call-name { display:none; }
+  }
 
   /* ── HERO (locked behind; chapters cover it) ── */
   .hero { position:fixed; inset:0; z-index:0; min-height:100vh; display:flex; flex-direction:column; overflow:hidden; }
@@ -77,7 +84,8 @@
     font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--bone-dim); display:flex; flex-direction:column; align-items:center; gap:10px; }
   .scroll-cue::after { content:""; width:1px; height:34px; background:linear-gradient(var(--gold), transparent); }
   @media (max-width:720px) { .hero-body { padding:100px 24px 64px; } .hero-rail, .scroll-cue { display:none; } h1 { font-size:clamp(38px,10.5vw,54px); }
-    .cta { display:inline-block; padding:15px 20px; font-size:14px; line-height:1.35; text-align:center; max-width:100%; } }
+    .cta { display:inline-block; padding:15px 20px; font-size:14px; line-height:1.35; text-align:center; max-width:100%; }
+    .hero + .chapter { margin-top:100vh; } /* no scroll-scrub on mobile: one beat of hero, then chapters sweep in */ }
 
   /* ── CHAPTERS ── */
   .chapter { position:relative; z-index:1; background:var(--ink); padding:150px 0; border-top:1px solid var(--hairline); overflow:hidden; }
@@ -320,7 +328,7 @@
       display:flex; align-items:center; gap:8px; white-space:nowrap;
       text-decoration:none; transition:background .2s, box-shadow .2s; font-family:var(--sans);">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-      <span>Call DJ Skyler</span>
+      <span>Call <span class="call-name">DJ Skyler</span></span>
     </a>
     <button class="book" id="chatBtn" type="button" aria-label="Open chat" style="
       background:transparent; color:var(--gold); border:1px solid var(--gold); cursor:pointer;
@@ -717,6 +725,19 @@
   gsap.set('.hero-video', { opacity: 0 });
 
   var heroVid = document.querySelector('.hero-video');
+  var isMobile = window.matchMedia('(max-width: 720px)').matches;
+  if (isMobile) {
+    // Mobile: no scroll-scrub. Play the same reveal once on load so the first
+    // screen never sits empty, then let chapters sweep over the fixed hero.
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .to('.hero h1 .ch', { yPercent: 0, rotate: 0, duration: .8, stagger: .018 }, .25)
+      .to('.hero h1 .serif', { yPercent: 0, duration: .6 }, '-=.45')
+      .to('.hero .kicker', { opacity: 1, y: 0, duration: .45 }, '-=.3')
+      .to('.hero .sub', { opacity: 1, y: 0, duration: .45 }, '-=.25')
+      .to('.hero .cta-row', { opacity: 1, y: 0, duration: .45 }, '-=.25')
+      .to('.hero-video', { opacity: 1, duration: .7 }, '-=.5')
+      .to('.hero-bg', { filter: 'grayscale(0) saturate(1.03) brightness(1)', scale: 1.05, duration: 1.1 }, '<');
+  } else {
   var heroTl = gsap.timeline({
     scrollTrigger: {
       trigger: '.hero', start: 'top top', end: '+=180%', scrub: 0.5,
@@ -743,6 +764,7 @@
     .to('.hero-body', { y: -70, opacity: 0, duration: .1, ease: 'none' }, .9)
     // parallax handoff: footage recedes upward and magnifies as Chapter 01 sweeps in over it
     .to('.hero-bg', { y: -160, scale: 1.16, duration: .15, ease: 'none' }, .85);
+  }
 
   // Hero video: pause once the covering chapter has swept over (no wasted decode behind opaque ink)
   ScrollTrigger.create({
@@ -1109,8 +1131,24 @@
 
   // Text widget: hide its bubble + teaser (opened only via #chatBtn)
   var TEXT_CSS = '.lc_text-widget--bubble,[class*="lc_text-widget_prompt"]{display:none!important;}';
-  // Voice widget: keep its bubble, hide only the auto-popup teaser so it never covers the text chat
-  var VOICE_CSS = '[class*="lc_text-widget_prompt"]{display:none!important;}';
+  // Voice widget: keep its bubble, hide only the auto-popup teaser so it never covers the text chat.
+  // Plus J4V theming: navy panel + gold accents to match the site (widget config default is blue/white).
+  var VOICE_CSS = '[class*="lc_text-widget_prompt"]{display:none!important;}'
+    + '.lc_text-widget{bottom:calc(20px + env(safe-area-inset-bottom))!important;}'
+    + '.lc_text-widget--bubble{color:#0d1117!important;}'
+    + '.lc_text-widget--box{background:#0d1117!important;border:1px solid rgba(201,161,92,.35)!important;box-shadow:0 18px 60px rgba(0,0,0,.55)!important;}'
+    + '.lc_text-widget--header-wrapper{background:#131920!important;border-bottom:1px solid rgba(201,161,92,.35)!important;}'
+    + '.lc_text-widget--header-wrapper,.lc_text-widget--header-wrapper *{background-image:none!important;color:#C9A15C!important;}'
+    + '.lc_text-widget--chat-container,.lc_text-widget--voice-chat-container{background:#0d1117!important;}'
+    + '.lc_text-widget--voice-agent-info,.lc_text-widget--voice-agent-info *{color:#ede8df!important;}'
+    + '.lc_text-widget--voice-agent-title{color:rgba(237,232,223,.55)!important;}'
+    + '.lc_text-widget--voice-ai-badge{background:#C9A15C!important;color:#0d1117!important;}'
+    + '.lc_text-widget--voice-status-text,.lc_text-widget--voice-call-timer{color:#ede8df!important;}'
+    + '.lc_text-widget--voice-talk-button{--color:#0d1117!important;--background:#C9A15C!important;--background-activated:#ede8df!important;--background-focused:#ede8df!important;--border-color:#C9A15C!important;--chat-widget-button-color:#0d1117!important;}'
+    + '.lc_text-widget--voice-talk-button,.lc_text-widget--voice-talk-button *{color:#0d1117!important;}'
+    + '.lc_text-widget--header-wrapper .header-circular-image-container{border-color:#C9A15C!important;}'
+    + '.lc_text-widget--agency-branding{background:#0d1117!important;border-top:1px solid rgba(201,161,92,.35)!important;color:rgba(237,232,223,.55)!important;}'
+    + '.lc_text-widget--box a{color:#C9A15C!important;}';
 
   btn.addEventListener('click', function () {
     var host = findHost(TEXT_WIDGET_ID);
