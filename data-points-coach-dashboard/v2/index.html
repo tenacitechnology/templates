@@ -207,12 +207,19 @@
   .em-input:focus { outline: 2px solid #188bf6; outline-offset: 1px; }
   .em-input[readonly] { background: #f4f6f9; color: #5a6372; }
   .em-textarea { resize: vertical; line-height: 1.45; }
-  /* Open-times grid — same pattern as the deck's Self-serve booking: green = open, dark = unavailable */
-  .em-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+  /* Email content: rendered preview with clickable open-time buttons — green = open, dark = unavailable */
+  .em-preview { border: 1px solid #dfe4ec; border-radius: 8px; background: #fff; padding: 0.7rem 0.75rem; font-size: 0.85rem; line-height: 1.5; color: var(--ink); white-space: pre-line; }
+  .em-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0.55rem 0; }
   .slot-day { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-bottom: 0.25rem; }
-  .slot { font-size: 0.66rem; font-weight: 700; text-align: center; padding: 0.45rem 0.1rem; border-radius: 8px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--surface); }
+  .slot { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 0.66rem; font-weight: 700; text-align: center; padding: 0.45rem 0.1rem; border-radius: 8px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--surface); }
   .slot.open { background: #ddebde; border-color: #bcd8be; color: var(--green); }
   .slot.na { background: var(--ink); border-color: var(--ink); color: rgba(255,255,255,0.35); }
+  .slot-btn { cursor: pointer; transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.25s ease, opacity 0.35s ease; }
+  .slot-btn:hover { transform: translateY(-1px); border-color: var(--green); }
+  .slot-btn.booked { background: var(--green); border-color: var(--green); color: #fff; transform: scale(1.05); }
+  .slot-btn.dim { opacity: 0.3; pointer-events: none; }
+  .slots-note { font-size: 0.72rem; font-weight: 700; color: var(--green); margin: -0.15rem 0 0.4rem; opacity: 0; transition: opacity 0.45s ease; }
+  .slots-note.show { opacity: 1; }
   .em-actions { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.5rem; }
   .em-status { font-size: 0.82rem; font-weight: 700; color: #2f9e44; }
   .btn {
@@ -326,8 +333,10 @@
         </select>
       </div>
       <div class="em-field"><label>Subject</label><input class="em-input" id="em-subject"></div>
-      <div class="em-field" id="em-slots-wrap"><label>Open times · next week</label><div class="em-slots" id="em-slots"></div></div>
-      <div class="em-field"><label>Message</label><textarea class="em-input em-textarea" id="em-body" rows="7"></textarea></div>
+      <div class="em-field"><label>Message</label>
+        <textarea class="em-input em-textarea" id="em-body" rows="7"></textarea>
+        <div class="em-preview" id="em-preview" style="display:none"></div>
+      </div>
       <div class="em-actions">
         <button class="btn btn-primary" id="em-send">Send email</button>
         <span class="em-status" id="em-status"></span>
@@ -801,8 +810,8 @@ function openPanel(lead) {
 function closePanel() { document.getElementById("overlay").classList.remove("open"); }
 
 // ── Email composer (decision view: template -> parameters filled -> send) ──
-// Next week's Mon–Fri availability (nearest week) — single source for the visual grid + email text.
-// Green = open slot, null = unavailable (dark block). Mirrors the Operating System demo.
+// Next week's Mon–Fri availability (nearest week) — green = open slot, null = unavailable (dark block).
+// Slots render as buttons inside the email content; clicking one books it.
 const WEEK_SLOTS = [["Mon", null], ["Tue", "10:00 AM"], ["Wed", "1:00 PM"], ["Thu", "11:30 AM"], ["Fri", null]];
 function nextMonday() {
   const now = new Date();
@@ -810,20 +819,27 @@ function nextMonday() {
   m.setDate(now.getDate() + (((8 - now.getDay()) % 7) || 7));
   return m;
 }
-function nextWeekTimes() {
-  const mon = nextMonday();
-  return WEEK_SLOTS.map((s, i) => {
-    if (!s[1]) return null;
-    const day = new Date(mon);
-    day.setDate(mon.getDate() + i);
-    return s[0] + " " + day.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " — " + s[1];
-  }).filter(Boolean).join("\n");
-}
-function renderSlots() {
-  document.getElementById("em-slots").innerHTML = WEEK_SLOTS.map(s =>
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function slotGridHTML() {
+  return '<div class="em-slots">' + WEEK_SLOTS.map((s, i) =>
     '<div><div class="slot-day">' + s[0] + '</div>' +
-    '<div class="slot ' + (s[1] ? "open" : "na") + '">' + (s[1] ? s[1].replace(" AM", "").replace(" PM", "") : "—") + '</div></div>'
-  ).join("");
+    (s[1]
+      ? '<button type="button" class="slot slot-btn open" data-i="' + i + '">' + s[1].replace(" AM", "").replace(" PM", "") + '</button>'
+      : '<div class="slot na">—</div>') +
+    '</div>').join("") + '</div><div class="slots-note" id="slots-note"></div>';
+}
+function bookSlot(btn) {
+  if (btn.classList.contains("booked")) return;
+  document.querySelectorAll("#em-preview .slot-btn").forEach(b => { if (b !== btn) b.classList.add("dim"); });
+  btn.classList.add("booked");
+  btn.textContent = "✓ " + btn.textContent;
+  const i = +btn.dataset.i;
+  const day = new Date(nextMonday());
+  day.setDate(day.getDate() + i);
+  const note = document.getElementById("slots-note");
+  note.textContent = WEEK_SLOTS[i][0] + " " + day.toLocaleDateString("en-US", { month: "short", day: "numeric" }) +
+    " · " + WEEK_SLOTS[i][1] + " — booked. Confirmation sent.";
+  requestAnimationFrame(() => note.classList.add("show"));
 }
 
 const EM_TEMPLATES = {
@@ -842,9 +858,19 @@ function emApplyTemplate() {
   const t = EM_TEMPLATES[document.getElementById("em-template").value];
   const first = currentLead.name.split(" ")[0];
   document.getElementById("em-subject").value = t.subject;
-  document.getElementById("em-body").value = t.body.replace("{first}", first).replace("{times}", nextWeekTimes());
-  renderSlots();
-  document.getElementById("em-slots-wrap").style.display = t.body.includes("{times}") ? "" : "none";
+  const bodyEl = document.getElementById("em-body");
+  const prevEl = document.getElementById("em-preview");
+  if (t.body.includes("{times}")) {
+    const parts = t.body.replace("{first}", first).split("{times}");
+    prevEl.innerHTML = esc(parts[0]) + slotGridHTML() + esc(parts[1] || "");
+    prevEl.querySelectorAll(".slot-btn").forEach(b => b.addEventListener("click", () => bookSlot(b)));
+    prevEl.style.display = "";
+    bodyEl.style.display = "none";
+  } else {
+    prevEl.style.display = "none";
+    bodyEl.style.display = "";
+    bodyEl.value = t.body.replace("{first}", first);
+  }
 }
 document.getElementById("btn-email").addEventListener("click", () => {
   const to = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com";
