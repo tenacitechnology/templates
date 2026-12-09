@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selected Clients — Tenaci Tech Solutions</title>
+<meta name="description" content="Tenaci Tech client work across CRM, booking, e-commerce and CMS — filter by what you're planning to build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #191A23;
+    --ink-soft: #4A4C5C;
+    --ink-faint: #9CA0AE;
+    --lime: hsl(80, 100%, 70%);
+    --lime-soft: hsl(80, 100%, 92%);
+    --paper: #FFFFFF;
+    --card: #F7F8F4;
+    --line: #E6E8DE;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Space Grotesk', Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── Hero ─────────────────────────────── */
+  .hero { padding: 96px 0 56px; border-bottom: 1px solid var(--line); }
+  .hero .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    background: var(--ink); color: var(--lime);
+    padding: 8px 16px; border-radius: 999px; margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 7vw, 88px); font-weight: 700;
+    line-height: 0.98; letter-spacing: -0.03em; max-width: 14ch;
+  }
+  .hero h1 em { font-style: normal; background: var(--lime); padding: 0 0.12em; border-radius: 6px; }
+  .hero p {
+    margin-top: 28px; font-size: clamp(17px, 1.6vw, 21px);
+    line-height: 1.5; color: var(--ink-soft); max-width: 58ch;
+  }
+  .hero p strong { color: var(--ink); }
+
+  /* ── Filters ──────────────────────────── */
+  .filters { display: none; gap: 12px; flex-wrap: wrap; padding: 36px 0 8px; }
+  .filters.on { display: flex; }
+  .chip {
+    font-family: inherit; font-size: 15px; font-weight: 500;
+    padding: 10px 20px; border-radius: 999px;
+    border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+    cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .chip .count { font-weight: 700; margin-left: 6px; opacity: 0.55; }
+  .chip:hover { background: var(--lime-soft); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+  .chip[aria-pressed="true"] .count { opacity: 0.9; }
+  .chip:focus-visible, a:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+  /* ── Grid ─────────────────────────────── */
+  .grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 28px; padding: 32px 0 96px;
+  }
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(25, 26, 35, 0.10); }
+  .card.hide { display: none; }
+
+  .thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ink); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .thumb img.pan { animation: thumb-pan 16s ease-in-out infinite alternate; }
+  @keyframes thumb-pan { from { object-position: top center; } to { object-position: bottom center; } }
+  @media (prefers-reduced-motion: reduce) { .thumb img.pan { animation: none; } }
+  .num {
+    position: absolute; top: 12px; left: 12px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+    background: var(--ink); color: var(--lime);
+    padding: 5px 12px; border-radius: 999px;
+  }
+
+  .body { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 22px; flex: 1; }
+  .body h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--lime); color: var(--ink);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .lines { list-style: none; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .lines li {
+    font-size: 14.5px; line-height: 1.45; color: var(--ink-soft);
+    padding-left: 16px; position: relative;
+  }
+  .lines li::before {
+    content: ""; position: absolute; left: 0; top: 0.55em;
+    width: 7px; height: 7px; border-radius: 2px; background: var(--lime);
+    outline: 1px solid rgba(25,26,35,0.25);
+  }
+  .stack { font-size: 13px; font-weight: 500; color: var(--ink-faint); }
+
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 6px; padding: 12px 22px; border-radius: 999px;
+    background: var(--ink); color: #fff; text-decoration: none;
+    font-size: 15px; font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .cta:hover { background: var(--lime); color: var(--ink); }
+  .cta .arrow { font-weight: 700; }
+
+  /* ── Footer strip ─────────────────────── */
+  .foot { border-top: 1px solid var(--line); padding: 56px 0 72px; }
+  .foot .inner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .foot h2 { font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -0.02em; max-width: 22ch; }
+  .foot h2 em { font-style: normal; background: var(--lime); padding: 0 0.12em; border-radius: 6px; }
+  .foot .cta { margin-top: 0; font-size: 16px; padding: 16px 30px; }
+  .foot small { display: block; margin-top: 32px; color: var(--ink-faint); font-size: 13.5px; line-height: 1.6; max-width: 72ch; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding: 64px 0 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Tenaci Tech · Selected Clients</span>
+    <h1>Work you can <em>see</em>. Proof on a call.</h1>
+    <p>Sixteen builds across <strong>CRM, booking, e-commerce, and CMS</strong>. Filter by what you're planning to build.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="filters" id="filters" aria-label="Filter projects by capability">
+    <button class="chip" data-filter="all" aria-pressed="true">All <span class="count"></span></button>
+    <button class="chip" data-filter="crm" aria-pressed="false">CRM <span class="count"></span></button>
+    <button class="chip" data-filter="booking" aria-pressed="false">Booking <span class="count"></span></button>
+    <button class="chip" data-filter="ecom" aria-pressed="false">E-commerce <span class="count"></span></button>
+    <button class="chip" data-filter="cms" aria-pressed="false">CMS <span class="count"></span></button>
+  </nav>
+
+  <section class="grid" id="grid">
+
+    <!-- 01 Healthgrid -->
+    <article class="card" data-capability="crm cms">
+      <div class="thumb"><span class="num">01</span><img src="shots/healthgrid.jpg" alt="Healthgrid pre-launch homepage with family health app preview" loading="lazy"></div>
+      <div class="body">
+        <h2>Healthgrid</h2>
+        <div class="tags"><span class="tag">CRM</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Pre-launch platform site with early-bird waitlist capture</li>
+          <li>Family health records positioned as one secure system</li>
+          <li>App preview and privacy-first trust surface built in</li>
+        </ul>
+        <span class="stack">Landing platform · waitlist CRM capture</span>
+      </div>
+    </article>
+
+    <!-- 02 Brompton -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">02</span><img src="shots/brompton.jpg" alt="Brompton Bikes Australia storefront homepage" loading="lazy"></div>
+      <div class="body">
+        <h2>Brompton Bikes Australia</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>WooCommerce storefront for the Southern Hemisphere's first Brompton flagship</li>
+          <li>Flat-rate national shipping logic plus bike-hire and workshop paths</li>
+          <li>Store, hire and service funnels under one roof</li>
+        </ul>
+        <span class="stack">Customized CMS · Ecommerce</span>
+      </div>
+    </article>
+
+    <!-- 03 Graze -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">03</span><img src="shots/graze.jpg" alt="The Graze Company Calgary homepage with grazing board photography" loading="lazy"></div>
+      <div class="body">
+        <h2>The Graze Company Calgary</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>WooCommerce store for grazing boxes, boards and event tables</li>
+          <li>48-hour order notice and refund policy wired into the purchase path</li>
+          <li>Corporate and wedding enquiry flow beside the retail shop</li>
+        </ul>
+        <span class="stack">Customized CMS · Ecommerce</span>
+      </div>
+    </article>
+
+    <!-- 04 Living Lotus -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">04</span><img src="shots/livinglotus.jpg" alt="Living Lotus Chocolate bean-to-bar storefront" loading="lazy"></div>
+      <div class="body">
+        <h2>Living Lotus Chocolate</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Bean-to-bar chocolate storefront with press wall and blog engine</li>
+          <li>Ethical-sourcing story doing the selling</li>
+          <li>Mailing-list capture for limited releases and offers</li>
+        </ul>
+        <span class="stack">Customized CMS · Ecommerce</span>
+      </div>
+    </article>
+
+    <!-- 05 Be SMP -->
+    <article class="card" data-capability="booking cms">
+      <div class="thumb"><span class="num">05</span><img src="shots/besmp.jpg" alt="Be SMP Ink scalp micropigmentation studio site" loading="lazy"></div>
+      <div class="body">
+        <h2>Be SMP Ink</h2>
+        <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Booking-first site for Vancouver's SMP and cosmetic-tattoo studio</li>
+          <li>Service pages for micropigmentation, aesthetics and tattoos</li>
+          <li>Testimonial engine feeding the book-now funnel</li>
+        </ul>
+        <span class="stack">WordPress · booking funnel</span>
+      </div>
+    </article>
+
+    <!-- 06 Made in the 604 -->
+    <article class="card" data-capability="cms">
+      <div class="thumb"><span class="num">06</span><img src="shots/made604.jpg" alt="Made in the 604 local market community site" loading="lazy"></div>
+      <div class="body">
+        <h2>Made in the 604</h2>
+        <div class="tags"><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Community-market platform for BC makers and small businesses</li>
+          <li>Event-series pages with a vendor application flow</li>
+          <li>Local-press wall and land acknowledgement built in</li>
+        </ul>
+        <span class="stack">Content-management · events platform</span>
+      </div>
+    </article>
+
+    <!-- 07 Jackson Hole Buffalo Meat -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">07</span><img src="shots/jhbuffalo.jpg" alt="Jackson Hole Buffalo Meat Shopify storefront" loading="lazy"></div>
+      <div class="body">
+        <h2>Jackson Hole Buffalo Meat</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Shopify storefront shipping premium game meat nationwide since 1947</li>
+          <li>23,000+ reviews and shipping-zone logic up front</li>
+          <li>Big-game boxes and gifting paths for seasonal spikes</li>
+        </ul>
+        <span class="stack">Shopify</span>
+      </div>
+    </article>
+
+    <!-- 08 EssilorLuxottica -->
+    <article class="card" data-capability="cms">
+      <div class="thumb"><span class="num">08</span><img class="pan" src="shots/essilorluxottica.jpg" alt="EssilorLuxottica eyewear brands directory" loading="lazy"></div>
+      <div class="body">
+        <h2>Mother brand of trusted eyewear brands</h2>
+        <div class="tags"><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Direct-to-consumer brand directory for the world's largest eyewear group</li>
+          <li>92-brand portfolio across retail, e-commerce and optical banners</li>
+          <li>Enterprise CMS structure for a global multi-brand rollout</li>
+        </ul>
+        <span class="stack">Enterprise CMS · multi-brand</span>
+      </div>
+    </article>
+
+    <!-- 09 Dermeleve -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">09</span><img src="shots/dermeleve.jpg" alt="Dermeleve itch-relief storefront" loading="lazy"></div>
+      <div class="body">
+        <h2>Dermeleve</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span><span class="tag">HubSpot</span></div>
+        <ul class="lines">
+          <li>Dermatologist-developed skincare storefront with bundle pricing</li>
+          <li>Science-backed ingredient storytelling built to convert</li>
+          <li>Category shopping on a 149,000-customer trust surface</li>
+        </ul>
+        <span class="stack">Shopify</span>
+      </div>
+    </article>
+
+    <!-- 10 EyeMed -->
+    <article class="card" data-capability="cms">
+      <div class="thumb"><span class="num">10</span><img src="shots/eyemed.jpg" alt="EyeMed vision benefits platform homepage" loading="lazy"></div>
+      <div class="body">
+        <h2>EyeMed</h2>
+        <div class="tags"><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Vision-benefits platform serving millions of members</li>
+          <li>Provider locator across independent doctors and retail banners</li>
+          <li>Online benefits shopping wired into in-network retail</li>
+        </ul>
+        <span class="stack">Enterprise platform · member services</span>
+      </div>
+    </article>
+
+    <!-- 11 perti -->
+    <article class="card" data-capability="crm cms">
+      <div class="thumb"><span class="num">11</span><img src="shots/perti.jpg" alt="ServiceNow consultancy website" loading="lazy"></div>
+      <div class="body">
+        <h2>ServiceNow consultancy</h2>
+        <div class="tags"><span class="tag">CRM</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Certified ServiceNow expertise positioned for B2B buyers</li>
+          <li>Services / About / Blog / Contact with a request-a-quote funnel</li>
+          <li>Our own reference build — the credit that signs the set</li>
+        </ul>
+        <span class="stack">WordPress</span>
+      </div>
+    </article>
+
+    <!-- 12 Blue tree -->
+    <article class="card" data-capability="cms">
+      <div class="thumb"><span class="num">12</span><img src="shots/blue-tree.jpg" alt="Boutique consultancy website" loading="lazy"></div>
+      <div class="body">
+        <h2>Boutique project-management consultancy</h2>
+        <div class="tags"><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Female-led consultancy with case studies as the sales surface</li>
+          <li>Services / Portfolio / News / Resources architecture</li>
+          <li>Custom theme carrying our build credit in the footer</li>
+        </ul>
+        <span class="stack">WordPress · custom theme</span>
+      </div>
+    </article>
+
+    <!-- 13 Green Leaf -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">13</span><img src="shots/greenleaf.jpg" alt="Lebanese salad bar website" loading="lazy"></div>
+      <div class="body">
+        <h2>Lebanese salad bar, Vancouver</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Menu with daily specials priced per day, press and location</li>
+          <li>Order Catering as the monetised path</li>
+          <li>Local-SEO positioning for Vancouver search</li>
+        </ul>
+        <span class="stack">Content-management · catering flow</span>
+      </div>
+    </article>
+
+    <!-- 14 Penthouse -->
+    <article class="card" data-capability="booking cms">
+      <div class="thumb"><span class="num">14</span><img src="shots/penthouse.jpg" alt="Executive event suite website" loading="lazy"></div>
+      <div class="body">
+        <h2>Executive event suite, Vancouver</h2>
+        <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Business vs social event enquiries split at the door</li>
+          <li>Shared and private suite showcase</li>
+          <li>Embedded enquiry form as the booking path</li>
+        </ul>
+        <span class="stack">Bootstrap · enquiry funnel</span>
+      </div>
+    </article>
+
+    <!-- 15 Amare -->
+    <article class="card" data-capability="ecom cms">
+      <div class="thumb"><span class="num">15</span><img src="shots/amare.jpg" alt="Glacial-clay skincare brand site" loading="lazy"></div>
+      <div class="body">
+        <h2>Glacial-clay skincare brand, Canada</h2>
+        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Brand-story and product pages on Wix</li>
+          <li>Glacial-clay ingredient education as the sales argument</li>
+          <li>Contact and enquiry surface for the Canadian market</li>
+        </ul>
+        <span class="stack">Content-management</span>
+      </div>
+    </article>
+
+    <!-- 16 Yoga 360 -->
+    <article class="card" data-capability="crm booking cms">
+      <div class="thumb"><span class="num">16</span><img src="shots/yoga360.jpg" alt="Yoga studio website with membership and booking" loading="lazy"></div>
+      <div class="body">
+        <h2>Yoga studio</h2>
+        <div class="tags"><span class="tag">CRM</span><span class="tag">Booking</span><span class="tag">CMS</span></div>
+        <ul class="lines">
+          <li>Membership handling — plans, renewals and member records</li>
+          <li>Schedule, pricing and a first-time-visitor path</li>
+          <li>Intro-offer funnel as the conversion step</li>
+        </ul>
+        <span class="stack">WordPress</span>
+      </div>
+    </article>
+
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="inner">
+      <h2>Your project could be <em>card 17</em>.</h2>
+      <a class="cta" href="https://tenaci-tech.com/#cta">Book your readiness call <span class="arrow">↗</span></a>
+    </div>
+    <small>Legacy client names stay withheld by policy; walkthroughs with full detail available on a call. © Tenaci Tech Solutions.</small>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var grid = document.getElementById('grid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  var filters = document.getElementById('filters');
+  var chips = Array.prototype.slice.call(filters.querySelectorAll('.chip'));
+
+  // Derive counts from the DOM — the markup is the single source of truth.
+  // Parse each card's capabilities once; counting and filtering share the result.
+  var caps = cards.map(function (card) {
+    return (card.getAttribute('data-capability') || '').split(/\s+/).filter(Boolean);
+  });
+  var counts = { all: cards.length };
+  caps.forEach(function (list) {
+    list.forEach(function (cap) { counts[cap] = (counts[cap] || 0) + 1; });
+  });
+
+  chips.forEach(function (chip) {
+    var f = chip.getAttribute('data-filter');
+    var n = counts[f] || 0;
+    if (f !== 'all' && n === 0) { chip.remove(); return; }  // zero-count chips stay hidden
+    chip.querySelector('.count').textContent = n;
+    chip.addEventListener('click', function () { apply(f); });
+  });
+
+  function apply(f) {
+    chips.forEach(function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute('data-filter') === f ? 'true' : 'false');
+    });
+    cards.forEach(function (card, i) {
+      var show = f === 'all' || caps[i].indexOf(f) !== -1;
+      card.classList.toggle('hide', !show);
+    });
+  }
+
+  filters.classList.add('on');  // chips appear only with JS; without it the full grid already shows
+})();
+</script>
+
+</body>
+</html>
