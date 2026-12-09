@@ -277,7 +277,7 @@
 
 <div class="board-wrap">
   <div class="board-title">
-    <h2>Pipeline</h2>
+    <h2>Leads</h2>
     <span>Leads move here automatically. Nothing for you to update.</span>
   </div>
   <div class="board" id="board"></div>
@@ -313,7 +313,7 @@
       <div class="em-field"><label>To</label><input class="em-input" id="em-to" readonly></div>
       <div class="em-field"><label>Template</label>
         <select class="em-input" id="em-template">
-          <option value="booking">Intro + booking link</option>
+          <option value="booking">Intro + available times</option>
           <option value="pricing">Pricing answer</option>
           <option value="nudge">Gentle follow-up nudge</option>
           <option value="blank">Blank</option>
@@ -614,9 +614,9 @@
 
 <script>
 const LEADS = [
-  { name:"Samuel Ortiz", meta1:"Army, Ret. SSG", meta2:"San Antonio, TX", stage:"booked", source:"NFC card", tag:"t-page", note:"Tapped your card at the VFW hall. Booked Saturday 9am.", time:"Today 9:12 AM", pill:"p-book", pillText:"Sat 9:00 AM", hot:true,
+  { name:"Samuel Ortiz", meta1:"Army, Ret. SSG", meta2:"San Antonio, TX", stage:"booked", source:"Handshake card", tag:"t-page", note:"Tapped your card at the VFW hall. Booked Saturday 9am.", time:"Today 9:12 AM", pill:"p-book", pillText:"Sat 9:00 AM", hot:true,
     journey:[
-      {when:"Today 8:58 AM", what:"Tapped your NFC card", detail:"Met at the VFW post breakfast, card opened your page"},
+      {when:"Today 8:58 AM", what:"Tapped your Handshake Card", detail:"Met at the VFW post breakfast, card opened your page"},
       {when:"Today 9:04 AM", what:"Read your story and reviews", detail:"Spent 5 min on the calling card page"},
       {when:"Today 9:12 AM", what:"Booked a call for Saturday 9:00 AM", detail:"Added to your calendar"}
     ]},
@@ -641,7 +641,7 @@ const LEADS = [
     ]},
   { name:"Miguel Santos", meta1:"USMC, Ret. GySgt", meta2:"El Paso, TX", stage:"engaged", source:"SMS", tag:"t-email", note:"Texted the card number directly.", time:"Yesterday 8:22 PM",
     journey:[
-      {when:"Yesterday 8:20 PM", what:"Texted the number on your NFC card", detail:"Got the card from a friend at the American Legion"},
+      {when:"Yesterday 8:20 PM", what:"Texted the number on your Handshake Card", detail:"Got the card from a friend at the American Legion"},
       {when:"Yesterday 8:22 PM", what:"Asked if you help with PTSD claims", detail:"Your alter-ego replied yes, offered a call. Marked Engaged"}
     ]},
   { name:"Rachel Kim", meta1:"Navy, Ret. LT", meta2:"San Diego, CA", stage:"engaged", source:"Email #3", tag:"t-email", note:"Clicked the calendar link twice.", time:"Yesterday 7:14 PM",
@@ -671,9 +671,9 @@ const LEADS = [
       {when:"Wed 9:00 AM", what:"Imported from list", detail:"Batch 3 of 7"},
       {when:"Wed 9:01 AM", what:"Email 1 delivered", detail:"Awaiting open"}
     ]},
-  { name:"George Amari", meta1:"USMC, Ret. Sgt", meta2:"Dallas, TX", stage:"new", source:"NFC card", tag:"t-page", note:"Tapped your card, browsed, has not reached out yet.", time:"Yesterday 5:40 PM", pill:"p-new", pillText:"Day 1",
+  { name:"George Amari", meta1:"USMC, Ret. Sgt", meta2:"Dallas, TX", stage:"new", source:"Handshake card", tag:"t-page", note:"Tapped your card, browsed, has not reached out yet.", time:"Yesterday 5:40 PM", pill:"p-new", pillText:"Day 1",
     journey:[
-      {when:"Yesterday 5:32 PM", what:"Tapped your NFC card", detail:"Met at the job fair booth"},
+      {when:"Yesterday 5:32 PM", what:"Tapped your Handshake Card", detail:"Met at the job fair booth"},
       {when:"Yesterday 5:40 PM", what:"Viewed your reviews page", detail:"No action yet, follow-up text scheduled"}
     ]},
   { name:"Helen Park", meta1:"Army, Ret. CPT", meta2:"Fort Worth, TX", stage:"new", source:"Email #1", tag:"t-email", note:"Delivered, not opened yet.", time:"Today 6:00 AM", pill:"p-new", pillText:"Day 1",
@@ -749,7 +749,7 @@ function renderBoard() {
 // ── Source icons (Lucide, ISC license) ──
 const SRC_ICONS = {
   "missed call": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 2l6 6m0-6l-6 6m-2.168 8.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>',
-  "nfc card": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 8.32a7.43 7.43 0 0 1 0 7.36m3.46-9.47a11.76 11.76 0 0 1 0 11.58M12.91 4.1a15.91 15.91 0 0 1 .01 15.8M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>',
+  "handshake card": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 8.32a7.43 7.43 0 0 1 0 7.36m3.46-9.47a11.76 11.76 0 0 1 0 11.58M12.91 4.1a15.91 15.91 0 0 1 .01 15.8M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>',
   "website chat": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2zm4-1a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg>',
   "website voice call": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 19v3m7-12v2a7 7 0 0 1-14 0v-2"/><rect width="6" height="13" x="9" y="2" rx="3"/></g></svg>',
   "sms": '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8"/></svg>',
@@ -794,23 +794,37 @@ function openPanel(lead) {
 function closePanel() { document.getElementById("overlay").classList.remove("open"); }
 
 // ── Email composer (decision view: template -> parameters filled -> send) ──
+// Next week's Mon–Fri open slots (nearest week), computed at render time
+function nextWeekTimes() {
+  const slots = [["10:00 AM", "2:00 PM"], ["9:30 AM", "1:00 PM"], ["11:00 AM"], ["10:00 AM", "3:30 PM"], ["9:00 AM", "1:30 PM"]];
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + (((8 - now.getDay()) % 7) || 7));
+  return ["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => {
+    const day = new Date(monday);
+    day.setDate(monday.getDate() + i);
+    const label = day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return d + " " + label + " — " + slots[i].join(" · ");
+  }).join("\n");
+}
+
 const EM_TEMPLATES = {
-  booking: { label: "Intro + booking link",
+  booking: { label: "Intro + available times",
     subject: "Your intro call with Coach Maria",
-    body: "Hi {first},\n\nGreat to meet you. I hold a few 15-minute intro slots each week for veterans who want a straight answer on their claim. No cost for the call.\n\nGrab a time here: just4veterans.com/maria-torres/book\n\n— Coach Maria Torres\nJust 4 Veterans" },
+    body: "Hi {first},\n\nGreat to meet you. I hold a few 15-minute intro slots each week for veterans who want a straight answer on their claim. No cost for the call.\n\nHere are my open times next week — just reply with what works:\n\n{times}\n\n— Coach Maria Torres\nJust 4 Veterans" },
   pricing: { label: "Pricing answer",
     subject: "What the program costs",
     body: "Hi {first},\n\nStraight answer: there is no upfront cost. You only pay when you get your rating increase. The intro call is free and there is no obligation.\n\nWant me to hold a slot for you this week?\n\n— Coach Maria Torres" },
   nudge: { label: "Gentle follow-up nudge",
     subject: "Still thinking it over?",
-    body: "Hi {first},\n\nNo pressure. I know this decision takes a minute. If it helps, the call is 15 minutes and you will leave knowing exactly where you stand, either way.\n\nHere is my calendar if you want a time: just4veterans.com/maria-torres/book\n\n— Coach Maria Torres" },
+    body: "Hi {first},\n\nNo pressure. I know this decision takes a minute. If it helps, the call is 15 minutes and you will leave knowing exactly where you stand, either way.\n\nHere are my open times next week — just reply with what works:\n\n{times}\n\n— Coach Maria Torres" },
   blank: { label: "Blank", subject: "", body: "" }
 };
 function emApplyTemplate() {
   const t = EM_TEMPLATES[document.getElementById("em-template").value];
   const first = currentLead.name.split(" ")[0];
   document.getElementById("em-subject").value = t.subject;
-  document.getElementById("em-body").value = t.body.replace("{first}", first);
+  document.getElementById("em-body").value = t.body.replace("{first}", first).replace("{times}", nextWeekTimes());
 }
 document.getElementById("btn-email").addEventListener("click", () => {
   const to = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com";
