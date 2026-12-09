@@ -321,13 +321,14 @@
     <div class="panel-actions">
       <button class="btn btn-primary">Call now</button>
       <button class="btn btn-ghost" id="btn-email">Reply with email</button>
+      <button class="btn btn-ghost" id="btn-forward">Forward</button>
       <button class="btn btn-ghost">Send SMS</button>
       <button class="btn btn-ghost">Add note</button>
     </div>
     <div class="composer" id="composer" style="display:none">
       <div class="em-head">
         <button class="btn btn-ghost em-back" id="em-back">&larr; Back</button>
-        <h4>Reply with email</h4>
+        <h4 id="em-title">Reply with email</h4>
       </div>
       <div class="em-field"><label>To</label><input class="em-input" id="em-to" readonly></div>
       <div class="em-field"><label>Template</label>
@@ -584,7 +585,7 @@ const EM_TEMPLATES = {
 function emApplyTemplate() {
   const t = EM_TEMPLATES[document.getElementById("em-template").value];
   const first = currentLead.name.split(" ")[0];
-  document.getElementById("em-subject").value = t.subject;
+  document.getElementById("em-subject").value = (forwardMode && t.subject ? "Fwd: " : "") + t.subject;
   const bodyEl = document.getElementById("em-body");
   const prevEl = document.getElementById("em-preview");
   if (t.body.includes("{times}")) {
@@ -599,25 +600,33 @@ function emApplyTemplate() {
     bodyEl.value = t.body.replace("{first}", first);
   }
 }
-document.getElementById("btn-email").addEventListener("click", () => {
-  const to = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com";
-  document.getElementById("em-to").value = to + "  (" + currentLead.name + ")";
+let forwardMode = false;
+function openComposer(forward) {
+  forwardMode = forward;
+  const toEl = document.getElementById("em-to");
+  document.getElementById("em-title").textContent = forward ? "Forward email" : "Reply with email";
+  toEl.readOnly = !forward;
+  toEl.placeholder = forward ? "Name or email to forward to" : "";
+  toEl.value = forward ? "" : currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com  (" + currentLead.name + ")";
   document.getElementById("em-template").value = "booking";
   emApplyTemplate();
   document.querySelector(".timeline").style.display = "none";
   document.querySelector(".panel-actions").style.display = "none";
   document.getElementById("composer").style.display = "";
-});
+}
+document.getElementById("btn-email").addEventListener("click", () => openComposer(false));
+document.getElementById("btn-forward").addEventListener("click", () => openComposer(true));
 document.getElementById("em-back").addEventListener("click", () => openPanel(currentLead));
 document.getElementById("em-template").addEventListener("change", emApplyTemplate);
 document.getElementById("em-send").addEventListener("click", function () {
   const btn = this, status = document.getElementById("em-status");
   btn.disabled = true; status.style.color = "#8a93a3"; status.textContent = "Sending…";
   setTimeout(() => {
-    status.style.color = "#2f9e44"; status.textContent = "Sent ✓";
+    status.style.color = "#2f9e44"; status.textContent = forwardMode ? "Forwarded ✓" : "Sent ✓";
     const t = EM_TEMPLATES[document.getElementById("em-template").value];
-    currentLead.journey.push({ when: "Just now", what: "Email sent: " + t.label,
-      detail: "To " + currentLead.name + (t.subject ? " — \u201c" + t.subject + "\u201d" : "") });
+    const toVal = document.getElementById("em-to").value.trim();
+    currentLead.journey.push({ when: "Just now", what: (forwardMode ? "Email forwarded: " : "Email sent: ") + t.label,
+      detail: "To " + (toVal || currentLead.name) + (t.subject ? " — “" + document.getElementById("em-subject").value + "”" : "") });
     setTimeout(() => { btn.disabled = false; openPanel(currentLead); }, 1000);
   }, 900);
 });
