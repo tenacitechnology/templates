@@ -331,7 +331,7 @@
         <h4 id="em-title">Reply with email</h4>
       </div>
       <div class="em-field"><label>To</label><input class="em-input" id="em-to" readonly></div>
-      <div class="em-field"><label>Template</label>
+      <div class="em-field" id="em-template-field"><label>Template</label>
         <select class="em-input" id="em-template">
           <option value="booking">Intro + available times</option>
           <option value="pricing">Pricing answer</option>
@@ -425,6 +425,9 @@ const LEADS = [
       {when:"Thu 9:01 AM", what:"Email 1 delivered", detail:"Awaiting open"}
     ]},
   { name:"Rosa Jimenez", meta1:"Army, Ret. SGT", meta2:"Laredo, TX", stage:"client", source:"Email #2", tag:"t-email", note:"Signed Wednesday. Onboarding sent.", time:"Wed 4:20 PM",
+    packet:{ branch:"U.S. Army (Ret. SGT)", deployments:"Iraq 2007–2009 · Afghanistan 2012–2013", current:"40%", target:"70%",
+      strategy:"Service-connect the lumbar and right-knee conditions first — both are documented in her service treatment records — then file sleep apnea as secondary once the primaries are established. Intent to file goes in this week to protect the back-pay window.",
+      call:"Discovery call Wed 1:00 PM · 40 min — went great. Walked through her denial letter line by line." },
     journey:[
       {when:"Mon 9:00 AM", what:"Imported from list", detail:"Batch 1 of 7"},
       {when:"Tue 11:15 AM", what:"Replied this is exactly what I need", detail:""},
@@ -432,6 +435,9 @@ const LEADS = [
       {when:"Wed 4:20 PM", what:"For signing", detail:"Client onboarding sequence started"}
     ]},
   { name:"Carl Bennett", meta1:"Navy, Ret. SCPO", meta2:"Norfolk, VA", stage:"client", source:"Missed call", tag:"t-email", note:"The 9:40 PM call that almost went to voicemail. Signed last week.", time:"Last week",
+    packet:{ branch:"U.S. Navy (Ret. SCPO)", deployments:"Persian Gulf 1990–1991 · Iraq 2004–2005", current:"60%", target:"80%",
+      strategy:"Hearing loss and tinnitus are straightforward with his rate history — file those first, then migraines as secondary to tinnitus. Independent nexus evaluation for the sleep apnea is already scheduled.",
+      call:"Missed his 9:40 PM call — instant text-back booked him from the thread. Intro call completed last week." },
     journey:[
       {when:"3 weeks ago", what:"Called at 9:40 PM, no answer", detail:"Instant text-back went out in under a minute"},
       {when:"3 weeks ago", what:"Replied and booked from the text thread", detail:""},
@@ -511,6 +517,7 @@ function openPanel(lead) {
   document.getElementById("composer").style.display = "none";
   document.querySelector(".timeline").style.display = "";
   document.querySelector(".panel-actions").style.display = "";
+  document.getElementById("btn-forward").style.display = lead.packet ? "" : "none";
   document.getElementById("em-status").textContent = "";
   document.getElementById("p-name").textContent = lead.name;
   document.getElementById("p-meta").innerHTML = lead.meta1 + "<br>" + lead.meta2;
@@ -585,7 +592,7 @@ const EM_TEMPLATES = {
 function emApplyTemplate() {
   const t = EM_TEMPLATES[document.getElementById("em-template").value];
   const first = currentLead.name.split(" ")[0];
-  document.getElementById("em-subject").value = (forwardMode && t.subject ? "Fwd: " : "") + t.subject;
+  document.getElementById("em-subject").value = t.subject;
   const bodyEl = document.getElementById("em-body");
   const prevEl = document.getElementById("em-preview");
   if (t.body.includes("{times}")) {
@@ -601,15 +608,33 @@ function emApplyTemplate() {
   }
 }
 let forwardMode = false;
+function packetText(lead) {
+  const p = lead.packet;
+  return "Hi — handing off a new client for processing.\n\n"
+    + "CLIENT\nName: " + lead.name + "\nBranch: " + p.branch + "\nLocation: " + lead.meta2 + "\nDeployments: " + p.deployments + "\n\n"
+    + "CLAIM\nCurrent rating: " + p.current + " → target: " + p.target + "\nStrategy: " + p.strategy + "\n\n"
+    + "CALL\n" + p.call + "\nTranscription: attached.\n\n"
+    + "COACH NOTE\n" + lead.note + "\n\n— Coach Maria Torres\nJust 4 Veterans";
+}
 function openComposer(forward) {
   forwardMode = forward;
   const toEl = document.getElementById("em-to");
-  document.getElementById("em-title").textContent = forward ? "Forward email" : "Reply with email";
+  document.getElementById("em-title").textContent = forward ? "Forward to admin assistant" : "Reply with email";
   toEl.readOnly = !forward;
-  toEl.placeholder = forward ? "Name or email to forward to" : "";
-  toEl.value = forward ? "" : currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com  (" + currentLead.name + ")";
-  document.getElementById("em-template").value = "booking";
-  emApplyTemplate();
+  toEl.placeholder = "";
+  document.getElementById("em-template-field").style.display = forward ? "none" : "";
+  if (forward) {
+    toEl.value = "admin.assistant@email.com";
+    document.getElementById("em-subject").value = "Client packet — " + currentLead.name + " (for processing)";
+    document.getElementById("em-preview").style.display = "none";
+    const bodyEl = document.getElementById("em-body");
+    bodyEl.style.display = "";
+    bodyEl.value = packetText(currentLead);
+  } else {
+    toEl.value = currentLead.name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, ".") + "@email.com  (" + currentLead.name + ")";
+    document.getElementById("em-template").value = "booking";
+    emApplyTemplate();
+  }
   document.querySelector(".timeline").style.display = "none";
   document.querySelector(".panel-actions").style.display = "none";
   document.getElementById("composer").style.display = "";
@@ -625,8 +650,8 @@ document.getElementById("em-send").addEventListener("click", function () {
     status.style.color = "#2f9e44"; status.textContent = forwardMode ? "Forwarded ✓" : "Sent ✓";
     const t = EM_TEMPLATES[document.getElementById("em-template").value];
     const toVal = document.getElementById("em-to").value.trim();
-    currentLead.journey.push({ when: "Just now", what: (forwardMode ? "Email forwarded: " : "Email sent: ") + t.label,
-      detail: "To " + (toVal || currentLead.name) + (t.subject ? " — “" + document.getElementById("em-subject").value + "”" : "") });
+    currentLead.journey.push({ when: "Just now", what: forwardMode ? "Client packet forwarded" : "Email sent: " + t.label,
+      detail: "To " + (toVal || currentLead.name) + " — “" + document.getElementById("em-subject").value + "”" });
     setTimeout(() => { btn.disabled = false; openPanel(currentLead); }, 1000);
   }, 900);
 });
