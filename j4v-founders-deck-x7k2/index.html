@@ -17,6 +17,8 @@
     --gold: #a97c2f;
     --green: #3e7a55;
     --blue: #3d6486;
+    --lime: #b9ff66;
+    --lime-ink: #5a8410;
     --brick: #a4443c;
     --gray: #8a938b;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -647,9 +649,9 @@
   .ed .legend { display: flex; gap: 1.2rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
   .ed .lg-chip { display: flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
   .ed .lg-chip::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 3px; }
-  .ed .lg-chip.j4v::before { background: var(--navy); }
-  .ed .lg-chip.tenaci::before { background: var(--olive); }
-  .ed .lg-chip.both::before { background: var(--gold); }
+  .ed .lg-chip.j4v::before { background: var(--gold); }
+  .ed .lg-chip.tenaci::before { background: var(--lime); box-shadow: inset 0 0 0 1px rgba(28,36,32,0.3); }
+  .ed .lg-chip.both::before { background: var(--blue); }
 
   /* Top navigation: stage categories */
   .ed .stages { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 3px solid var(--ink); }
@@ -687,15 +689,15 @@
     border-left: 4px solid var(--line);
     box-shadow: 0 8px 20px -16px rgba(28,36,32,0.35);
   }
-  .ed .entry.j4v { border-left-color: var(--navy); }
-  .ed .entry.tenaci { border-left-color: var(--olive); }
-  .ed .entry.both { border-left-color: var(--gold); }
+  .ed .entry.j4v { border-left-color: var(--gold); }
+  .ed .entry.tenaci { border-left-color: var(--lime); }
+  .ed .entry.both { border-left-color: var(--blue); }
   .ed .entry .top { display: flex; align-items: center; gap: 0.45rem; }
   .ed .entry .top img { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
   .ed .entry .owner { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-  .ed .entry.j4v .owner { color: var(--navy); }
-  .ed .entry.tenaci .owner { color: var(--olive); }
-  .ed .entry.both .owner { color: var(--gold); }
+  .ed .entry.j4v .owner { color: var(--gold); }
+  .ed .entry.tenaci .owner { color: var(--lime-ink); }
+  .ed .entry.both .owner { color: var(--blue); }
   .ed .entry .date { font-size: 0.72rem; font-weight: 800; color: var(--ink); margin-top: 0.4rem; }
   .ed .entry .t { font-size: 0.78rem; font-weight: 800; line-height: 1.25; margin-top: 0.15rem; }
   .ed .entry .d { font-size: 0.68rem; line-height: 1.5; color: var(--ink-soft); font-weight: 500; margin-top: 0.3rem; }
@@ -1508,7 +1510,7 @@
       <button type="button" class="stage" data-i="3"><span class="snum">Stage 04</span><span class="name">Launch + year one</span><span class="range num">Apr 5 – Dec 31</span></button>
     </div>
 
-    <div class="gridwrap"><div class="grid" id="edGrid"><div class="col"><div class="colmo">DEC 2026</div><div class="entry both"><div class="top"><img src="https://api.iconify.design/lucide/file-signature.svg?color=%23a97c2f&amp;width=18" alt=""><span class="owner">Both sides</span></div><div class="date num">Dec 15</div><div class="t">Commitment</div><div class="d">Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/send.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 16–18</div><div class="t">Invitations + demos</div><div class="d">J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/credit-card.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 21</div><div class="t">Onboarding + payment</div><div class="d">Phase 0 session for every coach; half payment received — the first of two Wise installments.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/clipboard-list.svg?color=%231e2a33&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 22 – Jan 9</div><div class="t">Coach info intake</div><div class="d">One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock.</div></div></div></div></div>
+    <div class="gridwrap"><div class="grid" id="edGrid"><div class="col"><div class="colmo">DEC 2026</div><div class="entry both"><div class="top"><img src="https://api.iconify.design/lucide/file-signature.svg?color=%233d6486&amp;width=18" alt=""><span class="owner">Both sides</span></div><div class="date num">Dec 15</div><div class="t">Commitment</div><div class="d">Mutual NDA signed — two-sided exclusivity. Day 1 of the program clock.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/send.svg?color=%23a97c2f&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 16–18</div><div class="t">Invitations + demos</div><div class="d">J4V approves the Top-50 roster; invitations go out with live Growth Opportunity demos.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/credit-card.svg?color=%23a97c2f&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 21</div><div class="t">Onboarding + payment</div><div class="d">Phase 0 session for every coach; half payment received — the first of two Wise installments.</div></div><div class="entry j4v"><div class="top"><img src="https://api.iconify.design/lucide/clipboard-list.svg?color=%23a97c2f&amp;width=18" alt=""><span class="owner">J4V</span></div><div class="date num">Dec 22 – Jan 9</div><div class="t">Coach info intake</div><div class="d">One information form per coach — identity, credentials, photos, client list. The final form plus half payment starts the real build clock.</div></div></div></div></div>
 
     <div class="months" id="edMonths">
       <button type="button" class="mo in" data-i="0"><span class="m">DEC</span><span class="y num">2026</span></button>
@@ -2819,7 +2821,7 @@
   // o: j4v = J4V commitment · tenaci = TenaciTech delivers · both = both sides
   // d0/d1 = day offsets from the NDA date; entries without them are calendar holds and never move.
   // Build-start rule: the real build starts on final intake form + half payment — not port/DNS.
-  var IC = { j4v: "%231e2a33", tenaci: "%234c5c3c", both: "%23a97c2f", off: "%238a938b" };
+  var IC = { j4v: "%23a97c2f", tenaci: "%235a8410", both: "%233d6486", off: "%238a938b" };
   function icon(name, o) { return "https://api.iconify.design/lucide/" + name + ".svg?color=" + IC[o] + "&width=18"; }
 
   var ENTRIES = [
