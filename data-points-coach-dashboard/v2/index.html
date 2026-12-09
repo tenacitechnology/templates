@@ -190,6 +190,12 @@
   }
   .t-item.done .t-dot { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
   .t-item.now  .t-dot { background: var(--gold);  box-shadow: 0 0 0 2px var(--gold); }
+  .t-item.signing .t-dot { background: var(--gold); box-shadow: 0 0 0 2px var(--gold); animation: signGlow 2s ease-in-out infinite; }
+  @keyframes signGlow {
+    0%, 100% { box-shadow: 0 0 0 2px var(--gold), 0 0 6px 2px rgba(169,124,47,0.45); }
+    50%      { box-shadow: 0 0 0 2px var(--gold), 0 0 16px 6px rgba(169,124,47,0.8); }
+  }
+  @media (prefers-reduced-motion: reduce) { .t-item.signing .t-dot { animation: none; box-shadow: 0 0 0 2px var(--gold), 0 0 10px 3px rgba(169,124,47,0.6); } }
   .t-when { font-size: 0.66rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
   .t-what { font-size: 0.88rem; font-weight: 700; margin-top: 0.1rem; }
   .t-detail { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.15rem; line-height: 1.4; }
@@ -283,7 +289,7 @@
   </div></div>
   <div class="bezel"><div class="stat">
     <div class="num n-gold" id="stat-clients">0</div>
-    <div class="lbl">New clients</div>
+    <div class="lbl">Ready to sign</div>
     <div class="sub up">Up 1 this week</div>
   </div></div>
 </section>
@@ -347,286 +353,6 @@
 
 <footer>Sample data for demonstration. The production version runs on the TenaciTech Engine.</footer>
 
-<!-- ═══════════════════════════════════════════════════════════════
-     Voice AI Widget (SIMULATED for demo)
-     ─────────────────────────────────────────────────────────────
-     Production swap: replace this entire block with the real
-     TenaciTech Engine voice widget embed.
-     ═══════════════════════════════════════════════════════════════ -->
-<style>
-  .tt-vw { position: fixed; bottom: 1.4rem; right: 1.4rem; z-index: 80; font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }
-  .tt-vw * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  /* Bubble */
-  .tt-vw-bubble {
-    width: 3.4rem; height: 3.4rem; border-radius: 50%; border: none; cursor: pointer;
-    background: #188bf6; color: #fff; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 6px 20px rgba(24,139,246,0.4);
-    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-  }
-  .tt-vw-bubble:hover { transform: scale(1.07); box-shadow: 0 8px 26px rgba(24,139,246,0.5); }
-  .tt-vw-bubble:active { transform: scale(0.97); }
-  .tt-vw-bubble svg { width: 1.4rem; height: 1.4rem; }
-  .tt-vw-bubble.hidden { display: none; }
-
-  /* Panel */
-  .tt-vw-panel {
-    display: none; width: 21rem; max-width: calc(100vw - 2.8rem);
-    background: #fff; border-radius: 14px; overflow: hidden;
-    box-shadow: 0 16px 48px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
-    flex-direction: column;
-  }
-  .tt-vw-panel.open { display: flex; }
-
-  .tt-vw-head {
-    background: #188bf6; color: #fff; padding: 1rem 1.1rem;
-    display: flex; align-items: center; gap: 0.7rem;
-  }
-  .tt-vw-avatar {
-    width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .tt-vw-avatar svg { width: 1.1rem; height: 1.1rem; }
-  .tt-vw-head-text { flex: 1; }
-  .tt-vw-head-text b { font-size: 0.92rem; font-weight: 700; display: block; }
-  .tt-vw-head-text span { font-size: 0.72rem; opacity: 0.85; }
-  .tt-vw-close {
-    background: none; border: none; color: #fff; cursor: pointer; opacity: 0.8;
-    width: 1.8rem; height: 1.8rem; border-radius: 6px; font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .tt-vw-close:hover { opacity: 1; background: rgba(255,255,255,0.15); }
-
-  .tt-vw-body { padding: 1.3rem 1.1rem; text-align: center; min-height: 13rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
-
-  .tt-vw-msg { font-size: 0.86rem; color: #444; line-height: 1.45; }
-
-  /* Mic button */
-  .tt-vw-mic {
-    width: 4.2rem; height: 4.2rem; border-radius: 50%; border: none; cursor: pointer;
-    background: #188bf6; color: #fff; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 16px rgba(24,139,246,0.35);
-    transition: transform 0.2s var(--ease), background 0.2s;
-  }
-  .tt-vw-mic:hover { transform: scale(1.06); }
-  .tt-vw-mic:active { transform: scale(0.95); }
-  .tt-vw-mic svg { width: 1.7rem; height: 1.7rem; }
-  .tt-vw-mic-label { font-size: 0.75rem; color: #888; font-weight: 600; }
-
-  /* Active call state */
-  .tt-vw-call { display: none; flex-direction: column; align-items: center; gap: 0.9rem; }
-  .tt-vw-call.on { display: flex; }
-  .tt-vw-pulse {
-    width: 4.2rem; height: 4.2rem; border-radius: 50%; background: #188bf6;
-    display: flex; align-items: center; justify-content: center; position: relative;
-  }
-  .tt-vw-pulse::before, .tt-vw-pulse::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    border: 2px solid #188bf6; animation: tt-ring 1.8s ease-out infinite;
-  }
-  .tt-vw-pulse::after { animation-delay: 0.6s; }
-  @keyframes tt-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.7); opacity: 0; } }
-  .tt-vw-pulse svg { width: 1.7rem; height: 1.7rem; color: #fff; position: relative; z-index: 1; }
-  .tt-vw-pulse.muted { background: #a4443c; }
-  .tt-vw-pulse.muted::before, .tt-vw-pulse.muted::after { border-color: #a4443c; animation: none; opacity: 0; }
-
-  .tt-vw-status { font-size: 0.82rem; font-weight: 700; color: #333; }
-  .tt-vw-timer { font-size: 1.5rem; font-weight: 800; color: #1c2420; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-  .tt-vw-call-btns { display: flex; gap: 0.7rem; }
-  .tt-vw-call-btn {
-    width: 3rem; height: 3rem; border-radius: 50%; border: none; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.15s var(--ease), background 0.2s;
-  }
-  .tt-vw-call-btn:active { transform: scale(0.92); }
-  .tt-vw-call-btn svg { width: 1.2rem; height: 1.2rem; }
-  .tt-vw-mute { background: #eef0f4; color: #333; }
-  .tt-vw-mute:hover { background: #dde1e8; }
-  .tt-vw-mute.on { background: #a4443c; color: #fff; }
-  .tt-vw-end { background: #e5484d; color: #fff; }
-  .tt-vw-end:hover { background: #d13438; }
-
-  /* Ended state */
-  .tt-vw-ended { display: none; flex-direction: column; align-items: center; gap: 0.7rem; }
-  .tt-vw-ended.on { display: flex; }
-  .tt-vw-ended-icon {
-    width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #eef0f4;
-    display: flex; align-items: center; justify-content: center; color: #666;
-  }
-  .tt-vw-ended-icon svg { width: 1.4rem; height: 1.4rem; }
-  .tt-vw-again {
-    background: #188bf6; color: #fff; border: none; border-radius: 8px;
-    padding: 0.55rem 1.3rem; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    transition: background 0.2s;
-  }
-  .tt-vw-again:hover { background: #0f7ae0; }
-
-  .tt-vw-foot { padding: 0.6rem 1rem; text-align: center; font-size: 0.66rem; color: #aaa; border-top: 1px solid #f0f0f0; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tt-vw-pulse::before, .tt-vw-pulse::after { animation: none; opacity: 0; }
-  }
-</style>
-
-<div class="tt-vw" id="ttVw">
-  <button class="tt-vw-bubble" id="ttVwBubble" aria-label="Open voice chat">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-  </button>
-
-  <div class="tt-vw-panel" id="ttVwPanel">
-    <div class="tt-vw-head">
-      <div class="tt-vw-avatar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-      </div>
-      <div class="tt-vw-head-text">
-        <b>Voice AI Assistant</b>
-        <span>Just 4 Veterans</span>
-      </div>
-      <button class="tt-vw-close" id="ttVwClose" aria-label="Close">&#10005;</button>
-    </div>
-
-    <div class="tt-vw-body">
-      <!-- Idle: mic prompt -->
-      <div id="ttVwIdle">
-        <p class="tt-vw-msg">Hi! I'm the J4V voice assistant.<br>Tap the mic to start a conversation.</p>
-        <button class="tt-vw-mic" id="ttVwMicBtn" aria-label="Start voice call">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </button>
-        <span class="tt-vw-mic-label">Tap to talk</span>
-      </div>
-
-      <!-- Active call -->
-      <div class="tt-vw-call" id="ttVwCall">
-        <div class="tt-vw-pulse" id="ttVwPulse">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </div>
-        <div class="tt-vw-status" id="ttVwStatus">Connecting...</div>
-        <div class="tt-vw-timer" id="ttVwTimer">0:00</div>
-        <div class="tt-vw-call-btns">
-          <button class="tt-vw-call-btn tt-vw-mute" id="ttVwMute" aria-label="Mute">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          </button>
-          <button class="tt-vw-call-btn tt-vw-end" id="ttVwEnd" aria-label="End call">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41.6 2 2 0 0 1 1.91 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 2.59 3.4z"/><line x1="22" y1="2" x2="2" y2="22"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Ended -->
-      <div class="tt-vw-ended" id="ttVwEnded">
-        <div class="tt-vw-ended-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </div>
-        <div class="tt-vw-status">Call ended</div>
-        <div class="tt-vw-timer" id="ttVwFinalTime">0:00</div>
-        <button class="tt-vw-again" id="ttVwAgain">Call again</button>
-      </div>
-    </div>
-
-    <div class="tt-vw-foot">Powered by TenaciTech Engine</div>
-  </div>
-</div>
-
-<script>
-(function() {
-  const bubble = document.getElementById('ttVwBubble');
-  const panel = document.getElementById('ttVwPanel');
-  const closeBtn = document.getElementById('ttVwClose');
-  const micBtn = document.getElementById('ttVwMicBtn');
-  const idleEl = document.getElementById('ttVwIdle');
-  const callEl = document.getElementById('ttVwCall');
-  const endedEl = document.getElementById('ttVwEnded');
-  const statusEl = document.getElementById('ttVwStatus');
-  const timerEl = document.getElementById('ttVwTimer');
-  const finalTimeEl = document.getElementById('ttVwFinalTime');
-  const pulseEl = document.getElementById('ttVwPulse');
-  const muteBtn = document.getElementById('ttVwMute');
-  const endBtn = document.getElementById('ttVwEnd');
-  const againBtn = document.getElementById('ttVwAgain');
-
-  let timerInterval = null;
-  let seconds = 0;
-  let muted = false;
-
-  function fmt(s) { return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
-
-  function show(state) {
-    idleEl.style.display = state === 'idle' ? 'flex' : 'none';
-    idleEl.style.flexDirection = 'column';
-    idleEl.style.alignItems = 'center';
-    idleEl.style.gap = '1rem';
-    callEl.classList.toggle('on', state === 'call');
-    endedEl.classList.toggle('on', state === 'ended');
-  }
-
-  function openPanel() {
-    bubble.classList.add('hidden');
-    panel.classList.add('open');
-    show('idle');
-  }
-
-  function closePanel() {
-    panel.classList.remove('open');
-    bubble.classList.remove('hidden');
-    hangup();
-  }
-
-  function startCall() {
-    show('call');
-    statusEl.textContent = 'Connecting...';
-    timerEl.textContent = '0:00';
-    seconds = 0;
-    muted = false;
-    muteBtn.classList.remove('on');
-    pulseEl.classList.remove('muted');
-
-    setTimeout(() => {
-      statusEl.textContent = 'Connected';
-      timerInterval = setInterval(() => {
-        seconds++;
-        timerEl.textContent = fmt(seconds);
-      }, 1000);
-    }, 1800);
-  }
-
-  function hangup() {
-    clearInterval(timerInterval);
-    timerInterval = null;
-    if (seconds > 0) {
-      finalTimeEl.textContent = fmt(seconds);
-      show('ended');
-    } else {
-      show('idle');
-    }
-    seconds = 0;
-  }
-
-  function toggleMute() {
-    muted = !muted;
-    muteBtn.classList.toggle('on', muted);
-    pulseEl.classList.toggle('muted', muted);
-    statusEl.textContent = muted ? 'Muted' : 'Connected';
-  }
-
-  bubble.addEventListener('click', openPanel);
-  closeBtn.addEventListener('click', closePanel);
-  micBtn.addEventListener('click', startCall);
-  endBtn.addEventListener('click', hangup);
-  muteBtn.addEventListener('click', toggleMute);
-  againBtn.addEventListener('click', startCall);
-
-  // Wire the dashboard's "Call now" button to open the voice widget
-  document.querySelectorAll('.panel-actions .btn-primary').forEach(btn => {
-    if (btn.textContent.trim() === 'Call now') {
-      btn.addEventListener('click', () => {
-        document.getElementById('overlay').classList.remove('open');
-        openPanel();
-        startCall();
-      });
-    }
-  });
-})();
-</script>
 
 <script>
 const LEADS = [
@@ -702,13 +428,13 @@ const LEADS = [
       {when:"Mon 9:00 AM", what:"Imported from list", detail:"Batch 1 of 7"},
       {when:"Tue 11:15 AM", what:"Replied this is exactly what I need", detail:""},
       {when:"Wed 1:00 PM", what:"Discovery call, 40 min", detail:"Went great"},
-      {when:"Wed 4:20 PM", what:"Signed and paid", detail:"Client onboarding sequence started"}
+      {when:"Wed 4:20 PM", what:"For signing", detail:"Client onboarding sequence started"}
     ]},
   { name:"Carl Bennett", meta1:"Navy, Ret. SCPO", meta2:"Norfolk, VA", stage:"client", source:"Missed call", tag:"t-email", note:"The 9:40 PM call that almost went to voicemail. Signed last week.", time:"Last week",
     journey:[
       {when:"3 weeks ago", what:"Called at 9:40 PM, no answer", detail:"Instant text-back went out in under a minute"},
       {when:"3 weeks ago", what:"Replied and booked from the text thread", detail:""},
-      {when:"Last week", what:"Signed and paid", detail:"Client onboarding sequence started"}
+      {when:"Last week", what:"For signing", detail:"Client onboarding sequence started"}
     ]},
   { name:"Irene Voss", meta1:"Coast Guard, Ret.", meta2:"Galveston, TX", stage:"dead", source:"Email #1", tag:"t-email", note:"Email bounced. Removed from sends.", time:"Mon 9:06 AM",
     journey:[
@@ -797,6 +523,7 @@ function openPanel(lead) {
     const isLast = i === lead.journey.length - 1;
     const item = document.createElement("div");
     item.className = "t-item " + (isLast && !settled ? "now" : "done");
+    if (step.what === "For signing") item.classList.add("signing");
     item.innerHTML =
       '<div class="t-dot"></div><div>' +
       '<div class="t-when">' + step.when + '</div>' +
