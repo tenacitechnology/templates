@@ -567,12 +567,13 @@
   var chips = Array.prototype.slice.call(filters.querySelectorAll('.chip'));
 
   // Derive counts from the DOM — the markup is the single source of truth.
+  // Parse each card's capabilities once; counting and filtering share the result.
+  var caps = cards.map(function (card) {
+    return (card.getAttribute('data-capability') || '').split(/\s+/).filter(Boolean);
+  });
   var counts = { all: cards.length };
-  cards.forEach(function (card) {
-    (card.getAttribute('data-capability') || '').split(/\s+/).forEach(function (cap) {
-      if (!cap) return;
-      counts[cap] = (counts[cap] || 0) + 1;
-    });
+  caps.forEach(function (list) {
+    list.forEach(function (cap) { counts[cap] = (counts[cap] || 0) + 1; });
   });
 
   chips.forEach(function (chip) {
@@ -587,8 +588,8 @@
     chips.forEach(function (c) {
       c.setAttribute('aria-pressed', c.getAttribute('data-filter') === f ? 'true' : 'false');
     });
-    cards.forEach(function (card) {
-      var show = f === 'all' || (card.getAttribute('data-capability') || '').split(/\s+/).indexOf(f) !== -1;
+    cards.forEach(function (card, i) {
+      var show = f === 'all' || caps[i].indexOf(f) !== -1;
       card.classList.toggle('hide', !show);
     });
   }
