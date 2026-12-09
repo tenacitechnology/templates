@@ -8,7 +8,7 @@
 | Project | Live URL | Status | Relevance to J4V |
 |---------|----------|--------|------------------|
 | **j4v-top-coach** | https://tenaci-tech.com/portfolio/j4v-top-coach/ | ✅ Live | **Core** — DJ Skyler biography, VA claims coaching brand |
-| **j4v-founders-deck-x7k2** | https://tenaci-tech.com/portfolio/j4v-founders-deck-x7k2/ | ✅ Live | **Core** — Scale architecture pitch, fleet map, leak calculator |
+| **j4v-founders-deck-s6oj** | https://tenaci-tech.com/portfolio/j4v-founders-deck-s6oj/ | ✅ Live | **Core** — Scale architecture pitch, fleet map, leak calculator |
 | **j4v-architecture-v3-4b80** | https://tenaci-tech.com/portfolio/j4v-architecture-v3-4b80/ | ✅ Live | **Core** — Full narrative: market gap, 5-part engine, 3-tier offer |
 | **Coach Dashboard (data-points)** | https://tenaci-tech.com/data-points/coach-dashboard/ | 🔄 Referenced | **Core** — Coach KPI dashboard, pipeline, kanban |
 | **j4v-handshake-card** | (part of architecture v3) | ✅ In repo | **Core** — NFC/digital handshake card for coaches |
@@ -69,8 +69,8 @@
 
 ---
 
-### 5. **j4v-founders-deck-x7k2/** — Founders Deck (Scale Architecture Pitch)
-**Live:** https://tenaci-tech.com/portfolio/j4v-founders-deck-x7k2/
+### 5. **j4v-founders-deck-s6oj/** — Founders Deck (Scale Architecture Pitch)
+**Live:** https://tenaci-tech.com/portfolio/j4v-founders-deck-s6oj/
 **Features (2687 lines, 192KB):**
 - Fleet coverage map: inline SVG (viewBox `-14 -15 960 540`) — Knoxville HQ → 49 state lines
 - Counter animation: 16,835,100 → 15,151,590 (veterans served)
@@ -137,7 +137,7 @@
 |---------|-----|--------|
 | j4v-top-coach | Brand face, conversion funnel, social proof | Live site link + screenshots |
 | j4v-architecture-v3-4b80 | Complete system narrative, calculator, tiers | Live site link + PDF export |
-| j4v-founders-deck-x7k2 | Visual scale proof (fleet map, leak calc) | Live site link + slide deck |
+| j4v-founders-deck-s6oj | Visual scale proof (fleet map, leak calc) | Live site link + slide deck |
 | Coach Dashboard (v2) | Ops tool coaches actually use | Screenshots + feature list |
 | j4v-handshake-card | Physical credibility artifact | Photo + NFC demo video |
 
@@ -173,10 +173,10 @@
 |-------|--------|-----|
 | `dj-skyler-compat.mp4` | j4v-architecture-v3-4b80/ | Hero video, coach intro |
 | `dj-skyler-poster.jpg` | j4v-architecture-v3-4b80/ | Video poster, social cards |
-| `calls-2021.png` through `calls-2026.png` | j4v-founders-deck-x7k2/assets/ | Call volume growth charts |
-| `hq-logo.png` | j4v-founders-deck-x7k2/assets/ | Brand mark |
+| `calls-2021.png` through `calls-2026.png` | j4v-founders-deck-s6oj/assets/ | Call volume growth charts |
+| `hq-logo.png` | j4v-founders-deck-s6oj/assets/ | Brand mark |
 | `battle-buddy.png` | j4v-top-coach/assets/ | Hero background |
-| Fleet map SVG | j4v-founders-deck-x7k2/ | Scale visualization |
+| Fleet map SVG | j4v-founders-deck-s6oj/ | Scale visualization |
 
 ---
 

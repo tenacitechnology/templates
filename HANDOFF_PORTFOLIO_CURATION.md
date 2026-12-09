@@ -15,7 +15,7 @@ Curate portfolio projects relevant to **J4V × Tenaci** (veteran benefits coachi
 | Folder | Type | Live URL | Status |
 |--------|------|----------|--------|
 | `j4v-top-coach/` | Coach biography | https://tenaci-tech.com/portfolio/j4v-top-coach/ | ✅ Live |
-| `j4v-founders-deck-x7k2/` | Founders pitch deck | https://tenaci-tech.com/portfolio/j4v-founders-deck-x7k2/ | ✅ Live |
+| `j4v-founders-deck-s6oj/` | Founders pitch deck | https://tenaci-tech.com/portfolio/j4v-founders-deck-s6oj/ | ✅ Live |
 | `j4v-architecture-v3-4b80/` | Full architecture doc | https://tenaci-tech.com/portfolio/j4v-architecture-v3-4b80/ | ✅ Live |
 | `data-points-coach-dashboard/` | Coach dashboard v1 | Referenced at `/data-points/coach-dashboard/` | 🔄 Referenced |
 | `data-points-coach-dashboard/v2/` | Coach dashboard v2 (refined) | Local only | ✅ Analyzed |
@@ -32,7 +32,7 @@ Curate portfolio projects relevant to **J4V × Tenaci** (veteran benefits coachi
 **Tier 1 (Must Include):**
 - j4v-top-coach — brand face, conversion funnel, social proof
 - j4v-architecture-v3-4b80 — master narrative, calculator, 3-tier offer
-- j4v-founders-deck-x7k2 — fleet map, leak calculator, visual scale
+- j4v-founders-deck-s6oj — fleet map, leak calculator, visual scale
 - Coach Dashboard v2 — ops tool coaches use daily
 - j4v-handshake-card — physical credibility artifact
 
@@ -71,10 +71,10 @@ Curate portfolio projects relevant to **J4V × Tenaci** (veteran benefits coachi
 | Asset | Source | Use |
 |-------|--------|-----|
 | `dj-skyler-compat.mp4` + `dj-skyler-poster.jpg` | j4v-architecture-v3-4b80/ | Hero video, coach intro |
-| `calls-2021.png` … `calls-2026.png` (6 files) | j4v-founders-deck-x7k2/assets/ | Call volume growth |
-| Fleet map SVG (interactive) | j4v-founders-deck-x7k2/ | Scale visualization |
+| `calls-2021.png` … `calls-2026.png` (6 files) | j4v-founders-deck-s6oj/assets/ | Call volume growth |
+| Fleet map SVG (interactive) | j4v-founders-deck-s6oj/ | Scale visualization |
 | `battle-buddy.png` | j4v-top-coach/assets/ | Hero background |
-| `hq-logo.png` | j4v-founders-deck-x7k2/assets/ | Brand mark |
+| `hq-logo.png` | j4v-founders-deck-s6oj/assets/ | Brand mark |
 
 ---
 
