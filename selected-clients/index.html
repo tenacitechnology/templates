@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Selected Clients — Tenaci Tech Solutions</title>
-<meta name="description" content="Tenaci Tech client work you can click: CRM, booking, e-commerce and CMS builds — current live sites plus a provable 2021–22 archive.">
+<meta name="description" content="Tenaci Tech client work across CRM, booking, e-commerce and CMS — filter by what you're planning to build.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -75,13 +75,6 @@
   @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; } }
 
-  .era {
-    grid-column: 1 / -1; display: flex; align-items: center; gap: 16px;
-    margin-top: 24px; font-size: 13px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint);
-  }
-  .era::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-
   .card {
     display: flex; flex-direction: column;
     background: var(--card); border: 1px solid var(--line);
@@ -98,12 +91,6 @@
     font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
     background: var(--ink); color: var(--lime);
     padding: 5px 12px; border-radius: 999px;
-  }
-  .era-tag {
-    position: absolute; top: 12px; right: 12px;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-    background: rgba(255,255,255,0.92); color: var(--ink);
-    padding: 5px 10px; border-radius: 999px;
   }
 
   .body { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 22px; flex: 1; }
@@ -157,8 +144,8 @@
 <header class="hero">
   <div class="wrap">
     <span class="eyebrow">Tenaci Tech · Selected Clients</span>
-    <h1>Work you can <em>click</em>. Proof you can check.</h1>
-    <p>Twenty-three builds across <strong>CRM, booking, e-commerce, and CMS</strong> — current client sites live on the web right now, plus a 2021–22 archive where every claim opens its own dated snapshot. Filter by what you're planning to build.</p>
+    <h1>Work you can <em>see</em>. Proof on a call.</h1>
+    <p>Sixteen builds across <strong>CRM, booking, e-commerce, and CMS</strong>. Filter by what you're planning to build.</p>
   </div>
 </header>
 
@@ -174,11 +161,9 @@
 
   <section class="grid" id="grid">
 
-    <div class="era">Current · live now</div>
-
     <!-- 01 Healthgrid -->
     <article class="card" data-capability="crm cms">
-      <div class="thumb"><span class="num">01</span><span class="era-tag">Live</span><img src="shots/healthgrid.jpg" alt="Healthgrid pre-launch homepage with family health app preview" loading="lazy"></div>
+      <div class="thumb"><span class="num">01</span><img src="shots/healthgrid.jpg" alt="Healthgrid pre-launch homepage with family health app preview" loading="lazy"></div>
       <div class="body">
         <h2>Healthgrid</h2>
         <div class="tags"><span class="tag">CRM</span><span class="tag">CMS</span></div>
@@ -188,13 +173,12 @@
           <li>App preview and privacy-first trust surface built in</li>
         </ul>
         <span class="stack">Landing platform · waitlist CRM capture</span>
-        <a class="cta" href="https://myhealthgrid.com/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 02 Brompton -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">02</span><span class="era-tag">Live</span><img src="shots/brompton.jpg" alt="Brompton Bikes Australia storefront homepage" loading="lazy"></div>
+      <div class="thumb"><span class="num">02</span><img src="shots/brompton.jpg" alt="Brompton Bikes Australia storefront homepage" loading="lazy"></div>
       <div class="body">
         <h2>Brompton Bikes Australia</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -204,13 +188,12 @@
           <li>Store, hire and service funnels under one roof</li>
         </ul>
         <span class="stack">WordPress · WooCommerce</span>
-        <a class="cta" href="https://bromptonbikes.com.au/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 03 Graze -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">03</span><span class="era-tag">Live</span><img src="shots/graze.jpg" alt="The Graze Company Calgary homepage with grazing board photography" loading="lazy"></div>
+      <div class="thumb"><span class="num">03</span><img src="shots/graze.jpg" alt="The Graze Company Calgary homepage with grazing board photography" loading="lazy"></div>
       <div class="body">
         <h2>The Graze Company Calgary</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -220,13 +203,12 @@
           <li>Corporate and wedding enquiry flow beside the retail shop</li>
         </ul>
         <span class="stack">WordPress · WooCommerce</span>
-        <a class="cta" href="https://thegrazecompanycalgary.com/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 04 Living Lotus -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">04</span><span class="era-tag">Live</span><img src="shots/livinglotus.jpg" alt="Living Lotus Chocolate bean-to-bar storefront" loading="lazy"></div>
+      <div class="thumb"><span class="num">04</span><img src="shots/livinglotus.jpg" alt="Living Lotus Chocolate bean-to-bar storefront" loading="lazy"></div>
       <div class="body">
         <h2>Living Lotus Chocolate</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -236,13 +218,12 @@
           <li>Mailing-list capture for limited releases and offers</li>
         </ul>
         <span class="stack">WordPress · WooCommerce</span>
-        <a class="cta" href="https://www.livinglotus.net/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 05 Be SMP -->
     <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">05</span><span class="era-tag">Live</span><img src="shots/besmp.jpg" alt="Be SMP Ink scalp micropigmentation studio site" loading="lazy"></div>
+      <div class="thumb"><span class="num">05</span><img src="shots/besmp.jpg" alt="Be SMP Ink scalp micropigmentation studio site" loading="lazy"></div>
       <div class="body">
         <h2>Be SMP Ink</h2>
         <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
@@ -252,13 +233,12 @@
           <li>Testimonial engine feeding the book-now funnel</li>
         </ul>
         <span class="stack">WordPress · booking funnel</span>
-        <a class="cta" href="https://be-smp.com/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 06 Made in the 604 -->
     <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">06</span><span class="era-tag">Live</span><img src="shots/made604.jpg" alt="Made in the 604 local market community site" loading="lazy"></div>
+      <div class="thumb"><span class="num">06</span><img src="shots/made604.jpg" alt="Made in the 604 local market community site" loading="lazy"></div>
       <div class="body">
         <h2>Made in the 604</h2>
         <div class="tags"><span class="tag">CMS</span></div>
@@ -268,13 +248,12 @@
           <li>Local-press wall and land acknowledgement built in</li>
         </ul>
         <span class="stack">Squarespace · events platform</span>
-        <a class="cta" href="https://www.madeinthe604.ca/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 07 Jackson Hole Buffalo Meat -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">07</span><span class="era-tag">Live</span><img src="shots/jhbuffalo.jpg" alt="Jackson Hole Buffalo Meat Shopify storefront" loading="lazy"></div>
+      <div class="thumb"><span class="num">07</span><img src="shots/jhbuffalo.jpg" alt="Jackson Hole Buffalo Meat Shopify storefront" loading="lazy"></div>
       <div class="body">
         <h2>Jackson Hole Buffalo Meat</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -284,13 +263,12 @@
           <li>Big-game boxes and gifting paths for seasonal spikes</li>
         </ul>
         <span class="stack">Shopify</span>
-        <a class="cta" href="https://jhbuffalomeat.com/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 08 EssilorLuxottica -->
     <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">08</span><span class="era-tag">Live</span><img src="shots/essilorluxottica.jpg" alt="EssilorLuxottica direct-to-consumer brands directory" loading="lazy"></div>
+      <div class="thumb"><span class="num">08</span><img src="shots/essilorluxottica.jpg" alt="EssilorLuxottica direct-to-consumer brands directory" loading="lazy"></div>
       <div class="body">
         <h2>EssilorLuxottica</h2>
         <div class="tags"><span class="tag">CMS</span></div>
@@ -300,13 +278,12 @@
           <li>Enterprise CMS structure for a global multi-brand rollout</li>
         </ul>
         <span class="stack">Enterprise CMS · multi-brand</span>
-        <a class="cta" href="https://www.essilorluxottica.com/en/brands/direct-to-consumer/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 09 Dermeleve -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">09</span><span class="era-tag">Live</span><img src="shots/dermeleve.jpg" alt="Dermeleve itch-relief storefront" loading="lazy"></div>
+      <div class="thumb"><span class="num">09</span><img src="shots/dermeleve.jpg" alt="Dermeleve itch-relief storefront" loading="lazy"></div>
       <div class="body">
         <h2>Dermeleve</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -316,13 +293,12 @@
           <li>Category shopping on a 149,000-customer trust surface</li>
         </ul>
         <span class="stack">Shopify</span>
-        <a class="cta" href="https://dermeleve.com/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
     <!-- 10 EyeMed -->
     <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">10</span><span class="era-tag">Live</span><img src="shots/eyemed.jpg" alt="EyeMed vision benefits platform homepage" loading="lazy"></div>
+      <div class="thumb"><span class="num">10</span><img src="shots/eyemed.jpg" alt="EyeMed vision benefits platform homepage" loading="lazy"></div>
       <div class="body">
         <h2>EyeMed</h2>
         <div class="tags"><span class="tag">CMS</span></div>
@@ -332,15 +308,12 @@
           <li>Online benefits shopping wired into in-network retail</li>
         </ul>
         <span class="stack">Enterprise platform · member services</span>
-        <a class="cta" href="https://www.eyemed.com/en-us/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
       </div>
     </article>
 
-    <div class="era">2021–22 archive · every card opens its dated snapshot</div>
-
     <!-- 11 perti -->
     <article class="card" data-capability="crm cms">
-      <div class="thumb"><span class="num">11</span><span class="era-tag">2021</span><img src="shots/perti.jpg" alt="Archived ServiceNow consultancy website" loading="lazy"></div>
+      <div class="thumb"><span class="num">11</span><img src="shots/perti.jpg" alt="ServiceNow consultancy website" loading="lazy"></div>
       <div class="body">
         <h2>ServiceNow consultancy</h2>
         <div class="tags"><span class="tag">CRM</span><span class="tag">CMS</span></div>
@@ -349,14 +322,13 @@
           <li>Services / About / Blog / Contact with a request-a-quote funnel</li>
           <li>Our own reference build — the credit that signs the set</li>
         </ul>
-        <span class="stack">WordPress · still live</span>
-        <a class="cta" href="https://perti.ca/" target="_blank" rel="noopener">Visit site <span class="arrow">↗</span></a>
+        <span class="stack">WordPress</span>
       </div>
     </article>
 
     <!-- 12 Blue tree -->
     <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">12</span><span class="era-tag">2021</span><img src="shots/blue-tree.jpg" alt="Archived boutique consultancy website" loading="lazy"></div>
+      <div class="thumb"><span class="num">12</span><img src="shots/blue-tree.jpg" alt="Boutique consultancy website" loading="lazy"></div>
       <div class="body">
         <h2>Boutique project-management consultancy</h2>
         <div class="tags"><span class="tag">CMS</span></div>
@@ -366,77 +338,12 @@
           <li>Custom theme carrying our build credit in the footer</li>
         </ul>
         <span class="stack">WordPress · custom theme</span>
-        <a class="cta" href="https://web.archive.org/web/20211224222248/https://blue-tree.ca/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
       </div>
     </article>
 
-    <!-- 13 Pilates studio -->
-    <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">13</span><span class="era-tag">2021–22</span><img src="shots/placeholder.svg" alt="Archived Pilates studio build — placeholder, proof in ledger" loading="lazy"></div>
-      <div class="body">
-        <h2>Pilates studio, Vancouver</h2>
-        <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Current-client login and new-client registration built in</li>
-          <li>Intro-experience funnel leading straight to registration</li>
-          <li>Fees, team, testimonials and FAQ structure</li>
-        </ul>
-        <span class="stack">WordPress · member registration</span>
-        <a class="cta" href="https://web.archive.org/web/20220323001416/https://pilates-inc.ca/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 14 Dr Greg Moloney -->
-    <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">14</span><span class="era-tag">2022</span><img src="shots/drgregmoloney.jpg" alt="Archived refractive eye clinic launch page" loading="lazy"></div>
-      <div class="body">
-        <h2>Refractive eye clinic, Vancouver</h2>
-        <div class="tags"><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Pre-launch page for a refractive laser practice</li>
-          <li>Patient routing copy plus suite address, phone and email</li>
-          <li>A launch page claimed plainly as a launch page</li>
-        </ul>
-        <span class="stack">WordPress · launch page</span>
-        <a class="cta" href="https://web.archive.org/web/20211225181708/https://drgregmoloney.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 15 Cardero Cafe -->
+    <!-- 13 Green Leaf -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">15</span><span class="era-tag">2021</span><img src="shots/carderocafe.jpg" alt="Archived Latin café and grocery storefront" loading="lazy"></div>
-      <div class="body">
-        <h2>Latin café &amp; grocery, Vancouver</h2>
-        <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Shopify storefront with catalogue, cart, search and checkout</li>
-          <li>Two downtown locations, each with its own storefront page</li>
-          <li>Latin grocery + specialty coffee positioning</li>
-        </ul>
-        <span class="stack">Shopify</span>
-        <a class="cta" href="https://web.archive.org/web/20210126140135/https://carderocafe.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 16 Amber Pacific -->
-    <article class="card" data-capability="cms">
-      <div class="thumb"><span class="num">16</span><span class="era-tag">2021</span><img src="shots/amberpacific.jpg" alt="Archived video production studio site" loading="lazy"></div>
-      <div class="body">
-        <h2>Video production studio, Vancouver</h2>
-        <div class="tags"><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Demo-reel-led site with contact as the conversion path</li>
-          <li>Service pages: tourism, construction, corporate, aerial/drone</li>
-          <li>Production reel as the hero proof</li>
-        </ul>
-        <span class="stack">WordPress</span>
-        <a class="cta" href="https://web.archive.org/web/20210123132349/https://amberpacificstudios.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 17 Green Leaf -->
-    <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">17</span><span class="era-tag">2022</span><img src="shots/greenleaf.jpg" alt="Archived Lebanese salad bar website" loading="lazy"></div>
+      <div class="thumb"><span class="num">13</span><img src="shots/greenleaf.jpg" alt="Lebanese salad bar website" loading="lazy"></div>
       <div class="body">
         <h2>Lebanese salad bar, Vancouver</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -446,45 +353,12 @@
           <li>Local-SEO positioning for Vancouver search</li>
         </ul>
         <span class="stack">Squarespace · catering flow</span>
-        <a class="cta" href="https://web.archive.org/web/20220114045123/https://greenleafsaladbar.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
       </div>
     </article>
 
-    <!-- 18 Chris Funk -->
+    <!-- 14 Penthouse -->
     <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">18</span><span class="era-tag">2021</span><img src="shots/chrisfunk.jpg" alt="Archived session hairstylist personal-brand site" loading="lazy"></div>
-      <div class="body">
-        <h2>Session hairstylist, Vancouver</h2>
-        <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Personal-brand site: about, mobile services, bridal, media</li>
-          <li>Booking-by-contact funnel with tel: and mailto:</li>
-          <li>Editorial portfolio gallery for the work</li>
-        </ul>
-        <span class="stack">WordPress</span>
-        <a class="cta" href="https://web.archive.org/web/20210419034818/https://chrisfunk.ca/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 19 Classic Packaging -->
-    <article class="card" data-capability="crm cms">
-      <div class="thumb"><span class="num">19</span><span class="era-tag">2021</span><img src="shots/classicpkg.jpg" alt="Archived custom packaging supplier catalogue site" loading="lazy"></div>
-      <div class="body">
-        <h2>Custom retail packaging supplier</h2>
-        <div class="tags"><span class="tag">CRM</span><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Industry-filtered catalogue: jewelry, apparel, food, confectionery</li>
-          <li>Sample-kit request as the B2B lead capture</li>
-          <li>Trade-contact surface: phone, email, product enquiry</li>
-        </ul>
-        <span class="stack">WordPress · B2B catalogue</span>
-        <a class="cta" href="https://web.archive.org/web/20210116105256/https://classicpkgdirect.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 20 Penthouse -->
-    <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">20</span><span class="era-tag">2021–22</span><img src="shots/penthouse.jpg" alt="Archived executive event suite website" loading="lazy"></div>
+      <div class="thumb"><span class="num">14</span><img src="shots/penthouse.jpg" alt="Executive event suite website" loading="lazy"></div>
       <div class="body">
         <h2>Executive event suite, Vancouver</h2>
         <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
@@ -494,29 +368,12 @@
           <li>Embedded enquiry form as the booking path</li>
         </ul>
         <span class="stack">Bootstrap · enquiry funnel</span>
-        <a class="cta" href="https://web.archive.org/web/20210422004107/https://penthouseeventsuite.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
       </div>
     </article>
 
-    <!-- 21 The Modern Vancouver -->
-    <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">21</span><span class="era-tag">2022</span><img src="shots/placeholder.svg" alt="Archived private event venues build — placeholder, proof in ledger" loading="lazy"></div>
-      <div class="body">
-        <h2>Private event venues, Vancouver</h2>
-        <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
-        <ul class="lines">
-          <li>Two-venue chooser routing visitors to each address</li>
-          <li>Positioning site for private event space</li>
-          <li>One venue-detail path per location</li>
-        </ul>
-        <span class="stack">WordPress · two-venue shell</span>
-        <a class="cta" href="https://web.archive.org/web/20220310165647/https://themodernvancouver.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
-      </div>
-    </article>
-
-    <!-- 22 Amare -->
+    <!-- 15 Amare -->
     <article class="card" data-capability="ecom cms">
-      <div class="thumb"><span class="num">22</span><span class="era-tag">2021–22</span><img src="shots/amare.jpg" alt="Archived glacial-clay skincare brand site" loading="lazy"></div>
+      <div class="thumb"><span class="num">15</span><img src="shots/amare.jpg" alt="Glacial-clay skincare brand site" loading="lazy"></div>
       <div class="body">
         <h2>Glacial-clay skincare brand, Canada</h2>
         <div class="tags"><span class="tag">E-commerce</span><span class="tag">CMS</span></div>
@@ -526,13 +383,12 @@
           <li>Contact and enquiry surface for the Canadian market</li>
         </ul>
         <span class="stack">Wix</span>
-        <a class="cta" href="https://web.archive.org/web/20210127163811/https://amarecanada.com/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
       </div>
     </article>
 
-    <!-- 23 Yoga 360 -->
+    <!-- 16 Yoga 360 -->
     <article class="card" data-capability="booking cms">
-      <div class="thumb"><span class="num">23</span><span class="era-tag">2021–22</span><img src="shots/yoga360.jpg" alt="Archived yoga studio website" loading="lazy"></div>
+      <div class="thumb"><span class="num">16</span><img src="shots/yoga360.jpg" alt="Yoga studio website" loading="lazy"></div>
       <div class="body">
         <h2>Yoga studio</h2>
         <div class="tags"><span class="tag">Booking</span><span class="tag">CMS</span></div>
@@ -542,7 +398,6 @@
           <li>Team, testimonials and video for trust</li>
         </ul>
         <span class="stack">WordPress</span>
-        <a class="cta" href="https://web.archive.org/web/20210119020005/https://yoga360.ca/" target="_blank" rel="noopener">View archived snapshot <span class="arrow">↗</span></a>
       </div>
     </article>
 
@@ -552,10 +407,10 @@
 <footer class="foot">
   <div class="wrap">
     <div class="inner">
-      <h2>Your project could be <em>card 24</em>.</h2>
+      <h2>Your project could be <em>card 17</em>.</h2>
       <a class="cta" href="https://tenaci-tech.com/#cta">Book your readiness call <span class="arrow">↗</span></a>
     </div>
-    <small>Current-era cards link to live client sites. Archive cards link to dated Wayback Machine snapshots from the engagement window — the snapshot is the receipt. Legacy client names stay withheld by policy; walkthroughs with full detail available on a call. © Tenaci Tech Solutions.</small>
+    <small>Legacy client names stay withheld by policy; walkthroughs with full detail available on a call. © Tenaci Tech Solutions.</small>
   </div>
 </footer>
 
