@@ -229,6 +229,46 @@
   .tier-tagline { font-size: 0.78rem; font-weight: 700; opacity: 0.85; margin-top: 0.15rem; }
   .tier-price { font-size: 1.55rem; font-weight: 800; margin-top: 0.55rem; letter-spacing: 0.01em; }
   .tier-price span { font-size: 0.68rem; font-weight: 700; opacity: 0.7; letter-spacing: 0.04em; }
+
+  /* 3 → 2 tier merge animation */
+  .merge-stage { position: relative; height: 10.5rem; margin-bottom: 1.1rem; overflow: hidden;
+    transition: height 0.6s var(--ease), opacity 0.5s var(--ease), margin 0.6s var(--ease); }
+  .merge-stage.done { height: 0; opacity: 0; margin-bottom: 0; pointer-events: none; }
+  .ma-card { position: absolute; top: 0.6rem; width: 30%; max-width: 14rem; padding: 0.75rem 0.6rem 0.85rem;
+    border-radius: 12px; text-align: center; box-shadow: 0 10px 24px rgba(28,36,32,0.14); overflow: hidden; }
+  .ma-card::after { content: ""; position: absolute; inset: 0; border-radius: 12px; opacity: 0; }
+  .ma-c1 { left: 2%; z-index: 1; background: linear-gradient(150deg, #2b3134, #121618); color: #dfe4e2; }
+  .ma-c2 { left: 35%; z-index: 2; background: linear-gradient(150deg, #f7f8f8, #c9ccd0); color: #22282b; }
+  .ma-c2::after { background: linear-gradient(150deg, #2b3134 0%, #121618 55%, #1e2427 100%); }
+  .ma-c3 { right: 2%; z-index: 2; background: linear-gradient(150deg, #f7e6b4, #cfa14f); color: #3a2d0e; }
+  .ma-face { position: relative; z-index: 1; display: block; }
+  .ma-new { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+  .ma-c2 .ma-new { color: #dfe4e2; }
+  .ma-c3 .ma-new { color: #3a2d0e; }
+  .ma-name { display: block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; }
+  .ma-price { display: block; font-size: 1.1rem; font-weight: 800; margin-top: 0.1rem; }
+  .ma-caption { position: absolute; left: 0; right: 0; bottom: 0.35rem; text-align: center;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); opacity: 0; }
+  .play .ma-c1 { animation: maAbsorb 2.8s var(--ease) forwards; }
+  .play .ma-c2 { animation: maSpread 2.8s var(--ease) forwards; }
+  .play .ma-c2::after { animation: maTint 2.8s var(--ease) forwards; }
+  .play .ma-c3 { animation: maGrow 2.8s var(--ease) forwards; }
+  .play .ma-old { animation: maOldOut 2.8s var(--ease) forwards; }
+  .play .ma-new { animation: maNewIn 2.8s var(--ease) forwards; }
+  .play .ma-caption { animation: maCap 2.8s var(--ease) forwards; }
+  @keyframes maAbsorb { 0%, 22% { transform: none; opacity: 1; } 48%, 100% { transform: translateX(115%); opacity: 0; } }
+  @keyframes maSpread { 0%, 30% { left: 35%; width: 30%; } 62%, 100% { left: 2%; width: 47%; max-width: none; } }
+  @keyframes maTint { 0%, 40% { opacity: 0; } 65%, 100% { opacity: 1; } }
+  @keyframes maGrow { 0%, 30% { width: 30%; } 62%, 100% { width: 47%; max-width: none; } }
+  @keyframes maOldOut { 0%, 42% { opacity: 1; } 58%, 100% { opacity: 0; } }
+  @keyframes maNewIn { 0%, 55% { opacity: 0; } 72%, 100% { opacity: 1; } }
+  @keyframes maCap { 0%, 68% { opacity: 0; transform: translateY(4px); } 85%, 100% { opacity: 1; transform: none; } }
+  .ma-replay { display: none; margin: 0 0 0.8rem; padding: 0.3rem 0.9rem; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink-soft); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; }
+  .ma-replay.show { display: inline-block; }
+  .ma-replay:hover { background: #eef0e9; }
+  @media (prefers-reduced-motion: reduce) { .merge-stage { display: none; } }
   .nfc-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
   .tier-feats { list-style: none; margin-top: 0.85rem; flex: 1; }
   .tier-feats li { font-size: 0.78rem; font-weight: 600; line-height: 1.45; padding: 0.22rem 0 0.22rem 1.05rem; position: relative; }
@@ -1200,6 +1240,19 @@
 
   <!-- TIER PLAN -->
   <div class="sub-label"><span class="tick"></span><h3>An Adaptive Solution, Priced to Scale</h3></div>
+  <div class="merge-stage" id="mergeStage" aria-hidden="true">
+    <div class="ma-card ma-c1"><span class="ma-face"><span class="ma-name">DEPLOY</span><span class="ma-price">$1,000</span></span></div>
+    <div class="ma-card ma-c2">
+      <span class="ma-face ma-old"><span class="ma-name">ENGAGE</span><span class="ma-price">$3,000</span></span>
+      <span class="ma-face ma-new"><span class="ma-name">BLACK</span><span class="ma-price">$1,300</span></span>
+    </div>
+    <div class="ma-card ma-c3">
+      <span class="ma-face ma-old"><span class="ma-name">OVERWATCH</span><span class="ma-price">$4,500</span></span>
+      <span class="ma-face ma-new"><span class="ma-name">GOLD</span><span class="ma-price">$3,300</span></span>
+    </div>
+    <div class="ma-caption">Three tiers, simplified to two</div>
+  </div>
+  <button class="ma-replay" id="mergeReplay" type="button">&#8635; Watch the simplification</button>
   <div class="tier-grid">
     <div class="tier-card tier-black">
       <div class="tier-metal-tag">Black Card</div>
@@ -2113,6 +2166,37 @@
   $("chip-worst").addEventListener("click", function () { $("c-calls").value = 2; recalc(); });
   $("chip-best").addEventListener("click", function () { $("c-calls").value = 8; recalc(); });
   $("gap-pct").addEventListener("input", function () { animateGap(read($("gap-pct"), 0.01, 100)); });
+
+  // ── 3 → 2 tier merge animation: auto-play on scroll into view, replayable ──
+  (function () {
+    var stage = $("mergeStage"), replayBtn = $("mergeReplay");
+    if (!stage) return;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { stage.classList.add("done"); return; }
+    var doneTimer = null;
+    function playMerge() {
+      clearTimeout(doneTimer);
+      stage.classList.remove("done", "play");
+      replayBtn.classList.remove("show");
+      void stage.offsetWidth; // reflow so animations restart
+      stage.classList.add("play");
+      doneTimer = setTimeout(function () {
+        stage.classList.add("done");
+        replayBtn.classList.add("show");
+      }, 3400);
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { playMerge(); io.disconnect(); }
+        });
+      }, { threshold: 0.4 });
+      io.observe(stage);
+    } else {
+      playMerge();
+    }
+    if (replayBtn) replayBtn.addEventListener("click", playMerge);
+  })();
 
   // ── Tier cards: spring expand from summary bullet (Motion physics; instant fallback) ──
   var hasMotion = typeof Motion !== "undefined" && !!Motion.animate;
